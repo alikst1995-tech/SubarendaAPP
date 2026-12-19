@@ -136,6 +136,17 @@ pre.copy { white-space: pre-wrap; background: var(--soft); border-radius: 16px; 
 .kpi { background: var(--card); border-radius: 18px; padding: 12px; box-shadow: var(--shadow); }
 .kpi b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
 .kpi span { font-size: 11px; color: var(--hint); font-weight: 600; }
+.task { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+.card h2 + .task { border-top: 0; }
+.tcheck { width: 26px; height: 26px; border-radius: 9px; border: 2px solid var(--line); background: none; flex: none; display: grid; place-items: center; color: #fff; padding: 0; margin-top: 1px; }
+.tcheck.on { background: var(--green); border-color: var(--green); }
+.task .tx { flex: 1; min-width: 0; font-weight: 600; }
+.task.done .tx { color: var(--hint); text-decoration: line-through; font-weight: 500; }
+.due { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; border-radius: 8px; padding: 2px 8px; background: var(--soft); color: var(--hint); }
+.due.over { background: var(--red-soft); color: var(--red); } .due.tod { background: var(--accent-soft); color: var(--accent); }
+.addbtn { margin-left: auto; border: 0; width: 30px; height: 30px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; padding: 0; }
+.card h2 .addbtn + .cnt, .card h2 .cnt + .addbtn { margin-left: 8px; }
+nav button { font-size: 10px; }
 .bar { height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; margin-top: 6px; }
 .bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
 </style>
@@ -153,6 +164,7 @@ pre.copy { white-space: pre-wrap; background: var(--soft); border-radius: 16px; 
   <button data-tab="today" class="on" data-i="sun">Сегодня</button>
   <button data-tab="calendar" data-i="cal">Шахматка</button>
   <button data-tab="cleaning" data-i="spark">Уборки</button>
+  <button data-tab="tasks" data-i="tasks">Задачи</button>
   <button data-tab="money" data-i="wallet">Деньги</button>
   <button data-tab="more" data-i="building">Квартиры</button>
 </nav>
@@ -200,17 +212,19 @@ var ICONS = {
   send: '<path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 4-4"/>',
   chat: '<path d="M4 20l1.5-4A8 8 0 1 1 9 19.5z"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  tasks: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  flag: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/>'
 };
 function I(name, size) { return '<svg class="i" viewBox="0 0 24 24"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + '>' + (ICONS[name] || '') + '</svg>'; }
 var DARK = !!(tg && tg.colorScheme === 'dark') || (!tg && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
 document.documentElement.dataset.theme = DARK ? 'dark' : 'light';
 // Цветной квадрат с номером квартиры: у каждой квартиры свой цвет.
-function av(apt) {
+function av(apt, small) {
   var h = 0; String(apt).split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) % 360; });
   h = (h * 47) % 360;
   var bg = DARK ? 'hsl(' + h + ' 35% 22%)' : 'hsl(' + h + ' 80% 94%)', fg = DARK ? 'hsl(' + h + ' 80% 78%)' : 'hsl(' + h + ' 60% 38%)';
-  return '<div class="av" style="background:' + bg + ';color:' + fg + '">' + esc(apt) + '</div>';
+  return '<div class="av" style="background:' + bg + ';color:' + fg + (small ? ';width:32px;height:32px;border-radius:10px;font-size:11px' : '') + '">' + esc(apt) + '</div>';
 }
 document.querySelectorAll('nav button').forEach(function (b) { b.innerHTML = I(b.dataset.i, 22) + b.innerHTML; });
 $('refreshBtn').innerHTML = I('refresh');
@@ -292,7 +306,7 @@ function show(tab) {
   S.tab = tab;
   document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
   window.scrollTo(0, 0);
-  ({ today: renderToday, calendar: renderCalendar, cleaning: renderCleaning, money: renderMoney, more: renderMore })[tab]();
+  ({ today: renderToday, calendar: renderCalendar, cleaning: renderCleaning, tasks: renderTasks, money: renderMoney, more: renderMore })[tab]();
 }
 function setMain(html) { $('main').innerHTML = html; }
 
@@ -323,6 +337,7 @@ function renderToday() {
       '<button onclick="newExpense()"><span class="qi">' + I('receipt') + '</span>Расход</button>' +
       '<button onclick="show(\'calendar\')"><span class="qi">' + I('cal') + '</span>Шахматка</button>' +
       '<button onclick="searchSheet()"><span class="qi">' + I('search') + '</span>Найти</button></div>';
+    html += section('Задачи на сегодня', t.tasks, function (x) { return taskRow(x, true); }, '', 'red');
     html += section('Заезды сегодня', t.arrivals, function (b) { return bookingRow(b, b.checkInTime !== (S.init.settings.checkIn) ? ', заезд в ' + b.checkInTime : ''); }, 'нет');
     html += section('Выезды сегодня', t.departures, function (b) { return bookingRow(b, (b.turnover ? ', <span class="bad">заезд в тот же день</span>' : '') + (b.depositHeld ? ', депозит ' + money(b.deposit) : '')); }, 'нет');
     html += section('Уборки сегодня', t.cleanings, function (c) {
@@ -648,6 +663,83 @@ function shrinkImage(file) {
 function ownerPaid(apt, month) {
   confirmAsk('Отметить оплату собственнику ' + apt + '?').then(function (ok) {
     if (ok) api('ownerPaid', { apt: apt, month: month }).then(function () { haptic('ok'); toast('Записал'); show(S.tab); }).catch(fail);
+  });
+}
+
+// ---------- Задачи ----------
+function dueChip(x) {
+  if (!x.due) return '';
+  var cls = x.done ? '' : x.overdue ? ' over' : x.today ? ' tod' : '';
+  var word = x.today ? 'сегодня' : x.due === iso(addDays(d(S.init.today), 1)) ? 'завтра' : dmw(x.due);
+  return '<span class="due' + cls + '">' + (x.overdue && !x.done ? 'просрочено · ' : '') + word + '</span>';
+}
+function taskRow(x, showApt) {
+  S.taskMap = S.taskMap || {};
+  S.taskMap[x.id] = x;
+  return '<div class="task' + (x.done ? ' done' : '') + '"><button class="tcheck' + (x.done ? ' on' : '') + '" onclick="toggleTask(' + x.id + ', this)">' + (x.done ? I('check', 16) : '') + '</button>' +
+    '<div class="tx tap" onclick="taskForm(S.taskMap[' + x.id + '])">' + esc(x.text) +
+    '<div>' + (showApt && x.apt ? '<span class="due">' + esc(x.apt) + '</span> ' : '') + dueChip(x) +
+    (x.done && x.doneBy ? ' <span class="s" style="color:var(--hint);font-size:12px">' + esc(x.doneBy) + '</span>' : '') + '</div></div></div>';
+}
+function renderTasks() {
+  setMain(skeleton(3));
+  api('tasks').then(function (r) {
+    S.taskMap = {};
+    var open = r.items.filter(function (x) { return !x.done; });
+    var done = r.items.filter(function (x) { return x.done; });
+    var over = open.filter(function (x) { return x.overdue || x.today; }).length;
+    var html = '<div class="kpis" style="margin-top:6px"><div class="kpi"><b>' + open.length + '</b><span>открыто</span></div>' +
+      '<div class="kpi"><b class="' + (over ? 'bad' : '') + '">' + over + '</b><span>на сегодня</span></div>' +
+      '<div class="kpi"><b class="good">' + done.length + '</b><span>сделано за месяц</span></div></div>';
+    html += '<div class="btns"><button class="btn" onclick="taskForm(null)">' + I('plus', 18) + 'Новая задача</button></div>';
+    var groups = [{ apt: '', label: 'Общие' }].concat(r.apartments);
+    groups.forEach(function (g) {
+      var list = open.filter(function (x) { return x.apt === g.apt; });
+      if (!list.length && !g.apt) return;
+      html += '<div class="card"><h2>' + (g.apt ? av(g.apt, true) : '') +
+        esc(g.apt ? g.label : 'Общие задачи') + (list.length ? '<span class="cnt">' + list.length + '</span>' : '') +
+        '<button class="addbtn" onclick="taskForm(null, \'' + g.apt + '\')">' + I('plus', 16) + '</button></h2>' +
+        (list.length ? list.map(function (x) { return taskRow(x); }).join('') : '<div class="empty">Задач нет</div>') + '</div>';
+    });
+    if (done.length) {
+      html += '<div class="card"><h2><span class="dot green"></span>Сделано<span class="cnt">' + done.length + '</span></h2>' +
+        done.map(function (x) { return taskRow(x, true); }).join('') + '</div>';
+    }
+    setMain(html);
+  }).catch(fail);
+}
+function toggleTask(id, el) {
+  haptic('ok');
+  if (el) { el.classList.toggle('on'); el.innerHTML = el.classList.contains('on') ? I('check', 16) : ''; el.disabled = true; }
+  api('toggleTask', { id: id }).then(function () { show(S.tab); }).catch(fail);
+}
+function taskForm(x, apt) {
+  haptic();
+  var cur = x ? x.apt : (apt || '');
+  openSheet('<h3>' + (x ? 'Задача' : 'Новая задача') + '</h3>' +
+    '<label>Что сделать</label><textarea id="tText" style="min-height:90px" placeholder="например: поменять лампочку в ванной">' + esc(x ? x.text : '') + '</textarea>' +
+    '<label>Квартира</label><select id="tApt">' + '<option value="">Общая задача</option>' + S.init.apartments.map(function (a) {
+      return '<option value="' + esc(a.apt) + '"' + (a.apt === cur ? ' selected' : '') + '>' + esc(a.label) + '</option>'; }).join('') + '</select>' +
+    '<label>Срок</label><div class="btns" style="margin-top:0" id="tQuick"><button class="btn small sec" data-d="0">Сегодня</button><button class="btn small sec" data-d="1">Завтра</button><button class="btn small sec" data-d="7">Через неделю</button><button class="btn small sec" data-d="">Без срока</button></div>' +
+    '<input id="tDue" type="date" style="margin-top:8px" value="' + (x && x.due ? x.due : '') + '">' +
+    '<div class="btns"><button class="btn" id="tSave">' + (x ? 'Сохранить' : 'Добавить') + '</button>' +
+    (x ? '<button class="btn sec" onclick="toggleTask(' + x.id + '); closeSheet()">' + (x.done ? 'Вернуть в работу' : I('check', 18) + 'Сделано') + '</button><button class="btn red" onclick="deleteTask(' + x.id + ')">Удалить</button>' : '') + '</div>');
+  document.querySelectorAll('#tQuick button').forEach(function (b) {
+    b.onclick = function () { $('tDue').value = b.dataset.d === '' ? '' : iso(addDays(d(S.init.today), Number(b.dataset.d))); };
+  });
+  setTimeout(function () { if (!x) $('tText').focus(); }, 250);
+  $('tSave').onclick = function () {
+    var args = { text: $('tText').value, apt: $('tApt').value, due: $('tDue').value };
+    if (!args.text.trim()) { toast('Напиши, что нужно сделать'); return; }
+    var btnEl = this; btnEl.disabled = true;
+    if (x) args.id = x.id;
+    api(x ? 'editTask' : 'addTask', args).then(function () { haptic('ok'); toast(x ? 'Сохранено' : 'Задача добавлена'); closeSheet(); show(S.tab); })
+      .catch(fail).finally(function () { btnEl.disabled = false; });
+  };
+}
+function deleteTask(id) {
+  confirmAsk('Удалить задачу?').then(function (ok) {
+    if (ok) api('deleteTask', { id: id }).then(function () { toast('Удалено'); closeSheet(); show(S.tab); }).catch(fail);
   });
 }
 
