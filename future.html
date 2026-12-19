@@ -237,11 +237,12 @@ html.future .hero { border-radius: 30px; padding: 20px; position: relative; over
   box-shadow: 0 20px 40px rgba(7,11,22,.28); }
 html.future .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.07) 45%, transparent 60%); background-size: 250% 100%; animation: shine 6s ease-in-out infinite; pointer-events: none; }
 @keyframes shine { 0%, 60% { background-position: 150% 0; } 100% { background-position: -100% 0; } }
+html.future .hero .stat span { font-size: 11px; line-height: 1.25; display: block; }
 html.future .hero .day { font-size: 26px; letter-spacing: -.03em; }
-html.future .hero .stats { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin: 0 -20px; padding: 0 20px 2px; scrollbar-width: none; }
+html.future .hero .stats { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; scrollbar-width: none; }
 html.future .hero .stats::-webkit-scrollbar { display: none; }
-html.future .hero .stat { flex: 0 0 44%; scroll-snap-align: start; scroll-margin-left: 20px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); border-radius: 22px; padding: 14px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-html.future .hero .stat b { font-size: 26px; letter-spacing: -.03em; }
+html.future .hero .stat { flex: 1 1 0; min-width: 0; scroll-snap-align: start; scroll-margin-left: 20px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); border-radius: 20px; padding: 11px 10px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+html.future .hero .stat b { font-size: 21px; white-space: nowrap; letter-spacing: -.03em; }
 html.future .hero .stat.alert b { color: #7fd8ff; }
 html.future .hero .swipehint { display: flex; gap: 5px; justify-content: center; margin-top: 12px; }
 html.future .hero .swipehint i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.3); transition: width .25s, background .25s; }
