@@ -157,7 +157,8 @@ pre.copy { white-space: pre-wrap; background: var(--soft); border-radius: 16px; 
 .card h2 .addbtn + .cnt, .card h2 .cnt + .addbtn { margin-left: 8px; }
 .card h2 .fold { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--hint); }
 .card h2 .cnt + .fold { margin-left: 8px; }
-.card.folded .foldBody { display: none; }
+.card.folded > :not(h2) { display: none; }
+.card > h2.foldable { cursor: pointer; -webkit-user-select: none; user-select: none; }
 .card.folded h2 { margin-bottom: 0; }
 nav button { font-size: 10px; }
 .bar { height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; margin-top: 6px; }
@@ -378,19 +379,42 @@ function show(tab, keepScroll) {
 }
 function setMain(html) { $('main').innerHTML = html; }
 
+// Любой блок на экранах сворачивается нажатием на его заголовок; что свёрнуто, помнится на этом телефоне.
+var FOLDED = {};
+try { FOLDED = JSON.parse(store.get('folded') || '{}'); } catch (e) { FOLDED = {}; }
+function foldKey(h) {
+  var c = h.cloneNode(true);
+  c.querySelectorAll('.cnt, .fold, button').forEach(function (x) { x.remove(); });
+  return S.tab + ':' + c.textContent.replace(/\d+/g, '').trim();
+}
+function applyFolds() {
+  document.querySelectorAll('#main .card > h2').forEach(function (h) {
+    if (!h.parentNode.children[1]) return;
+    var key = foldKey(h);
+    h.dataset.fold = key;
+    h.classList.add('foldable');
+    var f = h.querySelector('.fold');
+    if (!f) { f = document.createElement('span'); f.className = 'fold'; h.appendChild(f); }
+    h.parentNode.classList.toggle('folded', !!FOLDED[key]);
+    var want = FOLDED[key] ? 'показать ▾' : 'скрыть ▴';
+    if (f.textContent !== want) f.textContent = want; // без лишних изменений: иначе наблюдатель зациклится
+  });
+}
+document.addEventListener('click', function (e) {
+  var h = e.target.closest && e.target.closest('#main .card > h2.foldable');
+  if (!h || e.target.closest('button, a, input, select')) return;
+  var key = h.dataset.fold;
+  if (FOLDED[key]) delete FOLDED[key]; else FOLDED[key] = 1;
+  store.set('folded', JSON.stringify(FOLDED));
+  applyFolds();
+});
+new MutationObserver(function () { applyFolds(); }).observe($('main'), { childList: true, subtree: true });
+
 // ---------- Сегодня ----------
 function bookingRow(b, extra) {
   return '<div class="row tap" onclick="openBooking(' + b.id + ')">' + av(b.apt) + '<div class="grow"><div class="t">' + esc(b.label) + ' <span class="s">#' + b.id + '</span></div>' +
     '<div class="s">' + (b.guest ? esc(b.guest) + ', ' : '') + dm(b.checkIn) + ' → ' + dm(b.checkOut) + ', ' + b.nights + ' сут.' + (b.phone ? ', ' + esc(b.phone) : '') +
     (b.visits ? ', ' + (b.visits + 1) + '-й раз' : '') + (extra || '') + '</div></div>' + statusBadge(b.status) + '</div>';
-}
-// «Что горит» на главной сворачивается нажатием на заголовок; выбор помнится на этом телефоне.
-function toggleHot() {
-  var c = document.getElementById('hotCard'); if (!c) return;
-  var hidden = !c.classList.contains('folded');
-  c.classList.toggle('folded', hidden);
-  try { localStorage.setItem('hotHidden', hidden ? '1' : '0'); } catch (e) {}
-  var f = c.querySelector('.fold'); if (f) f.textContent = hidden ? 'показать ▾' : 'скрыть ▴';
 }
 function section(title, items, render, emptyText, dot) {
   if (!items.length && !emptyText) return '';
@@ -423,9 +447,7 @@ function renderToday() {
     t.ownerList.slice(0, 2).forEach(function (o) { hot.push(ownerRow(o)); });
     if (t.ownerList.length > 2) hot.push('<div class="row tap" onclick="show(\'owners\')"><div class="grow"><div class="t">Ещё сроки хозяевам: ' + (t.ownerList.length - 2) + '</div><div class="s">всего отдать ' + money(t.ownerDue) + '</div></div>' + I('right', 18) + '</div>');
     if (t.guestCheckN) hot.push('<div class="row tap" onclick="S.guestTab=\'pay\'; show(\'guests\')"><div class="grow"><div class="t">Сверить прошлые брони</div><div class="s">гости выехали, а оплата не отмечена: ' + t.guestCheckN + '</div></div>' + I('right', 18) + '</div>');
-    var hotHidden = false; try { hotHidden = localStorage.getItem('hotHidden') === '1'; } catch (e) {}
-    html += '<div class="card' + (hotHidden ? ' folded' : '') + '" id="hotCard"><h2 class="tap" onclick="toggleHot()"><span class="dot ' + (hot.length ? 'red' : 'green') + '"></span>Что горит' + (hot.length ? '<span class="cnt">' + hot.length + '</span>' : '') +
-      '<span class="fold">' + (hotHidden ? 'показать ▾' : 'скрыть ▴') + '</span></h2><div class="foldBody">' + (hot.length ? hot.join('') : '<div class="empty">Ничего срочного</div>') + '</div></div>';
+    html += '<div class="card"><h2><span class="dot ' + (hot.length ? 'red' : 'green') + '"></span>Что горит' + (hot.length ? '<span class="cnt">' + hot.length + '</span>' : '') + '</h2>' + (hot.length ? hot.join('') : '<div class="empty">Ничего срочного</div>') + '</div>';
     html += section('Заезды сегодня', t.arrivals, function (b) { return bookingRow(b, ', с ' + b.checkInTime); }, 'нет');
     html += section('Выезды сегодня', t.departures, function (b) { return bookingRow(b, b.turnover ? ', <span class="bad">заезд в тот же день</span>' : ''); }, 'нет');
     html += section('Выезды завтра', t.tomorrowOut || [], function (b) { return bookingRow(b, (b.checkOutTime !== S.init.settings.checkOut ? ', выезд в ' + b.checkOutTime : '') + (b.turnover ? ', <span class="bad">заезд в тот же день</span>' : '') + (b.depositHeld ? ', депозит ' + money(b.deposit) : '')); });
