@@ -90,22 +90,31 @@ textarea { min-height: 140px; resize: vertical; }
 .check input { width: 20px; height: 20px; -webkit-appearance: auto; appearance: auto; accent-color: var(--accent); }
 .sum { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 /* Шахматка */
-.cal-wrap { overflow-x: auto; background: var(--card); border-radius: var(--r); margin: 12px 0; box-shadow: var(--shadow); }
-table.cal { border-collapse: separate; border-spacing: 0; font-size: 12px; }
-table.cal th, table.cal td { min-width: 40px; height: 46px; text-align: center; padding: 0; border-bottom: 1px solid var(--line); }
-table.cal th.apt { position: sticky; left: 0; z-index: 2; background: var(--card); min-width: 62px; font-weight: 800; font-size: 13px; border-right: 1px solid var(--line); }
-table.cal thead th { background: var(--card); color: var(--hint); font-weight: 600; line-height: 1.15; height: 50px; }
-table.cal thead th b { display: block; font-size: 15px; color: var(--text); }
-table.cal th.today b { color: #fff; background: var(--accent); border-radius: 9px; width: 28px; height: 24px; line-height: 24px; margin: 0 auto 1px; }
-table.cal th.we b { color: var(--red); }
-table.cal th.today.we b { color: #fff; }
+.cal-wrap { overflow: auto; background: var(--card); border-radius: var(--r); margin: 10px 0; box-shadow: var(--shadow); max-height: 70vh; }
+table.cal { border-collapse: separate; border-spacing: 0; font-size: 11px; }
+table.cal th, table.cal td { min-width: 50px; height: 34px; text-align: center; padding: 0 2px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.cal th.apt { position: sticky; left: 0; z-index: 2; background: var(--card); min-width: 64px; font-weight: 800; font-size: 12px; line-height: 1.1; }
+table.cal thead th { position: sticky; background: var(--card); color: var(--hint); font-weight: 600; z-index: 1; }
+table.cal thead tr:first-child th { top: 0; height: 22px; }
+table.cal thead tr:nth-child(2) th { top: 22px; height: 26px; }
+table.cal thead th.apt { z-index: 3; color: var(--text); }
+table.cal thead th b { font-size: 13px; color: var(--text); }
+table.cal th.we, table.cal th.we b { color: var(--red); }
+table.cal th.today { background: var(--accent); color: #fff; }
+table.cal th.today b { color: #fff; }
+table.cal td.tcol { box-shadow: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent); }
 table.cal td.free { cursor: pointer; }
 table.cal td.free:active { background: var(--accent-soft); }
-table.cal td.bk { cursor: pointer; padding: 0 2px; }
-table.cal td.bk div { height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; white-space: nowrap; overflow: hidden; }
-table.cal td.st-booked div { background: var(--amber-soft); color: var(--amber); }
-table.cal td.st-paid div { background: var(--green-soft); color: var(--green); }
-.legend { display: flex; gap: 14px; font-size: 12px; color: var(--hint); padding: 0 4px; align-items: center; }
+table.cal td.bk { cursor: pointer; font-weight: 700; }
+table.cal td.st-paid { background: var(--green-soft); color: var(--green); }
+table.cal td.st-booked { background: var(--amber-soft); color: var(--amber); }
+table.cal td.start { box-shadow: inset 3px 0 0 currentColor; }
+table.cal th.tot, table.cal td.tot { min-width: 64px; font-weight: 700; color: var(--text); background: var(--soft); }
+table.cal tr.sum td, table.cal tr.sum th { background: var(--accent-soft); font-weight: 800; color: var(--text); }
+table.cal tr.be td { color: var(--hint); }
+table.cal tr.pr td.neg { background: var(--red-soft); color: var(--red); font-weight: 700; }
+table.cal tr.pr td.pos { color: var(--green); font-weight: 700; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--hint); padding: 0 4px; align-items: center; flex-wrap: wrap; }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 5px; vertical-align: -2px; }
 /* Окно */
 .sheet-bg { position: fixed; inset: 0; background: rgba(10,12,20,.45); z-index: 20; display: none; backdrop-filter: blur(2px); }
@@ -426,39 +435,60 @@ function ownerRow(o) {
 }
 
 // ---------- Календарь (шахматка) ----------
+// Шахматка как лист «Шахматка» в таблице: месяц целиком, в клетке — цена за ночь, справа итоги по квартире,
+// снизу выручка за ночь, точка безубыточности (аренда всех квартир / дней в месяце) и прибыль за ночь.
+function fmtK(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
 function renderCalendar() {
-  if (!S.calFrom) S.calFrom = iso(addDays(d(S.init.today), -2));
-  var days = 21;
-  setMain('<div class="monthbar"><button class="icon-btn" onclick="calShift(-7)">' + I('left') + '</button><b>' + dm(S.calFrom) + ' – ' + dm(iso(addDays(d(S.calFrom), days - 1))) + '</b><button class="icon-btn" onclick="calShift(7)">' + I('right') + '</button></div><div id="calBody"><div class="skel" style="height:300px"></div></div>');
-  load('calendar', { from: S.calFrom, days: days }, function (c) {
-    var from = d(c.from), todayIso = S.init.today;
-    var head = '<tr><th class="apt"></th>';
-    for (var i = 0; i < days; i++) {
-      var x = addDays(from, i), xi = iso(x);
-      head += '<th class="' + (xi === todayIso ? 'today' : '') + (x.getDay() === 0 || x.getDay() === 6 ? ' we' : '') + '"><b>' + x.getDate() + '</b>' + WD[x.getDay()] + '</th>';
-    }
-    head += '</tr>';
+  if (!S.calMonth) S.calMonth = S.init.today.slice(0, 7);
+  var first = d(S.calMonth + '-01');
+  var days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  setMain('<div class="monthbar"><button class="icon-btn" onclick="calShift(-1)">' + I('left') + '</button><b>' + monthName(S.calMonth) +
+    '</b><button class="icon-btn" onclick="calShift(1)">' + I('right') + '</button></div><div id="calBody"><div class="skel" style="height:300px"></div></div>');
+  load('calendar', { from: S.calMonth + '-01', days: days }, function (c) {
+    var todayIso = S.init.today, rents = {};
+    S.init.apartments.forEach(function (a) { rents[a.apt] = a.rent || 0; });
+    var nightsIso = [];
+    for (var i = 0; i < days; i++) nightsIso.push(iso(addDays(first, i)));
+    var head1 = '<tr><th class="apt" rowspan="2">Кв.</th>', head2 = '<tr>';
+    nightsIso.forEach(function (n) {
+      var x = d(n), we = x.getDay() === 0 || x.getDay() === 6;
+      head1 += '<th class="wd' + (we ? ' we' : '') + (n === todayIso ? ' today' : '') + '">' + WD[x.getDay()] + '</th>';
+      head2 += '<th class="dn' + (we ? ' we' : '') + (n === todayIso ? ' today' : '') + '"><b>' + ('0' + x.getDate()).slice(-2) + '</b></th>';
+    });
+    head1 += '<th class="tot" rowspan="2">Ночей</th><th class="tot" rowspan="2">Выручка</th><th class="tot" rowspan="2">Загр.</th><th class="tot" rowspan="2">Ср. цена</th></tr>';
+    head2 += '</tr>';
+    var perNight = nightsIso.map(function () { return 0; });
+    var allNights = 0, allRevenue = 0, allPriced = 0;
     var body = c.apartments.map(function (a) {
-      var row = '<tr><th class="apt">' + esc(a.apt) + '</th>';
       var own = c.bookings.filter(function (b) { return b.apt === a.apt; });
-      for (var i = 0; i < days; i++) {
-        var night = iso(addDays(from, i));
-        var b = own.filter(function (x) { return x.checkIn <= night && x.checkOut > night; })[0];
-        if (!b) { row += '<td class="free" onclick="newBooking(\'' + a.apt + '\', \'' + night + '\')"></td>'; continue; }
-        var span = 1;
-        while (i + span < days && iso(addDays(from, i + span)) < b.checkOut) span++;
-        row += '<td colspan="' + span + '" class="bk ' + (b.status === 'Оплачено' ? 'st-paid' : 'st-booked') + '" onclick="openBooking(' + b.id + ')"><div>' +
-          (span > 1 ? (b.price ? Math.round(b.price / 1000) + 'k' : '#' + b.id) : '') + '</div></td>';
-        i += span - 1;
-      }
-      return row + '</tr>';
+      var row = '<tr><th class="apt">' + esc(a.apt) + '</th>', nights = 0, revenue = 0, priced = 0;
+      nightsIso.forEach(function (n, i) {
+        var b = own.filter(function (x) { return x.checkIn <= n && x.checkOut > n; })[0];
+        if (!b) { row += '<td class="free' + (n === todayIso ? ' tcol' : '') + '" onclick="newBooking(\'' + a.apt + '\', \'' + n + '\')"></td>'; return; }
+        nights++;
+        if (b.price) { revenue += b.price; priced++; perNight[i] += b.price; }
+        row += '<td class="bk ' + (b.status === 'Оплачено' ? 'st-paid' : 'st-booked') + (b.checkIn === n ? ' start' : '') + (n === todayIso ? ' tcol' : '') +
+          '" onclick="openBooking(' + b.id + ')">' + (b.price ? fmtK(b.price) : 'занято') + '</td>';
+      });
+      allNights += nights; allRevenue += revenue; allPriced += priced;
+      return row + '<td class="tot">' + nights + '</td><td class="tot">' + fmtK(revenue) + '</td><td class="tot">' + Math.round(nights / days * 100) + '%</td><td class="tot">' +
+        (priced ? fmtK(revenue / priced) : '') + '</td></tr>';
     }).join('');
-    $('calBody').innerHTML = '<div class="cal-wrap"><table class="cal"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
+    var rentSum = c.apartments.reduce(function (sum, a) { return sum + (rents[a.apt] || 0); }, 0);
+    var be = rentSum / days;
+    var foot = '<tr class="sum"><th class="apt">Выручка<br>за ночь</th>' + perNight.map(function (v, i) { return '<td' + (nightsIso[i] === todayIso ? ' class="tcol"' : '') + '>' + fmtK(v) + '</td>'; }).join('') +
+      '<td class="tot">' + allNights + '</td><td class="tot">' + fmtK(allRevenue) + '</td><td class="tot">' + (c.apartments.length ? Math.round(allNights / (c.apartments.length * days) * 100) : 0) + '%</td><td class="tot">' + (allPriced ? fmtK(allRevenue / allPriced) : '') + '</td></tr>' +
+      '<tr class="be"><th class="apt">Безубыточ-<br>ность</th>' + perNight.map(function () { return '<td>' + fmtK(be) + '</td>'; }).join('') + '<td colspan="4"></td></tr>' +
+      '<tr class="pr"><th class="apt">Прибыль<br>за ночь</th>' + perNight.map(function (v) { return '<td class="' + (v - be < 0 ? 'neg' : 'pos') + '">' + fmtK(v - be) + '</td>'; }).join('') + '<td colspan="4"></td></tr>';
+    $('calBody').innerHTML = '<div class="cal-wrap" id="calWrap"><table class="cal"><thead>' + head1 + head2 + '</thead><tbody>' + body + foot + '</tbody></table></div>' +
       '<div class="legend"><span><i style="background:var(--green-soft);border:1px solid var(--green)"></i>оплачено</span><span><i style="background:var(--amber-soft);border:1px solid var(--amber)"></i>ждёт оплаты</span><span>пусто — новая бронь</span></div>' +
       '<div class="btns"><button class="btn" onclick="newBooking()">' + I('plus') + 'Новая бронь</button><button class="btn sec" onclick="searchSheet()">' + I('search') + 'Найти</button></div>';
+    // Сразу показываем сегодняшний день (если он в этом месяце), а не начало месяца.
+    var w = $('calWrap'), col = w.querySelector('th.dn.today');
+    if (col && !S.calScrolled) { w.scrollLeft = Math.max(0, col.offsetLeft - 70 - 2 * col.offsetWidth); S.calScrolled = true; }
   }).catch(fail);
 }
-function calShift(n) { S.calFrom = iso(addDays(d(S.calFrom), n)); renderCalendar(); }
+function calShift(n) { S.calMonth = shiftMonth(S.calMonth, n); S.calScrolled = false; renderCalendar(); }
 
 // ---------- Бронь ----------
 function openBooking(id) {
