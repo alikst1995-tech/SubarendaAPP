@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Субаренда</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f3f4f8; --card: #ffffff; --soft: #eef0f6; --line: #e7e9f0;
+  --text: #121826; --hint: #7b8194;
+  --accent: #4f46e5; --accent2: #7c3aed; --accent-soft: #eef0ff; --on-accent: #fff;
+  --green: #12a150; --green-soft: #e3f7ec; --amber: #c27803; --amber-soft: #fff3d6;
+  --red: #e5484d; --red-soft: #fdecec;
+  --shadow: 0 1px 2px rgba(18,24,38,.04), 0 6px 20px rgba(18,24,38,.06);
+  --r: 20px;
+}
+[data-theme=dark] {
+  --bg: #0e1016; --card: #171a23; --soft: #222634; --line: #262a37;
+  --text: #f2f4f8; --hint: #8c93a6;
+  --accent: #7c83ff; --accent2: #a78bfa; --accent-soft: #23264a;
+  --green: #3ccb7f; --green-soft: #133224; --amber: #f5b544; --amber-soft: #3a2d12;
+  --red: #ff6b6f; --red-soft: #3a1a1c;
+  --shadow: none;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 Manrope, -apple-system, system-ui, Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+svg.i { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+header { position: sticky; top: 0; z-index: 5; padding: 12px 16px 10px; display: flex; align-items: center; gap: 10px; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.logo { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; display: grid; place-items: center; flex: none; }
+.htext { flex: 1; min-width: 0; }
+header h1 { font-size: 17px; font-weight: 800; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; }
+.hsub { font-size: 12px; color: var(--hint); }
+.tag { display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--amber); background: var(--amber-soft); border-radius: 6px; padding: 2px 6px; vertical-align: 2px; }
+.icon-btn { border: 0; width: 38px; height: 38px; border-radius: 12px; background: var(--card); color: var(--text); display: grid; place-items: center; box-shadow: var(--shadow); }
+.chip { border: 0; background: var(--card); color: var(--text); border-radius: 12px; padding: 8px 12px; font: 600 13px Manrope, sans-serif; box-shadow: var(--shadow); display: inline-flex; align-items: center; gap: 6px; }
+main { padding: 4px 16px 16px; }
+.hero { border-radius: 24px; padding: 18px; color: #fff; background: radial-gradient(120% 140% at 100% 0%, #8b5cf6 0%, transparent 55%), linear-gradient(135deg, #4338ca, #4f46e5 55%, #6d28d9); box-shadow: 0 12px 30px rgba(79,70,229,.28); margin: 6px 0 14px; }
+.hero .hi { font-size: 13px; opacity: .8; }
+.hero .day { font-size: 22px; font-weight: 800; margin: 2px 0 14px; letter-spacing: -.02em; }
+.hero .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.hero .stat { background: rgba(255,255,255,.14); border-radius: 16px; padding: 10px; }
+.hero .stat b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.hero .stat span { font-size: 11px; opacity: .85; }
+.hero .stat.alert b { color: #ffd166; }
+.hero .stat.tap:active { background: rgba(255,255,255,.24); }
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 6px; }
+.quick button { border: 0; background: var(--card); color: var(--text); border-radius: 18px; padding: 12px 4px 10px; font: 600 12px Manrope, sans-serif; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.quick button .qi { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.card { background: var(--card); border-radius: var(--r); padding: 14px 16px; margin: 12px 0; box-shadow: var(--shadow); }
+.card h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; margin: 0 0 4px; letter-spacing: -.01em; }
+.card h2 .cnt { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--hint); background: var(--soft); border-radius: 10px; padding: 2px 8px; }
+.card h2 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.dot.amber { background: var(--amber) !important; } .dot.red { background: var(--red) !important; } .dot.green { background: var(--green) !important; }
+.row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.card h2 + .row, .card h2 + div .row:first-child { border-top: 0; }
+.row .grow { flex: 1; min-width: 0; }
+.row .t { font-weight: 700; }
+.row .s { color: var(--hint); font-size: 13px; }
+.av { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; letter-spacing: -.02em; }
+.tap { cursor: pointer; }
+.empty { color: var(--hint); font-size: 14px; padding: 6px 0 2px; }
+.big { font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+.badge { display: inline-block; border-radius: 10px; padding: 3px 9px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.b-booked { background: var(--amber-soft); color: var(--amber); }
+.b-paid { background: var(--green-soft); color: var(--green); }
+.b-cancel { background: var(--red-soft); color: var(--red); }
+.warn { color: var(--amber); } .bad { color: var(--red); } .good { color: var(--green); }
+button.btn { border: 0; border-radius: 14px; padding: 12px 16px; font: 700 15px Manrope, sans-serif; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+button.btn.sec { background: var(--soft); color: var(--text); }
+button.btn.red { background: var(--red-soft); color: var(--red); }
+button.btn.wa { background: #25d366; color: #fff; }
+button.btn.tgm { background: #2aabee; color: #fff; }
+button.btn.small { padding: 8px 12px; font-size: 13px; border-radius: 12px; }
+button.btn:disabled { opacity: .5; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btns .btn { flex: 1 1 auto; }
+nav { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 10; display: flex; padding: 6px; border-radius: 24px; background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 8px 30px rgba(18,24,38,.14); }
+nav button { flex: 1; border: 0; background: none; color: var(--hint); padding: 7px 0 6px; font: 600 11px Manrope, sans-serif; border-radius: 18px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+nav button.on { color: var(--accent); background: var(--accent-soft); }
+label { display: block; font-size: 12px; font-weight: 700; color: var(--hint); margin: 12px 0 6px; text-transform: uppercase; letter-spacing: .04em; }
+input, select, textarea { width: 100%; border: 1.5px solid transparent; border-radius: 14px; background: var(--soft); color: var(--text); font: 500 16px Manrope, sans-serif; padding: 12px 14px; outline: none; -webkit-appearance: none; appearance: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); background: var(--card); }
+textarea { min-height: 140px; resize: vertical; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.check { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--text); font-size: 15px; text-transform: none; letter-spacing: 0; font-weight: 600; }
+.check input { width: 20px; height: 20px; -webkit-appearance: auto; appearance: auto; accent-color: var(--accent); }
+.sum { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+/* Шахматка */
+.cal-wrap { overflow: auto; background: var(--card); border-radius: var(--r); margin: 10px 0; box-shadow: var(--shadow); max-height: 70vh; }
+table.cal { border-collapse: separate; border-spacing: 0; font-size: 11px; }
+table.cal th, table.cal td { min-width: 50px; height: 34px; text-align: center; padding: 0 2px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.cal th.apt { position: sticky; left: 0; z-index: 2; background: var(--card); min-width: 64px; font-weight: 800; font-size: 12px; line-height: 1.1; }
+table.cal thead th { position: sticky; background: var(--card); color: var(--hint); font-weight: 600; z-index: 1; }
+table.cal thead tr:first-child th { top: 0; height: 22px; }
+table.cal thead tr:nth-child(2) th { top: 22px; height: 26px; }
+table.cal thead th.apt { z-index: 3; color: var(--text); }
+table.cal thead th b { font-size: 13px; color: var(--text); }
+table.cal th.we, table.cal th.we b { color: var(--red); }
+table.cal th.today { background: var(--accent); color: #fff; }
+table.cal th.today b { color: #fff; }
+table.cal td.tcol { box-shadow: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent); }
+table.cal td.free { cursor: pointer; }
+table.cal td.free:active { background: var(--accent-soft); }
+table.cal td.bk { cursor: pointer; font-weight: 700; }
+table.cal td.st-paid { background: var(--green-soft); color: var(--green); }
+table.cal td.st-booked { background: var(--amber-soft); color: var(--amber); }
+table.cal td.start { box-shadow: inset 3px 0 0 currentColor; }
+table.cal th.tot, table.cal td.tot { min-width: 64px; font-weight: 700; color: var(--text); background: var(--soft); }
+table.cal tr.sum td, table.cal tr.sum th { background: var(--accent-soft); font-weight: 800; color: var(--text); }
+table.cal tr.be td { color: var(--hint); }
+table.cal tr.pr td.neg { background: var(--red-soft); color: var(--red); font-weight: 700; }
+table.cal tr.pr td.pos { color: var(--green); font-weight: 700; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--hint); padding: 0 4px; align-items: center; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 5px; vertical-align: -2px; }
+/* Окно */
+.sheet-bg { position: fixed; inset: 0; background: rgba(10,12,20,.45); z-index: 20; display: none; backdrop-filter: blur(2px); }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 92vh; overflow-y: auto; z-index: 21; background: var(--card); border-radius: 28px 28px 0 0; padding: 10px 18px calc(24px + env(safe-area-inset-bottom)); display: none; }
+.sheet::before { content: ''; display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 10px; }
+.sheet.open, .sheet-bg.open { display: block; animation: up .22s ease-out; }
+@keyframes up { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+.sheet h3 { margin: 4px 0 6px; font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+.close { float: right; border: 0; background: var(--soft); color: var(--hint); border-radius: 12px; width: 34px; height: 34px; display: grid; place-items: center; }
+.info { background: var(--soft); border-radius: 18px; padding: 4px 14px; margin: 12px 0; }
+.info .ln { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.info .ln:first-child { border-top: 0; }
+.info .ln svg { color: var(--hint); }
+.info .ln .v { flex: 1; }
+.info a { color: var(--accent); text-decoration: none; font-weight: 700; }
+pre.copy { white-space: pre-wrap; background: var(--soft); border-radius: 16px; padding: 12px 14px; font-size: 14px; line-height: 1.45; font-family: inherit; margin: 6px 0 0; }
+.toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #121826; color: #fff; padding: 11px 16px; border-radius: 14px; z-index: 40; font-size: 14px; font-weight: 600; max-width: 90vw; display: none; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+.loading { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); z-index: 50; animation: ld 1s infinite linear; transform-origin: left; display: none; }
+@keyframes ld { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); opacity: .3; } }
+.seg { display: flex; background: var(--card); border-radius: 16px; padding: 4px; margin: 6px 0 10px; box-shadow: var(--shadow); }
+.seg button { flex: 1; border: 0; background: none; color: var(--hint); padding: 9px; border-radius: 12px; font: 700 14px Manrope, sans-serif; }
+.seg button.on { background: var(--accent); color: #fff; }
+.monthbar { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 4px; }
+.monthbar b { font-size: 17px; font-weight: 800; text-transform: capitalize; }
+.err { padding: 40px 20px; text-align: center; color: var(--hint); }
+.skel { height: 90px; border-radius: var(--r); margin: 12px 0; background: linear-gradient(90deg, var(--card), var(--soft), var(--card)); background-size: 200% 100%; animation: sk 1.2s infinite linear; }
+@keyframes sk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kpi { background: var(--card); border-radius: 18px; padding: 12px; box-shadow: var(--shadow); }
+.kpi b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+.kpi span { font-size: 11px; color: var(--hint); font-weight: 600; }
+.task { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+.card h2 + .task { border-top: 0; }
+.tcheck { width: 26px; height: 26px; border-radius: 9px; border: 2px solid var(--line); background: none; flex: none; display: grid; place-items: center; color: #fff; padding: 0; margin-top: 1px; }
+.tcheck.on { background: var(--green); border-color: var(--green); }
+.task .tx { flex: 1; min-width: 0; font-weight: 600; }
+.task.done .tx { color: var(--hint); text-decoration: line-through; font-weight: 500; }
+.due { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 700; border-radius: 8px; padding: 2px 8px; background: var(--soft); color: var(--hint); }
+.due.over { background: var(--red-soft); color: var(--red); } .due.tod { background: var(--accent-soft); color: var(--accent); }
+.addbtn { margin-left: auto; border: 0; width: 30px; height: 30px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; padding: 0; }
+.card h2 .addbtn + .cnt, .card h2 .cnt + .addbtn { margin-left: 8px; }
+.card h2 .fold { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--hint); }
+.card h2 .cnt + .fold { margin-left: 8px; }
+.card.folded > :not(h2) { display: none; }
+.card > h2.foldable { cursor: pointer; -webkit-user-select: none; user-select: none; }
+.card.folded h2 { margin-bottom: 0; }
+nav button { font-size: 10px; }
+.bar { height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; margin-top: 6px; }
+.bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ptile { border: 0; text-align: left; background: var(--card); color: var(--text); border-radius: 20px; padding: 14px; box-shadow: var(--shadow); font: 500 14px Manrope, sans-serif; display: flex; flex-direction: column; gap: 3px; }
+.ptile .ph { display: flex; align-items: center; gap: 7px; font-weight: 700; color: var(--hint); }
+.ptile b { font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+.ptile .ps { color: var(--hint); font-size: 13px; min-height: 18px; }
+.row.wrap { flex-wrap: wrap; }
+.row.wrap .grow { flex: 1 1 60%; }
+.info .rb .btn.sec { background: var(--card); box-shadow: var(--shadow); }
+.rb { display: flex; gap: 8px; flex: 1 0 100%; }
+.rb .btn { flex: 1; min-height: 42px; }
+.sts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.st { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; border-radius: 8px; padding: 2px 8px; background: var(--soft); color: var(--hint); }
+.st.ok { background: var(--green-soft); color: var(--green); }
+</style>
+</head>
+<body>
+<div class="loading" id="loading"></div>
+<div id="trial" style="display:none;background:var(--amber-soft);color:var(--amber);font-size:13px;font-weight:700;text-align:center;padding:7px 12px">Проба на копии таблицы. Можно нажимать всё</div>
+<header>
+  <div class="logo" id="logo"></div>
+  <div class="htext"><h1 id="title">Субаренда</h1><div class="hsub" id="hsub"></div></div>
+  <button class="icon-btn" id="refreshBtn" aria-label="Обновить"></button>
+</header>
+<main id="main"></main>
+<nav id="nav">
+  <button data-tab="today" class="on" data-i="sun">Главная</button>
+  <button data-tab="guests" data-i="user">Гости</button>
+  <button data-tab="owners" data-i="key">Хозяева</button>
+  <button data-tab="cleaning" data-i="spark">Уборки</button>
+  <button data-tab="money" data-i="wallet">Деньги</button>
+  <button data-tab="more" data-i="building">Ещё</button>
+</nav>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+window.BOOT = { api: 'https://script.google.com/macros/s/AKfycbxVFndwkDlCwVBbH3OdO2nhpBSkEJ_Q7k-nu0U818v8tHzvH3WZt60SJIAO14ul06OZFQ/exec' }; // ali.html: адрес бота Ali зашит, для запуска с иконки и как Main App
+// Экран отдаёт сам бот (Apps Script) внутри рамки Google, поэтому функций Telegram тут нет, а вход берём из адреса страницы.
+var tg = null, INIT_DATA = '';
+var qs = new URLSearchParams('');
+var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+// Адрес бота: из рамки Google (BOOT) или из ссылки ?api=… когда экран открыт с GitHub Pages.
+var API = window.BOOT && BOOT.api || new URLSearchParams(location.search).get('api') || '';
+// Ссылка могла прийти закодированной лишний раз (например, из настроек Main App): раскодируем до https://…
+for (var di = 0; di < 3 && API && !/^https?:\/\//.test(API); di++) { try { API = decodeURIComponent(API); } catch (e) { break; } }
+if (!/^https:\/\/script\.google\.com\//.test(API)) API = '';
+// Запомнили адрес при прошлом запуске — пригодится, если иконку на экране «Домой» открыли без него.
+try { if (API) localStorage.setItem('api2', API); else API = localStorage.getItem('api2') || ''; } catch (e) {}
+var S = { tab: 'today', init: null, calFrom: null, month: null, moneyTab: 'cash', guestTab: 'now', cleanDay: null };
+var $ = function (id) { return document.getElementById(id); };
+var MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+var MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+var WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+var WD_FULL = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+
+var ICONS = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  cal: '<rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+  spark: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  wallet: '<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>',
+  building: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M11 21v-3h2v3"/>',
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  left: '<path d="m15 6-6 6 6 6"/>', right: '<path d="m9 6 6 6-6 6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  money: '<circle cx="12" cy="12" r="9"/><path d="M8.5 8.5h7M8.5 11.5h7M12 11.5V17"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  swap: '<path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  send: '<path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 4-4"/>',
+  chat: '<path d="M4 20l1.5-4A8 8 0 1 1 9 19.5z"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  tasks: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  flag: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/>'
+};
+function I(name, size) { return '<svg class="i" viewBox="0 0 24 24"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + '>' + (ICONS[name] || '') + '</svg>'; }
+var DARK = !!(tg && tg.colorScheme === 'dark') || (!tg && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+document.documentElement.dataset.theme = DARK ? 'dark' : 'light';
+// Цветной квадрат с номером квартиры: у каждой квартиры свой цвет.
+function av(apt, small) {
+  var h = 0; String(apt).split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) % 360; });
+  h = (h * 47) % 360;
+  var bg = DARK ? 'hsl(' + h + ' 35% 22%)' : 'hsl(' + h + ' 80% 94%)', fg = DARK ? 'hsl(' + h + ' 80% 78%)' : 'hsl(' + h + ' 60% 38%)';
+  return '<div class="av" style="background:' + bg + ';color:' + fg + (small ? ';width:32px;height:32px;border-radius:10px;font-size:11px' : '') + '">' + esc(apt) + '</div>';
+}
+document.querySelectorAll('nav button').forEach(function (b) { b.innerHTML = I(b.dataset.i, 22) + b.innerHTML; });
+$('refreshBtn').innerHTML = I('refresh');
+$('logo').innerHTML = I('home', 20);
+if (tg) {
+  try { tg.setHeaderColor && tg.setHeaderColor(DARK ? '#0e1016' : '#f3f4f8'); tg.setBackgroundColor && tg.setBackgroundColor(DARK ? '#0e1016' : '#f3f4f8'); } catch (e) {}
+  tg.ready();
+  tg.expand();
+  if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+}
+
+// ---------- Помощники ----------
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function money(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸'; }
+function d(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function iso(dt) { return dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2); }
+function addDays(dt, n) { return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n); }
+function dm(isoStr) { if (!isoStr) return ''; var x = d(isoStr); return ('0' + x.getDate()).slice(-2) + '.' + ('0' + (x.getMonth() + 1)).slice(-2); }
+function dmw(isoStr) { return dm(isoStr) + ' ' + WD[d(isoStr).getDay()]; }
+function dayWords(isoStr) { var x = d(isoStr); return x.getDate() + ' ' + MONTHS_GEN[x.getMonth()]; }
+function monthName(ym) { var p = ym.split('-'); return MONTHS[+p[1] - 1] + ' ' + p[0]; }
+function shiftMonth(ym, n) { var p = ym.split('-'); var x = new Date(+p[0], +p[1] - 1 + n, 1); return iso(x).slice(0, 7); }
+function haptic(kind) { try { tg && tg.HapticFeedback && (kind === 'ok' ? tg.HapticFeedback.notificationOccurred('success') : kind === 'err' ? tg.HapticFeedback.notificationOccurred('error') : tg.HapticFeedback.impactOccurred('light')); } catch (e) {} }
+function toast(text, ms) { var t = $('toast'); t.textContent = text; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.display = 'none'; }, ms || 2500); }
+function statusBadge(st) {
+  if (st === 'Оплачено') return '<span class="badge b-paid">оплачено</span>';
+  if (st === 'Отменено') return '<span class="badge b-cancel">отменена</span>';
+  return '<span class="badge b-booked">ждёт оплаты</span>';
+}
+function confirmAsk(text) {
+  return new Promise(function (res) {
+    if (tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast('6.2')) tg.showConfirm(text, res);
+    else res(window.confirm(text));
+  });
+}
+function copyText(text) {
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('Скопировано'); haptic('ok'); }, function () { toast('Выдели текст и скопируй вручную'); });
+}
+function openLink(url) { if (tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank'); }
+
+var pending = 0;
+function api(action, args) {
+  if (!API) return Promise.reject(new Error('Не задан адрес бота. Открой приложение кнопкой из бота.'));
+  pending++; $('loading').style.display = 'block';
+  return fetch(API + (API.indexOf('?') < 0 ? '?' : '&') + 'app=1', {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // простой запрос: Apps Script не отвечает на CORS preflight
+    body: JSON.stringify({ v: 2, initData: INIT_DATA, action: action, args: args || {} })
+  }).then(function (r) {
+    return r.text().then(function (t) {
+      try { return JSON.parse(t); } catch (e) { throw new Error('Бот ответил не так, как ждали (код ' + r.status + '). Закройте приложение и откройте снова кнопкой «Учёт» в чате с ботом.'); }
+    });
+  }).then(function (r) {
+    if (!r.ok) throw new Error(r.error || 'Ошибка');
+    return r.data;
+  }).finally(function () {
+    if (--pending <= 0) { pending = 0; $('loading').style.display = 'none'; }
+  });
+}
+function fail(e) { haptic('err'); toast('⚠️ ' + (e && e.message || e), 4500); }
+
+// Кэш: экран сразу показывает прошлые данные, а свежие из таблицы подгружаются в фоне (Google отвечает 1–3 секунды).
+var CACHE = {};
+try { CACHE = JSON.parse(store.get('cache2:' + API) || '{}'); } catch (e) { CACHE = {}; }
+var cacheTimer = null;
+function saveCache() {
+  clearTimeout(cacheTimer);
+  cacheTimer = setTimeout(function () { var c = {}; Object.keys(CACHE).forEach(function (k) { if (!/^booking/.test(k)) c[k] = CACHE[k]; }); store.set('cache2:' + API, JSON.stringify(c)); }, 300);
+}
+function ckey(action, args) { return action + JSON.stringify(args || {}); }
+function load(action, args, render) {
+  var key = ckey(action, args), had = CACHE[key], tab = S.tab, seq = (S.seq = (S.seq || 0) + 1);
+  if (had) { try { render(had); } catch (e) { console.error(e); } }
+  if (had && S.noFetch) return Promise.resolve();
+  return api(action, args).then(function (data) {
+    CACHE[key] = data; saveCache();
+    if (S.tab !== tab || S.seq !== seq) return; // пока грузилось, ушли на другой экран
+    if (!had || JSON.stringify(had) !== JSON.stringify(data)) render(data);
+  }).catch(function (e) { if (!had) throw e; });
+}
+// Запись в фоне: окно закрывается сразу, таблица обновляется следом. Ошибку покажем, если она будет.
+// Перерисовать текущий экран из кэша, без запроса к таблице.
+function redraw() { if (!S.init) return; S.noFetch = true; try { show(S.tab, true); } finally { S.noFetch = false; } }
+function bg(action, args, okText, opts) {
+  opts = opts || {};
+  haptic('ok');
+  if (!opts.keepSheet) closeSheet();
+  if (opts.optimistic) { try { opts.optimistic(); } catch (e) {} }
+  redraw();
+  toast(okText || 'Готово');
+  return api(action, args).then(function (data) {
+    if (opts.cacheKey) { CACHE[opts.cacheKey] = data; saveCache(); }
+    if (opts.done) opts.done(data);
+    show(S.tab, true);
+    return data;
+  }).catch(function (e) {
+    fail(new Error('Не сохранилось: ' + (e && e.message || e)));
+    if (opts.undo) opts.undo(e);
+    show(S.tab, true);
+  });
+}
+
+// ---------- Окно снизу ----------
+var sheetStack = [];
+function openSheet(html, onBack) {
+  $('sheet').innerHTML = '<button class="close" onclick="closeSheet()">' + I('x', 18) + '</button>' + html;
+  $('sheet').classList.add('open'); $('sheetBg').classList.add('open');
+  $('sheet').scrollTop = 0;
+  if (tg && tg.BackButton) tg.BackButton.show();
+}
+function closeSheet() {
+  $('sheet').classList.remove('open'); $('sheetBg').classList.remove('open');
+  if (tg && tg.BackButton) tg.BackButton.hide();
+}
+$('sheetBg').onclick = closeSheet;
+if (tg && tg.BackButton) tg.BackButton.onClick(closeSheet);
+
+// ---------- Навигация ----------
+document.querySelectorAll('nav button').forEach(function (b) {
+  b.onclick = function () { haptic(); show(b.dataset.tab); };
+});
+$('refreshBtn').onclick = function () { haptic(); show(S.tab); };
+function show(tab, keepScroll) {
+  S.tab = tab;
+  document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === ({ calendar: 'guests', tasks: 'more' }[tab] || tab)); });
+  if (!keepScroll) window.scrollTo(0, 0);
+  ({ today: renderToday, guests: renderGuests, owners: renderOwners, calendar: renderCalendar, cleaning: renderCleaning, tasks: renderTasks, money: renderMoney, more: renderMore, job: renderJob })[tab]();
+}
+function setMain(html) { $('main').innerHTML = html; }
+
+// Любой блок на экранах сворачивается нажатием на его заголовок; что свёрнуто, помнится на этом телефоне.
+var FOLDED = {};
+try { FOLDED = JSON.parse(store.get('folded') || '{}'); } catch (e) { FOLDED = {}; }
+function foldKey(h) {
+  var c = h.cloneNode(true);
+  c.querySelectorAll('.cnt, .fold, button').forEach(function (x) { x.remove(); });
+  return S.tab + ':' + c.textContent.replace(/\d+/g, '').trim();
+}
+function applyFolds() {
+  document.querySelectorAll('#main .card > h2').forEach(function (h) {
+    if (!h.parentNode.children[1]) return;
+    var key = foldKey(h);
+    h.dataset.fold = key;
+    h.classList.add('foldable');
+    var f = h.querySelector('.fold');
+    if (!f) { f = document.createElement('span'); f.className = 'fold'; h.appendChild(f); }
+    h.parentNode.classList.toggle('folded', !!FOLDED[key]);
+    var want = FOLDED[key] ? 'показать ▾' : 'скрыть ▴';
+    if (f.textContent !== want) f.textContent = want; // без лишних изменений: иначе наблюдатель зациклится
+  });
+}
+document.addEventListener('click', function (e) {
+  var h = e.target.closest && e.target.closest('#main .card > h2.foldable');
+  if (!h || e.target.closest('button, a, input, select')) return;
+  var key = h.dataset.fold;
+  if (FOLDED[key]) delete FOLDED[key]; else FOLDED[key] = 1;
+  store.set('folded', JSON.stringify(FOLDED));
+  applyFolds();
+});
+new MutationObserver(function () { applyFolds(); }).observe($('main'), { childList: true, subtree: true });
+
+// ---------- Сегодня ----------
+function bookingRow(b, extra) {
+  return '<div class="row tap" onclick="openBooking(' + b.id + ')">' + av(b.apt) + '<div class="grow"><div class="t">' + esc(b.label) + ' <span class="s">#' + b.id + '</span></div>' +
+    '<div class="s">' + (b.guest ? esc(b.guest) + ', ' : '') + dm(b.checkIn) + ' → ' + dm(b.checkOut) + ', ' + b.nights + ' сут.' + (b.phone ? ', ' + esc(b.phone) : '') +
+    (b.visits ? ', ' + (b.visits + 1) + '-й раз' : '') + (extra || '') + '</div></div>' + statusBadge(b.status) + '</div>';
+}
+function section(title, items, render, emptyText, dot) {
+  if (!items.length && !emptyText) return '';
+  return '<div class="card"><h2><span class="dot ' + (dot || '') + '"></span>' + title + (items.length ? '<span class="cnt">' + items.length + '</span>' : '') + '</h2>' +
+    (items.length ? items.map(render).join('') : '<div class="empty">' + emptyText + '</div>') + '</div>';
+}
+function skeleton(n) { var h = ''; for (var i = 0; i < (n || 3); i++) h += '<div class="skel"></div>'; return h; }
+function greet() { var h = new Date().getHours(); return h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер'; }
+function renderToday() {
+  setMain(skeleton(4));
+  load('home', {}, function (t) {
+    var name = (S.init.user.name || '').split(' ')[0];
+    var todo = t.cleanings.filter(function (c) { return !c.done; });
+    var html = '<div class="hero"><div class="hi">' + greet() + (name ? ', ' + esc(name) : '') + '</div>' +
+      '<div class="day">' + d(t.date).getDate() + ' ' + MONTHS_GEN[d(t.date).getMonth()] + ', ' + WD_FULL[d(t.date).getDay()] + '</div><div class="stats">' +
+      '<div class="stat tap" onclick="listSheet(\'living\')"><b>' + t.living + ' из ' + t.apartments + '</b><span>занято сегодня ›</span></div>' +
+      '<div class="stat tap" onclick="listSheet(\'deposits\')"><b>' + fmtK(t.depositsHeld) + '</b><span>депозиты, ₸ ›</span></div>' +
+      '<div class="stat tap" onclick="show(\'cleaning\')"><b>' + (t.cleaningsLeft === null ? '—' : t.cleaningsLeft) + '</b><span>уборок в пакете ›</span></div></div></div>';
+    html += '<div class="panels">' +
+      tile('guests', 'user', 'Гости', t.guestWait ? money(t.guestWait) : 'всё оплачено', t.guestWait ? 'ждём, ' + t.guestWaitN + ' ' + plural(t.guestWaitN, 'бронь', 'брони', 'броней') : '', t.guestWait ? 'warn' : 'good') +
+      tile('owners', 'key', 'Хозяева', t.ownerDue ? money(t.ownerDue) : 'долгов нет', t.ownerDue ? 'отдать сейчас' : t.ownerNext ? 'следующая ' + dm(t.ownerNext.due) : '', t.ownerDue ? 'bad' : 'good') +
+      tile('cleaning', 'spark', 'Уборки', todo.length ? todo.length + ' не убрано' : t.cleanings.length ? 'всё убрано' : 'сегодня нет', '', todo.length ? 'warn' : 'good') +
+      tile('money', 'wallet', 'Деньги', 'Касса', 'расходы и отчёт', '') + '</div>';
+    var hot = [];
+    todo.forEach(function (c) { if (c.inTime) hot.push(cleanRow(c, t.date)); });
+    t.wait.forEach(function (b) { hot.push(guestRow(b)); });
+    t.depositsToReturn.forEach(function (b) { hot.push(depositRow(b)); });
+    t.tasks.forEach(function (x) { hot.push(taskRow(x, true)); });
+    t.noPrice.forEach(function (b) { hot.push(bookingRow(b, ', <span class="warn">нет цены</span>')); });
+    t.ownerList.slice(0, 2).forEach(function (o) { hot.push(ownerRow(o)); });
+    if (t.ownerList.length > 2) hot.push('<div class="row tap" onclick="show(\'owners\')"><div class="grow"><div class="t">Ещё сроки хозяевам: ' + (t.ownerList.length - 2) + '</div><div class="s">всего отдать ' + money(t.ownerDue) + '</div></div>' + I('right', 18) + '</div>');
+    if (t.guestCheckN) hot.push('<div class="row tap" onclick="S.guestTab=\'pay\'; show(\'guests\')"><div class="grow"><div class="t">Сверить прошлые брони</div><div class="s">гости выехали, а оплата не отмечена: ' + t.guestCheckN + '</div></div>' + I('right', 18) + '</div>');
+    html += '<div class="card"><h2><span class="dot ' + (hot.length ? 'red' : 'green') + '"></span>Что горит' + (hot.length ? '<span class="cnt">' + hot.length + '</span>' : '') + '</h2>' + (hot.length ? hot.join('') : '<div class="empty">Ничего срочного</div>') + '</div>';
+    html += section('Заезды сегодня', t.arrivals, function (b) { return bookingRow(b, ', с ' + b.checkInTime); }, 'нет');
+    html += section('Выезды сегодня', t.departures, function (b) { return bookingRow(b, b.turnover ? ', <span class="bad">заезд в тот же день</span>' : ''); }, 'нет');
+    html += section('Выезды завтра', t.tomorrowOut || [], function (b) { return bookingRow(b, (b.checkOutTime !== S.init.settings.checkOut ? ', выезд в ' + b.checkOutTime : '') + (b.turnover ? ', <span class="bad">заезд в тот же день</span>' : '') + (b.depositHeld ? ', депозит ' + money(b.deposit) : '')); });
+    html += section('Свободно на ' + t.freeDays + ' дней', t.free, function (f) {
+      return '<div class="row tap" onclick="newBooking(\'' + f.apt + '\', \'' + f.firstFree + '\')">' + av(f.apt) + '<div class="grow"><div class="t">' + esc(f.label) + '</div><div class="s">пустых ночей: ' + f.freeNights + ', первая ' + dmw(f.firstFree) + '</div></div><span style="color:var(--accent)">' + I('plus') + '</span></div>';
+    }, 'Все квартиры заняты', 'green');
+    html += '<div class="btns"><button class="btn" onclick="newBooking()">' + I('plus', 18) + 'Бронь</button><button class="btn sec" onclick="newExpense()">' + I('receipt', 18) + 'Расход</button><button class="btn sec" onclick="searchSheet()">' + I('search', 18) + 'Найти</button></div>';
+    setMain(html);
+  }).catch(function (e) { setMain('<div class="err">⚠️ ' + esc(e.message) + '</div>'); });
+}
+function tile(tab, icon, title, big, sub, cls) {
+  return '<button class="ptile" onclick="show(\'' + tab + '\')"><span class="ph">' + I(icon, 18) + title + '</span><b class="' + cls + '">' + big + '</b><span class="ps">' + sub + '</span></button>';
+}
+function cleanRow(it, day) {
+  return '<div class="row">' + av(it.apt) + '<div class="grow"><div class="t">' + esc(it.label) + '</div><div class="s">' +
+    (it.mid ? 'при проживании, гость до ' + dm(it.until) : 'выезд до ' + it.outTime + (it.inTime ? ', <span class="bad">убрать до ' + it.inTime + '</span>' : '')) + '</div></div>' +
+    (it.done ? '<span class="badge b-paid">убрано</span>' : '<button class="btn small" onclick="markCleaned(\'' + it.apt + '\', \'' + day + '\', false, this)">Убрано</button>') + '</div>';
+}
+function depositRow(b) {
+  return '<div class="row wrap">' + av(b.apt) + '<div class="grow tap" onclick="openBooking(' + b.id + ')"><div class="t">' + esc(b.label) + ' #' + b.id + '</div><div class="s">вернуть депозит ' + money(b.deposit) + ', выезд ' + dm(b.checkOut) + '</div></div>' +
+    '<div class="rb"><button class="btn small" onclick="depositMark(' + b.id + ', true)">Вернул</button><button class="btn small sec" onclick="depositMark(' + b.id + ', false)">Удержал</button></div></div>';
+}
+
+// ---------- Гости ----------
+function steps(c) {
+  function p(ok, t) { return '<span class="st ' + (ok ? 'ok' : '') + '">' + (ok ? I('check', 13) : '') + t + '</span>'; }
+  return '<div class="sts">' + p(c.signed, 'договор') + p(c.paid, 'оплата') + p(c.ready, c.ready ? 'вход открыт' : 'вход закрыт') + '</div>';
+}
+function guestRow(b) {
+  return '<div class="row wrap">' + av(b.apt) + '<div class="grow tap" onclick="openBooking(' + b.id + ')"><div class="t">' + (b.guest ? esc(b.guest) + ', ' : '') + esc(b.label) + '</div><div class="s">' + dm(b.checkIn) + ' → ' + dm(b.checkOut) + ', #' + b.id +
+    (b.checkin.due ? ', <span class="warn">ждём ' + money(b.checkin.due) + '</span>' : '') + '</div>' + steps(b.checkin) + '</div>' +
+    (b.checkin.due ? '<div class="rb"><button class="btn small" onclick="' + (b.status === 'Бронь' ? 'setStatus(' + b.id + ', \'pay\')' : 'openBooking(' + b.id + ')') + '">Оплатил</button><button class="btn small sec" onclick="remind(' + b.id + ')">Напомнить</button></div>' : '') + '</div>';
+}
+function remind(id) {
+  haptic();
+  api('booking', { id: id }).then(function (b) {
+    S.booking = b;
+    if (!b.remindText) { toast('Эта бронь уже оплачена'); show(S.tab, true); return; }
+    openSheet('<h3>Напомнить об оплате</h3><pre class="copy tap" onclick="copyText(S.booking.remindText)">' + esc(b.remindText) + '</pre>' + (b.phone ? '' : '<div class="empty">Телефона в брони нет: WhatsApp попросит выбрать контакт.</div>') + sendButtons('remindText'));
+  }).catch(fail);
+}
+function renderGuests() {
+  var tabs = [['now', 'Сейчас'], ['pay', 'Оплаты'], ['cal', 'Шахматка']];
+  setMain('<div class="seg">' + tabs.map(function (t) { return '<button class="' + (S.guestTab === t[0] ? 'on' : '') + '" onclick="' + (t[0] === 'cal' ? 'show(\'calendar\')' : 'S.guestTab=\'' + t[0] + '\'; renderGuests()') + '">' + t[1] + '</button>'; }).join('') + '</div><div id="gBody">' + skeleton(3) + '</div>');
+  load('guests', {}, function (g) {
+    var h = '';
+    if (S.guestTab === 'pay') {
+      h = '<div class="card"><h2>Ждём от гостей</h2><div class="big ' + (g.waitSum ? 'warn' : 'good') + '">' + money(g.waitSum) + '</div><div class="s">вместе с депозитами</div></div>' +
+        section('Не оплачено', g.wait, guestRow, 'Все текущие брони оплачены', 'amber') +
+        section('Сверить: гости уже выехали', g.check, function (b) {
+          return '<div class="row wrap">' + av(b.apt) + '<div class="grow tap" onclick="openBooking(' + b.id + ')"><div class="t">' + esc(b.label) + ' #' + b.id + '</div><div class="s">' + dm(b.checkIn) + ' → ' + dm(b.checkOut) + ', ' + money(b.total) + '</div></div><div class="rb"><button class="btn small sec" onclick="setStatus(' + b.id + ', \'pay\')">Оплата была</button></div></div>';
+        }, '', 'amber');
+    } else {
+      h = section('Сейчас живут', g.living, guestRow, 'Никого', 'green') + section('Выезжают сегодня', g.leaving, function (b) { return bookingRow(b); }) +
+        section('Вернуть депозит', g.deposits, depositRow, '', 'amber') + section('Скоро заедут', g.coming, guestRow, 'Новых броней нет') +
+        '<div class="btns"><button class="btn" onclick="newBooking()">' + I('plus', 18) + 'Новая бронь</button><button class="btn sec" onclick="searchSheet()">' + I('search', 18) + 'Найти</button></div>';
+    }
+    var el = $('gBody'); if (el) el.innerHTML = h;
+  }).catch(fail);
+}
+
+// ---------- Хозяева ----------
+function ownerRow(o) {
+  var when = o.paid ? '<span class="good">оплачено ' + dm(o.paid) + '</span>' : o.daysLeft < 0 ? '<span class="bad">просрочено на ' + (-o.daysLeft) + ' дн.</span>' : o.daysLeft === 0 ? '<span class="warn">сегодня</span>' : 'через ' + o.daysLeft + ' дн.';
+  var a = '\'' + o.apt + '\', \'' + o.month + '\'';
+  return '<div class="row wrap">' + av(o.apt) + '<div class="grow"><div class="t">' + money(o.amount) + '</div><div class="s">' + esc(o.label) + ', за ' + MONTHS[+o.month.slice(5) - 1] + '<br>срок ' + dm(o.due) + ', ' + when +
+    (o.mark ? '<br>отметил ' + esc(o.mark.who) + ', ' + esc(o.mark.at) : '') + '</div></div><div class="rb">' +
+    (o.paid ? '<button class="btn small sec" onclick="ownerUndo(' + a + ')">Отменить</button>' :
+      '<button class="btn small" onclick="ownerSet(' + a + ')">Оплатили</button><button class="btn small sec" onclick="ownerEarlier(' + a + ', \'' + o.due + '\')">Раньше</button>') + '</div></div>';
+}
+function ownerSend(args, text) { return bg('ownerSet', args, text, { cacheKey: ckey('ownersPanel', {}) }); }
+function ownerSet(apt, month) { confirmAsk('Хозяину ' + apt + ' заплатили сегодня?').then(function (ok) { if (ok) ownerSend({ apt: apt, month: month }, 'Оплата отмечена'); }); }
+function ownerUndo(apt, month) { confirmAsk('Снять отметку об оплате ' + apt + '?').then(function (ok) { if (ok) ownerSend({ apt: apt, month: month, undo: true }, 'Отметка снята'); }); }
+function ownerEarlier(apt, month, due) {
+  var y = iso(addDays(d(S.init.today), -1));
+  S.oe = { apt: apt, month: month };
+  openSheet('<h3>Когда заплатили?</h3><div class="btns"><button class="btn sec" onclick="$(\'oDay\').value=\'' + y + '\'">Вчера</button>' + (due < S.init.today ? '<button class="btn sec" onclick="$(\'oDay\').value=\'' + due + '\'">В срок, ' + dm(due) + '</button>' : '') + '</div>' +
+    '<label>Дата</label><input id="oDay" type="date" max="' + S.init.today + '" value="' + y + '"><div class="btns"><button class="btn" onclick="ownerSend({ apt: S.oe.apt, month: S.oe.month, date: $(\'oDay\').value }, \'Оплата отмечена\')">Записать</button></div>');
+}
+function renderOwners() {
+  setMain(skeleton(3));
+  load('ownersPanel', {}, function (o) {
+    setMain('<div class="hero"><div class="hi">Отдать хозяевам сейчас</div><div class="day" style="font-size:30px;margin:2px 0">' + money(o.dueSum) + '</div><div class="hi">' + (o.due.length ? 'неоплаченных сроков: ' + o.due.length : 'долгов нет') + '. Вся аренда в месяц: ' + money(o.rent) + '</div></div>' +
+      section('Оплатить сейчас', o.due, ownerRow, 'Все наступившие сроки оплачены', 'red') + section('Следующие', o.next, ownerRow) + section('Уже оплачено', o.paid, ownerRow, '', 'green'));
+  }).catch(fail);
+}
+// Плитки на главной: кто сейчас живёт и чьи депозиты на руках.
+function listSheet(kind) {
+  haptic();
+  var t = CACHE[ckey('home', {})];
+  if (!t) return;
+  var list = kind === 'deposits' ? t.depositsList || [] : t.livingList || [];
+  var title = kind === 'deposits' ? 'Депозиты на руках' : 'Сейчас живут';
+  var sub = kind === 'deposits' ? 'Всего ' + money(t.depositsHeld) + ' · ' + list.length + ' ' + plural(list.length, 'бронь', 'брони', 'броней')
+    : t.living + ' из ' + t.apartments + ' ' + plural(t.apartments, 'квартиры', 'квартир', 'квартир');
+  openSheet('<h3>' + title + '</h3><div style="color:var(--hint)">' + sub + '</div>' +
+    (list.length ? '<div class="info" style="padding:0 14px">' + list.map(function (b) {
+      var right = kind === 'deposits' ? '<b>' + money(b.deposit) + '</b>' : statusBadge(b.status);
+      return '<div class="row tap" onclick="openBooking(' + b.id + ')">' + av(b.apt) + '<div class="grow"><div class="t">' + esc(b.label) + ' <span class="s">#' + b.id + '</span></div>' +
+        '<div class="s">' + (b.guest ? esc(b.guest) + ' · ' : '') + dm(b.checkIn) + ' → ' + dm(b.checkOut) + (b.phone ? ' · ' + esc(b.phone) : '') + '</div></div>' + right + '</div>';
+    }).join('') + '</div>' : '<div class="empty" style="margin-top:12px">' + (kind === 'deposits' ? 'Депозитов на руках нет' : 'Сейчас никто не живёт') + '</div>') +
+    (kind === 'deposits' && list.length ? '<div style="color:var(--hint);font-size:13px">Нажми на бронь: там кнопки «Депозит вернул» и «Удержал», телефон гостя и WhatsApp.</div>' : ''));
+}
+// ---------- Календарь (шахматка) ----------
+// Шахматка как лист «Шахматка» в таблице: месяц целиком, в клетке — цена за ночь, справа итоги по квартире,
+// снизу выручка за ночь, точка безубыточности (аренда всех квартир / дней в месяце) и прибыль за ночь.
+function fmtK(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function renderCalendar() {
+  if (!S.calMonth) S.calMonth = S.init.today.slice(0, 7);
+  var first = d(S.calMonth + '-01');
+  var days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  setMain('<div class="btns" style="margin:4px 0 8px"><button class="btn small sec" onclick="show(\'guests\')">' + I('left', 16) + 'К гостям</button></div><div class="monthbar"><button class="icon-btn" onclick="calShift(-1)">' + I('left') + '</button><b>' + monthName(S.calMonth) +
+    '</b><button class="icon-btn" onclick="calShift(1)">' + I('right') + '</button></div><div id="calBody"><div class="skel" style="height:300px"></div></div>');
+  load('calendar', { from: S.calMonth + '-01', days: days }, function (c) {
+    var todayIso = S.init.today, rents = {};
+    S.init.apartments.forEach(function (a) { rents[a.apt] = a.rent || 0; });
+    var nightsIso = [];
+    for (var i = 0; i < days; i++) nightsIso.push(iso(addDays(first, i)));
+    var head1 = '<tr><th class="apt" rowspan="2">Кв.</th>', head2 = '<tr>';
+    nightsIso.forEach(function (n) {
+      var x = d(n), we = x.getDay() === 0 || x.getDay() === 6;
+      head1 += '<th class="wd' + (we ? ' we' : '') + (n === todayIso ? ' today' : '') + '">' + WD[x.getDay()] + '</th>';
+      head2 += '<th class="dn' + (we ? ' we' : '') + (n === todayIso ? ' today' : '') + '"><b>' + ('0' + x.getDate()).slice(-2) + '</b></th>';
+    });
+    head1 += '<th class="tot" rowspan="2">Ночей</th><th class="tot" rowspan="2">Выручка</th><th class="tot" rowspan="2">Загр.</th><th class="tot" rowspan="2">Ср. цена</th></tr>';
+    head2 += '</tr>';
+    var perNight = nightsIso.map(function () { return 0; });
+    var allNights = 0, allRevenue = 0, allPriced = 0;
+    var body = c.apartments.map(function (a) {
+      var own = c.bookings.filter(function (b) { return b.apt === a.apt; });
+      var row = '<tr><th class="apt">' + esc(a.apt) + '</th>', nights = 0, revenue = 0, priced = 0;
+      nightsIso.forEach(function (n, i) {
+        var b = own.filter(function (x) { return x.checkIn <= n && x.checkOut > n; })[0];
+        if (!b) { row += '<td class="free' + (n === todayIso ? ' tcol' : '') + '" onclick="newBooking(\'' + a.apt + '\', \'' + n + '\')"></td>'; return; }
+        nights++;
+        if (b.price) { revenue += b.price; priced++; perNight[i] += b.price; }
+        row += '<td class="bk ' + (b.status === 'Оплачено' ? 'st-paid' : 'st-booked') + (b.checkIn === n ? ' start' : '') + (n === todayIso ? ' tcol' : '') +
+          '" onclick="openBooking(' + b.id + ')">' + (b.price ? fmtK(b.price) : 'занято') + '</td>';
+      });
+      allNights += nights; allRevenue += revenue; allPriced += priced;
+      return row + '<td class="tot">' + nights + '</td><td class="tot">' + fmtK(revenue) + '</td><td class="tot">' + Math.round(nights / days * 100) + '%</td><td class="tot">' +
+        (priced ? fmtK(revenue / priced) : '') + '</td></tr>';
+    }).join('');
+    var rentSum = c.apartments.reduce(function (sum, a) { return sum + (rents[a.apt] || 0); }, 0);
+    var be = rentSum / days;
+    var foot = '<tr class="sum"><th class="apt">Выручка<br>за ночь</th>' + perNight.map(function (v, i) { return '<td' + (nightsIso[i] === todayIso ? ' class="tcol"' : '') + '>' + fmtK(v) + '</td>'; }).join('') +
+      '<td class="tot">' + allNights + '</td><td class="tot">' + fmtK(allRevenue) + '</td><td class="tot">' + (c.apartments.length ? Math.round(allNights / (c.apartments.length * days) * 100) : 0) + '%</td><td class="tot">' + (allPriced ? fmtK(allRevenue / allPriced) : '') + '</td></tr>' +
+      '<tr class="be"><th class="apt">Безубыточ-<br>ность</th>' + perNight.map(function () { return '<td>' + fmtK(be) + '</td>'; }).join('') + '<td colspan="4"></td></tr>' +
+      '<tr class="pr"><th class="apt">Прибыль<br>за ночь</th>' + perNight.map(function (v) { return '<td class="' + (v - be < 0 ? 'neg' : 'pos') + '">' + fmtK(v - be) + '</td>'; }).join('') + '<td colspan="4"></td></tr>';
+    $('calBody').innerHTML = '<div class="cal-wrap" id="calWrap"><table class="cal"><thead>' + head1 + head2 + '</thead><tbody>' + body + foot + '</tbody></table></div>' +
+      '<div class="legend"><span><i style="background:var(--green-soft);border:1px solid var(--green)"></i>оплачено</span><span><i style="background:var(--amber-soft);border:1px solid var(--amber)"></i>ждёт оплаты</span><span>пусто — новая бронь</span></div>' +
+      '<div class="btns"><button class="btn" onclick="newBooking()">' + I('plus') + 'Новая бронь</button><button class="btn sec" onclick="searchSheet()">' + I('search') + 'Найти</button></div>';
+    // Сразу показываем сегодняшний день (если он в этом месяце), а не начало месяца.
+    var w = $('calWrap'), col = w.querySelector('th.dn.today');
+    if (col && !S.calScrolled) { w.scrollLeft = Math.max(0, col.offsetLeft - 70 - 2 * col.offsetWidth); S.calScrolled = true; }
+  }).catch(fail);
+}
+function calShift(n) { S.calMonth = shiftMonth(S.calMonth, n); S.calScrolled = false; renderCalendar(); }
+
+// ---------- Бронь ----------
+function openBooking(id) {
+  haptic();
+  S.openId = id;
+  var cached = CACHE[ckey('booking', { id: id })];
+  if (cached) bookingSheet(cached);
+  else openSheet('<div class="skel" style="height:60px"></div><div class="skel" style="height:200px"></div>');
+  api('booking', { id: id }).then(function (b) {
+    CACHE[ckey('booking', { id: id })] = b; saveCache();
+    if (S.openId === id && $('sheet').classList.contains('open') && (!cached || JSON.stringify(cached) !== JSON.stringify(b))) bookingSheet(b);
+  }).catch(function (e) { if (!cached) closeSheet(); fail(e); });
+}
+function bookingSheet(b) {
+  S.booking = b;
+  S.openId = b.id;
+  function ln(icon, html) { return '<div class="ln">' + I(icon, 18) + '<div class="v">' + html + '</div></div>'; }
+  var h = '<div style="display:flex;gap:12px;align-items:center;margin:4px 44px 0 0">' + av(b.apt) + '<div style="flex:1;min-width:0"><h3 style="margin:0;font-size:19px">' + esc(b.label) + '</h3><div style="color:var(--hint);font-size:13px;margin-top:3px">Бронь #' + b.id +
+    (b.extensionOf ? ' · продление #' + b.extensionOf : '') + ' &nbsp;' + statusBadge(b.status) + '</div></div></div>';
+  h += '<div class="info">' +
+    ln('cal', '<b>' + dmw(b.checkIn) + ' → ' + dmw(b.checkOut) + '</b> · ' + b.nights + ' сут.') +
+    ln('clock', 'заезд ' + b.checkInTime + ', выезд ' + b.checkOutTime) +
+    ln('money', b.price ? money(b.price) + ' × ' + b.nights + (b.extra ? ' + ' + money(b.extra) + ' поздний выезд' : '') + ' = <b>' + money(b.total) + '</b>' : '<span class="warn">цена не указана</span>') +
+    (b.deposit ? ln('lock', 'депозит ' + money(b.deposit) + (b.depositBack ? ' · ' + esc(b.depositBack.toLowerCase()) : b.depositHeld ? ' · на руках' : '')) : '') +
+    (b.guest ? ln('user', '<b>' + esc(b.guest) + '</b>') : '') +
+    (b.phone ? ln('phone', '<a href="tel:' + esc(b.phone.replace(/\s/g, '')) + '">' + esc(b.phone) + '</a>' + (b.visits ? ' · ' + (b.visits + 1) + '-й раз у нас' : '')) : '') +
+    (b.balance > 0 ? ln('wallet', '<span class="warn">доплата ' + money(b.balance) + ' (оплачено ' + money(b.paid) + ')</span>') : '') +
+    (b.balance < 0 ? ln('wallet', '<span class="warn">вернуть гостю ' + money(-b.balance) + '</span>') : '') +
+    (b.midCleans.length ? ln('spark', 'уборка при проживании: ' + b.midCleans.map(dm).join(', ')) : '') +
+    ln('user', esc(b.source) + (b.who ? ' · записал ' + esc(b.who) : '') +
+      (b.chain.length ? ' · продления: ' + b.chain.map(function (c) { return '<a onclick="openBooking(' + c.id + ')">#' + c.id + '</a>'; }).join(', ') : '')) +
+    '</div>';
+  var btn = [];
+  if (b.status === 'Отменено') {
+    btn.push('<button class="btn" onclick="setStatus(' + b.id + ', \'restore\')">Вернуть бронь</button>');
+  } else {
+    if (b.status !== 'Оплачено') btn.push('<button class="btn" style="flex-basis:100%" onclick="setStatus(' + b.id + ', \'pay\')">' + I('check') + 'Оплачено</button>');
+    if (b.balance) btn.push('<button class="btn" style="flex-basis:100%" onclick="act(\'settle\', {id:' + b.id + '}, \'Записал\')">' + (b.balance > 0 ? 'Доплату получил' : 'Разницу вернул') + '</button>');
+    btn.push('<button class="btn sec" onclick="act(\'changeNights\', {id:' + b.id + ', delta:-1}, \'Сократил на 1 сутки\')">− 1 сутки</button>');
+    btn.push('<button class="btn sec" onclick="act(\'changeNights\', {id:' + b.id + ', delta:1}, \'Продлил на 1 сутки\')">+ 1 сутки</button>');
+    btn.push('<button class="btn sec" onclick="extendForm()">Продлить по другой цене</button>');
+    btn.push('<button class="btn sec" onclick="lateForm()">' + I('clock', 18) + (b.extra || b.checkOutTime !== S.init.settings.checkOut ? 'Поздний выезд: ' + b.checkOutTime : 'Поздний выезд') + '</button>');
+    btn.push('<button class="btn sec" onclick="midCleanForm()">' + I('spark', 18) + 'Уборка</button>');
+    if (b.depositHeld) {
+      btn.push('<button class="btn sec" onclick="depositMark(' + b.id + ', true)">Депозит вернул</button>');
+      btn.push('<button class="btn sec" onclick="depositMark(' + b.id + ', false)">Депозит удержал</button>');
+    }
+    btn.push('<button class="btn sec" onclick="bookingForm(S.booking)">' + I('edit', 18) + 'Изменить</button>');
+    btn.push('<button class="btn red" onclick="setStatus(' + b.id + ', \'cancel\')">Отменить</button>');
+  }
+  h += '<div class="btns">' + btn.join('') + '</div>';
+  if (b.clientText) {
+    h += '<label style="margin-top:20px">Текст брони для клиента</label><pre class="copy tap" onclick="copyText(S.booking.clientText)">' + esc(b.clientText) + '</pre>';
+    h += sendButtons('clientText');
+  }
+  if (b.status !== 'Отменено') h += checkinHtml(b);
+  openSheet(h);
+}
+function checkinHtml(b) {
+  var c = b.checkin;
+  function one(n, ok, title, sub, btn) {
+    return '<div class="row wrap"><div class="av" style="width:34px;height:34px;background:var(' + (ok ? '--green-soft' : '--soft') + ');color:var(' + (ok ? '--green' : '--hint') + ')">' + (ok ? I('check', 18) : n) + '</div><div class="grow"><div class="t">' + title + '</div><div class="s">' + sub + '</div></div>' + (btn ? '<div class="rb">' + btn + '</div>' : '') + '</div>';
+  }
+  var h = '<label style="margin-top:20px">Заселение</label><div class="info">' +
+    one(1, c.signed, 'Договор', c.signed ? 'подписан, отметил ' + esc(c.contract.who) + ', ' + esc(c.contract.at) : 'ещё не подписан',
+      '<button class="btn small sec" onclick="act(\'contract\', {id:' + b.id + ', signed:' + !c.signed + '}, \'Записал\')">' + (c.signed ? 'Снять отметку' : 'Подписан') + '</button>') +
+    one(2, c.paid, 'Оплата', c.paid ? 'получена' : 'ждём ' + money(c.due), c.paid || !b.remindText ? '' : '<button class="btn small sec" onclick="remind(' + b.id + ')">Напомнить</button>') +
+    one(3, c.ready, 'Адрес, коды и Wi-Fi', c.ready ? (c.manual ? 'открыл вручную ' + esc(c.manual.who) + ', ' + esc(c.manual.at) : 'можно отправлять гостю') : 'откроются после договора и оплаты',
+      c.ready ? '' : '<button class="btn small sec" onclick="openEntry(' + b.id + ')">Открыть вручную</button>') + '</div>';
+  if (c.ready) h += '<pre class="copy tap" onclick="copyText(S.booking.guestText)">' + esc(b.guestText) + '</pre>' + sendButtons('guestText');
+  return h;
+}
+function openEntry(id) { confirmAsk('Открыть инструкцию без договора или оплаты? Бот запишет, кто это сделал.').then(function (ok) { if (ok) act('openEntry', { id: id }, 'Вход открыт'); }); }
+// Кнопки «отправить гостю»: WhatsApp сразу в чат с номером гостя (если номера нет — выбрать контакт),
+// Telegram — выбрать, кому переслать.
+function sendButtons(field) {
+  return '<div class="btns"><button class="btn wa" onclick="sendWhatsApp(\'' + field + '\')">' + I('chat', 18) + 'WhatsApp</button>' +
+    '<button class="btn tgm" onclick="sendTelegram(\'' + field + '\')">' + I('send', 18) + 'Telegram</button>' +
+    '<button class="btn sec" style="flex:0 0 auto" onclick="copyText(S.booking.' + field + ')" aria-label="Копировать">' + I('copy', 18) + '</button></div>';
+}
+function sendWhatsApp(field) {
+  haptic();
+  openLink((S.booking.whatsapp || 'https://wa.me/') + '?text=' + encodeURIComponent(S.booking[field]));
+}
+function sendTelegram(field) {
+  haptic();
+  var link = 'https://t.me/share/url?url=' + encodeURIComponent(S.booking[field]);
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else openLink(link);
+}
+// Как изменится бронь — показываем сразу, не дожидаясь Google; потом подставляем то, что вернула таблица.
+var PATCH = {
+  setStatus: function (b, a) {
+    b.status = { pay: 'Оплачено', cancel: 'Отменено', restore: 'Бронь' }[a.status];
+    if (a.status === 'pay') { b.paid = b.total; b.paidSet = true; }
+  },
+  deposit: function (b, a) { b.depositHeld = false; b.depositBack = a.returned ? 'Возвращён ' + dm(S.init.today) : 'Удержан'; },
+  changeNights: function (b, a) { b.checkOut = iso(addDays(d(b.checkOut), a.delta)); },
+  settle: function (b) { b.paid = b.total; b.paidSet = true; },
+  lateCheckout: function (b, a) { b.checkOutTime = a.time; b.extra = Number(a.amount) || 0; },
+  editBooking: function (b, a) {
+    b.checkIn = a.checkIn; b.checkOut = a.checkOut; b.price = Number(a.price) || 0; b.deposit = Number(a.deposit) || 0;
+    b.phone = a.phone; b.guest = a.guest || ''; b.checkInTime = a.checkInTime; b.checkOutTime = a.checkOutTime;
+  },
+  midClean: function (b, a) {
+    var i = b.midCleans.indexOf(a.date);
+    if (i < 0) b.midCleans.push(a.date); else b.midCleans.splice(i, 1);
+    b.midCleans.sort();
+  }
+};
+function recompute(b) {
+  b.nights = Math.round((d(b.checkOut) - d(b.checkIn)) / 864e5);
+  b.total = b.price * b.nights + (b.extra || 0);
+  if (b.status === 'Оплачено' && b.paidSet) { b.balance = b.total - b.paid; } else b.balance = 0;
+}
+function act(action, args, okText) {
+  haptic('ok');
+  var old = S.booking;
+  if (old && old.id === args.id) {
+    var nb = JSON.parse(JSON.stringify(old));
+    if (PATCH[action]) { PATCH[action](nb, args); recompute(nb); }
+    bookingSheet(nb);
+  }
+  toast(okText || 'Готово');
+  return api(action, args).then(function (b) {
+    if (b && b.id) {
+      CACHE[ckey('booking', { id: b.id })] = b; saveCache();
+      if ($('sheet').classList.contains('open') && (S.openId === b.id || S.openId === args.id)) bookingSheet(b);
+    }
+    show(S.tab, true);
+    return b;
+  }).catch(function (e) {
+    fail(new Error('Не сохранилось: ' + (e && e.message || e)));
+    if (old && $('sheet').classList.contains('open') && S.openId === old.id) bookingSheet(old);
+    show(S.tab, true);
+  });
+}
+function setStatus(id, st) {
+  var ask = { pay: 'Отметить бронь #' + id + ' оплаченной?', cancel: 'Отменить бронь #' + id + '?', restore: 'Вернуть бронь #' + id + '?' }[st];
+  confirmAsk(ask).then(function (ok) { if (ok) act('setStatus', { id: id, status: st }, { pay: 'Оплата записана', cancel: 'Бронь отменена', restore: 'Бронь возвращена' }[st]); });
+}
+function depositMark(id, returned) {
+  confirmAsk(returned ? 'Депозит вернул гостю?' : 'Депозит удержан?').then(function (ok) {
+    if (ok) act('deposit', { id: id, returned: returned }, 'Записал');
+  });
+}
+function extendForm() {
+  var b = S.booking;
+  openSheet('<h3>Продление #' + b.id + '</h3><div class="s">Новая бронь сразу после выезда ' + dm(b.checkOut) + ' с другой ценой.</div>' +
+    '<div class="two"><div><label>Суток</label><input id="exN" type="number" inputmode="numeric" value="1"></div><div><label>Цена за сутки</label><input id="exP" type="number" inputmode="numeric" value="' + (b.price || '') + '"></div></div>' +
+    '<div class="btns"><button class="btn" onclick="act(\'extendPrice\', {id:' + b.id + ', nights:$(\'exN\').value, price:$(\'exP\').value}, \'Продление записано\')">Записать продление</button><button class="btn sec" onclick="bookingSheet(S.booking)">Назад</button></div>');
+}
+function lateForm() {
+  var b = S.booking;
+  var on = b.extra || b.checkOutTime !== S.init.settings.checkOut;
+  openSheet('<h3>Поздний выезд</h3><div style="color:var(--hint)">' + esc(b.label) + ', выезд ' + dmw(b.checkOut) + '. Доплата добавится к сумме брони и в текст для клиента.</div>' +
+    '<label>Насколько продлить</label><div class="btns" style="margin-top:0" id="lQuick">' +
+    [[2, '+2 часа'], [3, '+3 часа'], [4, '+4 часа'], [17, 'до 17:00']].map(function (q) {
+      return '<button class="btn small sec" data-h="' + q[0] + '">' + q[1] + '</button>';
+    }).join('') + '</div>' +
+    '<div class="two"><div><label>Выезд до</label><input id="lTime" type="time" value="' + (on ? b.checkOutTime : '17:00') + '"></div><div><label>Доплата, ₸</label><input id="lAmt" type="number" inputmode="numeric" value="' + (on ? b.extra : 10000) + '"></div></div>' +
+    '<div class="btns"><button class="btn" id="lSave">' + I('check', 18) + 'Сохранить</button>' +
+    (on ? '<button class="btn red" id="lOff">Отменить поздний выезд</button>' : '') + '<button class="btn sec" onclick="bookingSheet(S.booking)">Назад</button></div>');
+  document.querySelectorAll('#lQuick button').forEach(function (q) {
+    q.onclick = function () {
+      var h = Number(q.dataset.h);
+      if (h === 17) { $('lTime').value = '17:00'; return; }
+      var base = S.init.settings.checkOut.split(':');
+      $('lTime').value = ('0' + (Number(base[0]) + h)).slice(-2) + ':' + base[1];
+      document.querySelectorAll('#lQuick button').forEach(function (x) { x.classList.toggle('sec', x !== q); });
+    };
+  });
+  $('lSave').onclick = function () { this.disabled = true; act('lateCheckout', { id: b.id, time: $('lTime').value, amount: $('lAmt').value }, 'Поздний выезд записан'); };
+  if (on) $('lOff').onclick = function () { act('lateCheckout', { id: b.id, time: S.init.settings.checkOut, amount: 0 }, 'Поздний выезд отменён'); };
+}
+function midCleanForm() {
+  var b = S.booking;
+  var html = '<h3>Уборка при проживании</h3><div class="s">' + esc(b.label) + ', гость ' + dm(b.checkIn) + ' → ' + dm(b.checkOut) + '. Нажми день, ещё раз — снять.</div><div class="btns">';
+  var today = S.init.today;
+  for (var x = addDays(d(b.checkIn), 1); iso(x) < b.checkOut; x = addDays(x, 1)) {
+    var xi = iso(x); if (xi < today) continue;
+    var on = b.midCleans.indexOf(xi) !== -1;
+    html += '<button class="btn small ' + (on ? '' : 'sec') + '" onclick="act(\'midClean\', {id:' + b.id + ', date:\'' + xi + '\'}, \'' + (on ? 'Снял' : 'Назначил') + '\').then(function(){})">' + dmw(xi) + '</button>';
+  }
+  openSheet(html + '</div><div class="btns"><button class="btn sec" onclick="bookingSheet(S.booking)">Назад</button></div>');
+}
+function aptOptions(sel, withEmpty) {
+  return (withEmpty ? '<option value="">— без квартиры —</option>' : '') + S.init.apartments.map(function (a) {
+    return '<option value="' + esc(a.apt) + '"' + (a.apt === sel ? ' selected' : '') + '>' + esc(a.label) + '</option>';
+  }).join('');
+}
+function newBooking(apt, checkIn) { haptic(); bookingForm(null, apt, checkIn); }
+function bookingForm(b, apt, checkIn) {
+  var st = S.init.settings;
+  var ci = b ? b.checkIn : checkIn || S.init.today;
+  var co = b ? b.checkOut : iso(addDays(d(ci), 1));
+  openSheet('<h3>' + (b ? 'Изменить бронь #' + b.id : 'Новая бронь') + '</h3>' +
+    (b ? '<div class="s">' + esc(b.label) + '</div>' : '<label>Квартира</label><select id="fApt">' + aptOptions(apt || (S.init.apartments[0] || {}).apt) + '</select>') +
+    '<div class="two"><div><label>Заезд</label><input id="fIn" type="date" value="' + ci + '"></div><div><label>Выезд</label><input id="fOut" type="date" value="' + co + '"></div></div>' +
+    '<div class="two"><div><label>Время заезда</label><input id="fInT" type="time" value="' + (b ? b.checkInTime : st.checkIn) + '"></div><div><label>Время выезда</label><input id="fOutT" type="time" value="' + (b ? b.checkOutTime : st.checkOut) + '"></div></div>' +
+    '<div class="two"><div><label>Цена за сутки</label><input id="fPrice" type="number" inputmode="numeric" value="' + (b ? b.price || '' : '') + '"></div><div><label>Депозит</label><input id="fDep" type="number" inputmode="numeric" value="' + (b ? b.deposit || 0 : st.deposit) + '"></div></div>' +
+    '<label>Имя гостя</label><input id="fGuest" autocomplete="off" placeholder="Например, Айгерим" value="' + esc(b ? b.guest || '' : '') + '">' +
+    '<label>Телефон гостя</label><input id="fPhone" type="tel" inputmode="tel" placeholder="8 700 123 45 67" value="' + esc(b ? b.phone : '') + '">' +
+    (b ? '' : '<label>Источник</label><input id="fSrc" value="' + esc(st.source) + '"><label class="check"><input type="checkbox" id="fPaid"> Уже оплачено</label>') +
+    '<div class="sum" id="fSum"></div>' +
+    '<div class="btns"><button class="btn" id="fSave">' + (b ? 'Сохранить' : 'Записать бронь') + '</button></div>');
+  function sum() {
+    var n = Math.round((d($('fOut').value) - d($('fIn').value)) / 864e5);
+    var p = Number($('fPrice').value) || 0;
+    $('fSum').textContent = n > 0 ? n + ' сут.' + (p ? ' × ' + money(p) + ' = ' + money(n * p) : '') : 'Выезд должен быть позже заезда';
+  }
+  ['fIn', 'fOut', 'fPrice'].forEach(function (id) { $(id).oninput = sum; });
+  $('fIn').onchange = function () { if ($('fOut').value <= $('fIn').value) $('fOut').value = iso(addDays(d($('fIn').value), 1)); sum(); };
+  sum();
+  $('fSave').onclick = function () {
+    var args = { checkIn: $('fIn').value, checkOut: $('fOut').value, price: $('fPrice').value, deposit: $('fDep').value,
+      phone: $('fPhone').value.trim(), guest: $('fGuest').value.trim(), checkInTime: $('fInT').value, checkOutTime: $('fOutT').value };
+    if (!args.price && !b) { toast('Укажи цену за сутки'); return; }
+    if (b) { args.id = b.id; act('editBooking', args, 'Бронь изменена'); return; }
+    args.apt = $('fApt').value; args.source = $('fSrc').value; args.paid = $('fPaid').checked;
+    // Новая бронь: окно закрывается сразу. Если даты заняты — форма откроется снова с тем же текстом.
+    bg('createBooking', args, 'Записываю бронь…', { done: function (nb) {
+      CACHE[ckey('booking', { id: nb.id })] = nb; saveCache();
+      toast('Бронь #' + nb.id + ' записана, карточка ушла в группу');
+    }, undo: function () {
+      bookingForm(null, args.apt, args.checkIn);
+      $('fOut').value = args.checkOut; $('fPrice').value = args.price; $('fDep').value = args.deposit; $('fPhone').value = args.phone; $('fGuest').value = args.guest;
+      $('fInT').value = args.checkInTime; $('fOutT').value = args.checkOutTime; $('fSrc').value = args.source; $('fPaid').checked = args.paid;
+      $('fPrice').oninput();
+    } });
+  };
+}
+function searchSheet() {
+  openSheet('<h3>Найти бронь</h3><label>Имя, телефон, номер брони или квартира</label><input id="sq" placeholder="Айгерим, 7001234567, #15 или 1818"><div class="btns"><button class="btn" id="sGo">Найти</button></div><div id="sRes"></div>');
+  $('sGo').onclick = function () {
+    api('search', { q: $('sq').value }).then(function (list) {
+      $('sRes').innerHTML = list.length ? '<div class="card" style="padding:0 10px">' + list.map(function (b) { return bookingRow(b); }).join('') + '</div>' : '<div class="empty" style="margin-top:10px">Ничего не нашёл</div>';
+    }).catch(fail);
+  };
+}
+
+// ---------- Уборки ----------
+function renderCleaning() {
+  if (!S.cleanDay) S.cleanDay = S.init.today;
+  var day = S.cleanDay;
+  setMain('<div class="monthbar"><button class="icon-btn" onclick="cleanShift(-1)">' + I('left') + '</button><b>' + (day === S.init.today ? 'Сегодня, ' : '') + dmw(day) + '</b><button class="icon-btn" onclick="cleanShift(1)">' + I('right') + '</button></div>' + skeleton(3));
+  load('cleanings', { date: day }, function (c) {
+    var h = '<div class="card"><h2>Пакет уборок</h2><div class="row" style="border:0"><div class="grow"><span class="big ' + (c.left !== null && c.left <= c.warn ? 'bad' : '') + '">' + (c.left === null ? '—' : c.left) + '</span> <span class="s">осталось</span></div>' +
+      '<button class="btn small sec" onclick="cleanBalanceForm()">Сверить</button><button class="btn small" onclick="newExpense(\'Клининг\')">Купил пакет</button></div></div>';
+    h += '<div class="card"><h2>План уборок</h2>' + (c.items.length ? c.items.map(function (it) { return cleanRow(it, day); }).join('') : '<div class="empty">Уборок нет</div>') +
+      (c.hasText ? '<div class="btns"><button class="btn sec" onclick="cleanerTextSheet()">' + I('lock', 18) + 'Текст для уборщицы с кодами</button></div>' : '') + '</div>';
+    h += '<div class="card"><h2>Доступ для уборщицы</h2><div class="s">Видит только свои уборки: адрес, время, код на день уборки и чек-лист. Гостей, цен и долгов не видит.</div>' +
+      c.cleaners.map(function (x) { return '<div class="row"><div class="grow t">' + esc(x.name) + '</div><button class="btn small sec" onclick="cleanerRemove(\'' + esc(x.id) + '\')">Закрыть доступ</button></div>'; }).join('') +
+      '<div class="btns"><button class="btn" onclick="show(\'job\')">Глазами уборщицы</button><button class="btn sec" onclick="cleanerInvite()">Дать доступ</button></div></div>';
+    h += '<div class="card"><h2>Отмечено за день</h2>' + (c.log.length ? c.log.map(function (l) { return '<div class="row"><div class="grow">' + esc(l.apt) + ' — ' + esc(l.type) + '</div><span class="s">' + esc(l.time) + '</span></div>'; }).join('') : '<div class="empty">пока ничего</div>') +
+      '<div class="btns"><button class="btn sec" onclick="extraCleanForm()">' + I('plus', 18) + 'Другая уборка</button></div></div>';
+    setMain($('main').firstChild.outerHTML + h);
+  }).catch(fail);
+}
+function cleanerTextSheet() {
+  api('cleanerText', { date: S.cleanDay }).then(function (r) {
+    S.booking = { cleanerText: r.text };
+    openSheet('<h3>Текст для уборщицы</h3><div style="color:var(--hint)">Просмотр кодов записан в журнал.</div><pre class="copy tap" onclick="copyText(S.booking.cleanerText)">' + esc(r.text) + '</pre>' + sendButtons('cleanerText'));
+  }).catch(fail);
+}
+function cleanerInvite() {
+  api('cleanerInvite').then(function (r) {
+    S.booking = { invite: 'Здравствуйте! Откройте ссылку, там будут ваши уборки: ' + r.link };
+    openSheet('<h3>Ссылка для уборщицы</h3><div style="color:var(--hint)">Одноразовая, действует сутки. Партнёрам её открывать не нужно.</div><pre class="copy tap" onclick="copyText(S.booking.invite)">' + esc(S.booking.invite) + '</pre>' + sendButtons('invite'));
+  }).catch(fail);
+}
+function cleanerRemove(id) { confirmAsk('Закрыть доступ?').then(function (ok) { if (ok) bg('cleanerRemove', { id: id, date: S.cleanDay }, 'Доступ закрыт', { cacheKey: ckey('cleanings', { date: S.cleanDay }) }); }); }
+
+// ---------- Экран уборщицы ----------
+function renderJob() {
+  var mine = S.init.role === 'cleaner';
+  setMain(skeleton(2));
+  load('cleanerDay', {}, function (j) {
+    S.job = S.job || {};
+    var h = mine ? '' : '<div class="btns" style="margin:4px 0 8px"><button class="btn small sec" onclick="show(\'cleaning\')">' + I('left', 16) + 'К уборкам</button></div><div class="empty">Так этот экран видит уборщица</div>';
+    h += '<h3 style="margin:8px 0;font-size:24px">Мои уборки сегодня</h3>';
+    if (!j.items.length) h += '<div class="card"><div class="empty">Сегодня уборок нет</div></div>';
+    j.items.forEach(function (it) {
+      var st = S.job[it.apt] = S.job[it.apt] || { s: {} };
+      h += '<div class="card"><h2>' + av(it.apt) + esc(it.label) + '</h2><div>' + (it.mid ? 'Гость живёт, время согласуют партнёры' : 'Можно зайти после ' + it.outTime + (it.inTime ? ', <b class="bad">убрать до ' + it.inTime + '</b>' : '')) + '</div>';
+      if (it.done) { h += '<div class="btns"><span class="badge b-paid">сдано</span></div></div>'; return; }
+      var n = j.steps.filter(function (_, i) { return st.s[i]; }).length;
+      h += '<label>1. Код входа</label>' + (st.card ? '<pre class="copy">' + esc(st.card) + '</pre>' : '<button class="btn sec" style="width:100%" onclick="jobCode(\'' + it.apt + '\')">' + I('lock', 18) + 'Показать код</button>') +
+        '<label>2. Чек-лист, ' + n + ' из ' + j.steps.length + '</label>' + j.steps.map(function (t, i) { return '<div class="task"><button class="tcheck' + (st.s[i] ? ' on' : '') + '" aria-label="' + esc(t) + '" onclick="jobStep(\'' + it.apt + '\',' + i + ')">' + (st.s[i] ? I('check', 16) : '') + '</button><div class="tx tap" onclick="jobStep(\'' + it.apt + '\',' + i + ')">' + esc(t) + '</div></div>'; }).join('') +
+        '<label>3. Видео до минуты</label><div>' + (it.video ? '<span class="badge b-paid">видео получено</span>' : 'Вход, кухня, санузел, спальня. Снимите и отправьте в чат с ботом.') + '</div>' +
+        '<div class="btns"><button class="btn" ' + (n < j.steps.length ? 'disabled ' : '') + 'onclick="jobDone(\'' + it.apt + '\', ' + n + ')">Сдать квартиру</button><button class="btn sec" onclick="jobProblem(\'' + it.apt + '\')">Сообщить о поломке</button></div></div>';
+    });
+    h += '<div class="card"><h2>Завтра</h2>' + (j.tomorrow.length ? j.tomorrow.map(function (it) { return '<div class="row">' + av(it.apt) + '<div class="grow"><div class="t">' + esc(it.label) + '</div><div class="s">' + (it.mid ? 'гость живёт' : 'после ' + it.outTime) + '</div></div></div>'; }).join('') : '<div class="empty">Уборок нет</div>') + '</div>';
+    setMain(h);
+  }).catch(fail);
+}
+function jobStep(apt, i) { haptic(); S.job[apt].s[i] = !S.job[apt].s[i]; redraw(); }
+function jobCode(apt) { api('cleanerCode', { apt: apt }).then(function (r) { S.job[apt].card = r.card; redraw(); }).catch(fail); }
+function jobDone(apt, n) {
+  confirmAsk('Квартира ' + apt + ' готова?').then(function (ok) {
+    if (ok) api('cleanerDone', { apt: apt, steps: n }).then(function (r) { CACHE[ckey('cleanerDay', {})] = r; delete S.job[apt]; toast('Сдано, партнёры увидят'); redraw(); }).catch(fail);
+  });
+}
+function jobProblem(apt) {
+  openSheet('<h3>Что случилось?</h3><label>Квартира ' + esc(apt) + '</label><textarea id="jp" placeholder="например: течёт кран на кухне"></textarea><div class="btns"><button class="btn" onclick="jobProblemSend(\'' + apt + '\')">Отправить</button></div>');
+}
+function jobProblemSend(apt) { api('cleanerProblem', { apt: apt, text: $('jp').value }).then(function () { closeSheet(); toast('Партнёры получили сообщение'); }).catch(fail); }
+function cleanShift(n) { S.cleanDay = iso(addDays(d(S.cleanDay), n)); renderCleaning(); }
+function markCleaned(apt, day, extra, el) {
+  if (el) el.disabled = true;
+  haptic();
+  if (el) { el.outerHTML = '<span class="badge b-paid">убрано</span>'; }
+  bg('cleaned', { apt: apt, date: day, extra: extra }, 'Уборка ' + apt + ' записана', { cacheKey: ckey('cleanings', { date: day }) });
+}
+function extraCleanForm() {
+  openSheet('<h3>Дополнительная уборка</h3><label>Квартира</label><select id="xApt">' + aptOptions() + '</select><div class="btns"><button class="btn" onclick="markCleaned($(\'xApt\').value, S.cleanDay, true)">Записать</button></div>');
+}
+function cleanBalanceForm() {
+  openSheet('<h3>Сверка пакета уборок</h3><div class="s">Сколько уборок осталось в пакете на сегодня? Дальше бот считает сам по отметкам «Убрано».</div><label>Осталось уборок</label><input id="cbN" type="number" inputmode="numeric">' +
+    '<div class="btns"><button class="btn" onclick="bg(\'cleaningBalance\', {n: $(\'cbN\').value}, \'Остаток сохранён\')">Сохранить</button></div>');
+}
+
+// ---------- Деньги ----------
+function renderMoney() {
+  if (!S.month) S.month = S.init.today.slice(0, 7);
+  var tabs = [['cash', 'Касса'], ['expenses', 'Расходы'], ['report', 'Отчёт']];
+  var h = '<div class="seg">' + tabs.map(function (t) { return '<button class="' + (S.moneyTab === t[0] ? 'on' : '') + '" onclick="S.moneyTab=\'' + t[0] + '\'; renderMoney()">' + t[1] + '</button>'; }).join('') + '</div>' + (S.moneyTab === 'cash' ? '' :
+    '<div class="monthbar"><button class="icon-btn" onclick="S.month=shiftMonth(S.month,-1); renderMoney()">' + I('left') + '</button><b>' + monthName(S.month) + '</b><button class="icon-btn" onclick="S.month=shiftMonth(S.month,1); renderMoney()">' + I('right') + '</button></div>') + '<div id="mBody"><div class="skel" style="height:220px"></div></div>';
+  setMain(h);
+  var put = function (html) { var el = $('mBody'); if (el) el.innerHTML = html; };
+  if (S.moneyTab === 'expenses') load('expenses', { month: S.month }, function (x) { put(expensesHtml(x)); }).catch(fail);
+  if (S.moneyTab === 'cash') load('cash', {}, function (c) {
+    put('<div class="card"><h2>Остаток по журналу</h2><div class="big ' + (c.total < 0 ? 'bad' : '') + '">' + money(c.total) + '</div><div class="row"><div class="grow">Пришло</div><b class="good">' + money(c.income) + '</b></div><div class="row"><div class="grow">Ушло</div><b>' + money(-c.outcome) + '</b></div>' +
+      '<div class="s">Считается с первой записи в новой версии. Прошлые деньги сюда не входят.</div><div class="btns"><button class="btn" onclick="cashForm(\'put\')">Внёс</button><button class="btn sec" onclick="cashForm(\'take\')">Взял</button></div></div>' +
+      section('Партнёры', c.people, function (x) { return '<div class="row"><div class="grow t">' + esc(x.who) + '</div><b>' + (x.took > 0 ? 'взял ' : 'внёс ') + money(Math.abs(x.took)) + '</b></div>'; }) +
+      section('Операции', c.items, function (x) { return '<div class="row"><div class="grow"><div class="t">' + esc(x.act) + (x.apt ? ', ' + esc(x.apt) : '') + '</div><div class="s">' + esc(x.who) + ', ' + esc(x.at) + (x.note ? ', ' + esc(x.note) : '') + '</div></div><b class="' + (x.amount > 0 ? 'good' : '') + '">' + (x.amount > 0 ? '+' : '') + money(x.amount) + '</b></div>'; }, 'Записей пока нет. Отметь оплату гостя или хозяина, и она появится здесь.'));
+  }).catch(fail);
+  if (S.moneyTab === 'report') load('report', { month: S.month }, function (r) {
+    put('<div class="kpis"><div class="kpi"><b>' + money(r.revenue).replace(' ₸', '') + '</b><span>выручка</span></div><div class="kpi"><b class="' + (r.profit < 0 ? 'bad' : 'good') + '">' + money(r.profit).replace(' ₸', '') + '</b><span>прибыль</span></div><div class="kpi"><b>' + Math.round(r.occupancy * 100) + '%</b><span>заполняемость</span></div></div>' +
+      coverHtml(r) + '<div class="card"><h2>Итого</h2>' + [['Выручка', r.revenue], ['Аренда', -r.rent], ['Клининг', -r.cleaning], ['Прочие расходы', -r.other]].map(function (x) {
+        return '<div class="row"><div class="grow">' + x[0] + '</div><b>' + money(x[1]) + '</b></div>';
+      }).join('') + '<div class="row"><div class="grow"><b>Чистая прибыль</b></div><b class="' + (r.profit < 0 ? 'bad' : 'good') + '">' + money(r.profit) + '</b></div>' +
+      '<div class="row"><div class="grow">Ночей</div>' + r.nights + ' из ' + r.available + '</div><div class="row"><div class="grow">Средняя цена</div>' + money(r.avgPrice) + '</div>' +
+      '<div class="row"><div class="grow">Депозиты гостей на руках сейчас</div>' + money(r.depositsHeld) + '</div></div>' +
+      '<div class="card"><h2>По квартирам</h2>' + r.apartments.map(function (a) {
+        return '<div class="row">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label) + '</div><div class="s">' + a.nights + ' ноч. · ' + Math.round(a.occupancy * 100) + '%</div><div class="bar"><i style="width:' + Math.min(100, Math.round(a.occupancy * 100)) + '%"></i></div></div><b>' + money(a.revenue) + '</b></div>';
+      }).join('') + '</div>');
+  }).catch(fail);
+}
+// Сколько аренды уже закрыто броньками месяца и сколько ночей каждой квартире не хватает, чтобы выйти в ноль.
+function coverHtml(r) {
+  var pct = r.rent ? Math.round(r.revenue / r.rent * 100) : 0;
+  return '<div class="card"><h2>Аренда закрыта на ' + pct + '%</h2><div class="bar" style="height:12px;border-radius:6px"><i style="width:' + Math.min(100, pct) + '%"></i></div><div class="s" style="margin-top:8px">' +
+    (r.revenue < r.rent ? 'До аренды не хватает ' + money(r.rent - r.revenue) + (r.avgPrice ? ', это ещё ' + Math.ceil((r.rent - r.revenue) / r.avgPrice) + ' ноч. по средней цене' : '') : 'Брони уже покрыли аренду') + '</div></div>';
+}
+function cashForm(kind) {
+  openSheet('<h3>' + (kind === 'put' ? 'Внёс в кассу' : 'Взял из кассы') + '</h3><label>Сумма, ₸</label><input id="kAmt" type="number" inputmode="numeric"><label>' + (kind === 'put' ? 'Комментарий' : 'На что') + '</label><input id="kNote"><div class="btns"><button class="btn" id="kSave">Записать</button></div>');
+  $('kSave').onclick = function () {
+    if (!(Number($('kAmt').value) > 0)) { toast('Укажи сумму'); return; }
+    if (kind === 'take' && !$('kNote').value.trim()) { toast('Напиши, на что взял'); return; }
+    bg('cashMove', { kind: kind, amount: $('kAmt').value, note: $('kNote').value }, 'Записано', { cacheKey: ckey('cash', {}) });
+  };
+}
+function expensesHtml(x) {
+  S.expenses = x.items;
+  var cats = Object.keys(x.byCategory).sort(function (a, b) { return x.byCategory[b] - x.byCategory[a]; });
+  return '<div class="card"><h2>Всего за месяц</h2><div class="big">' + money(x.total) + '</div>' +
+    cats.map(function (c) { return '<div class="row"><div class="grow">' + esc(c) + '</div>' + money(x.byCategory[c]) + '</div>'; }).join('') +
+    '<div class="btns"><button class="btn" onclick="newExpense()">' + I('plus', 18) + 'Добавить расход</button></div></div>' +
+    '<div class="card"><h2>Записи</h2>' + (x.items.length ? x.items.map(function (e, i) {
+      return '<div class="row tap" onclick="expenseMenu(' + i + ')"><div class="grow"><div class="t">' + esc(e.category) + (e.apt ? ' · кв ' + esc(e.apt) : '') + '</div><div class="s">' + dm(e.date) + (e.comment ? ', ' + esc(e.comment) : '') + (e.cleanings ? ', ' + e.cleanings + ' уборок' : '') + '</div></div><b>' + money(e.amount) + '</b></div>';
+    }).join('') : '<div class="empty">Расходов нет</div>') + '</div>';
+}
+function expenseMenu(i) {
+  var e = S.expenses[i];
+  openSheet('<h3>' + esc(e.category) + ': ' + money(e.amount) + '</h3><div class="s">' + dm(e.date) + (e.apt ? ', кв ' + esc(e.apt) : '') + (e.comment ? '<br>' + esc(e.comment) : '') + '</div>' +
+    '<div class="btns"><button class="btn red" onclick="deleteExpense(' + i + ')">Удалить из таблицы</button></div>');
+}
+function deleteExpense(i) {
+  var e = S.expenses[i];
+  confirmAsk('Удалить расход ' + money(e.amount) + ' (' + e.category + ') из таблицы?').then(function (ok) {
+    if (!ok) return;
+    bg('deleteExpense', { row: e.row, amount: e.amount, date: e.date }, 'Удалено', { cacheKey: ckey('expenses', { month: e.date.slice(0, 7) }), optimistic: function () {
+      var c = CACHE[ckey('expenses', { month: S.month })]; if (c) { c.items = c.items.filter(function (x) { return x.row !== e.row; }); c.total -= e.amount; c.byCategory[e.category] -= e.amount; }
+    } });
+  });
+}
+function newExpense(cat) {
+  haptic();
+  S.photo = null;
+  openSheet('<h3>Новый расход</h3>' +
+    '<label>Категория</label><select id="eCat">' + S.init.expenseCategories.map(function (c) { return '<option' + (c === cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>' +
+    '<div class="two"><div><label>Сумма, ₸</label><input id="eAmt" type="number" inputmode="numeric"' + (cat === 'Клининг' ? ' value="35000"' : '') + '></div><div id="eClWrap"><label>Уборок в пакете</label><input id="eCl" type="number" inputmode="numeric"' + (cat === 'Клининг' ? ' value="10"' : '') + '></div></div>' +
+    '<label>Квартира</label><select id="eApt">' + aptOptions('', true) + '</select>' +
+    '<label>Комментарий</label><input id="eCom" placeholder="например: порошок, смеситель">' +
+    '<label>Фото чека (уйдёт в группу, в тему «Расходы»)</label><input id="ePhoto" type="file" accept="image/*">' +
+    '<div class="btns"><button class="btn" id="eSave">Записать</button></div>');
+  function cl() { $('eClWrap').style.visibility = $('eCat').value === 'Клининг' ? 'visible' : 'hidden'; }
+  $('eCat').onchange = cl; cl();
+  $('ePhoto').onchange = function () { var f = this.files[0]; if (f) shrinkImage(f).then(function (data) { S.photo = data; toast('Фото готово'); }); };
+  $('eSave').onclick = function () {
+    var btnEl = this;
+    var args = { category: $('eCat').value, amount: $('eAmt').value, cleanings: $('eCl').value, apt: $('eApt').value, comment: $('eCom').value, photo: S.photo };
+    if (!(Number(args.amount) > 0)) { toast('Укажи сумму'); return; }
+    btnEl.disabled = true;
+    bg('addExpense', args, 'Расход записан', { cacheKey: ckey('expenses', { month: S.init.today.slice(0, 7) }) });
+  };
+}
+// Фото с телефона — несколько мегабайт; уменьшаем до 1600 px, чтобы быстро дошло через Google.
+function shrinkImage(file) {
+  return new Promise(function (res, rej) {
+    var img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      res(c.toDataURL('image/jpeg', 0.8));
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = rej;
+    img.src = URL.createObjectURL(file);
+  });
+}
+// ---------- Задачи ----------
+function dueChip(x) {
+  if (!x.due) return '';
+  var cls = x.done ? '' : x.overdue ? ' over' : x.today ? ' tod' : '';
+  var word = x.today ? 'сегодня' : x.due === iso(addDays(d(S.init.today), 1)) ? 'завтра' : dmw(x.due);
+  return '<span class="due' + cls + '">' + (x.overdue && !x.done ? 'просрочено · ' : '') + word + '</span>';
+}
+function taskRow(x, showApt) {
+  S.taskMap = S.taskMap || {};
+  S.taskMap[x.id] = x;
+  return '<div class="task' + (x.done ? ' done' : '') + '"><button class="tcheck' + (x.done ? ' on' : '') + '" onclick="toggleTask(' + x.id + ', this)">' + (x.done ? I('check', 16) : '') + '</button>' +
+    '<div class="tx tap" onclick="taskForm(S.taskMap[' + x.id + '])">' + esc(x.text) +
+    '<div>' + (showApt && x.apt ? '<span class="due">' + esc(x.apt) + '</span> ' : '') + dueChip(x) +
+    (x.done && x.doneBy ? ' <span class="s" style="color:var(--hint);font-size:12px">' + esc(x.doneBy) + '</span>' : '') + '</div></div></div>';
+}
+function renderTasks() {
+  setMain(skeleton(3));
+  load('tasks', {}, function (r) {
+    S.taskMap = {};
+    var open = r.items.filter(function (x) { return !x.done; });
+    var done = r.items.filter(function (x) { return x.done; });
+    var over = open.filter(function (x) { return x.overdue || x.today; }).length;
+    var html = '<div class="btns" style="margin:4px 0 8px"><button class="btn small sec" onclick="show(\'more\')">' + I('left', 16) + 'Назад</button></div><div class="kpis" style="margin-top:6px"><div class="kpi"><b>' + open.length + '</b><span>открыто</span></div>' +
+      '<div class="kpi"><b class="' + (over ? 'bad' : '') + '">' + over + '</b><span>на сегодня</span></div>' +
+      '<div class="kpi"><b class="good">' + done.length + '</b><span>сделано за месяц</span></div></div>';
+    html += '<div class="btns"><button class="btn" onclick="taskForm(null)">' + I('plus', 18) + 'Новая задача</button></div>';
+    var groups = [{ apt: '', label: 'Общие' }].concat(r.apartments);
+    groups.forEach(function (g) {
+      var list = open.filter(function (x) { return x.apt === g.apt; });
+      if (!list.length && !g.apt) return;
+      html += '<div class="card"><h2>' + (g.apt ? av(g.apt, true) : '') +
+        esc(g.apt ? g.label : 'Общие задачи') + (list.length ? '<span class="cnt">' + list.length + '</span>' : '') +
+        '<button class="addbtn" onclick="taskForm(null, \'' + g.apt + '\')">' + I('plus', 16) + '</button></h2>' +
+        (list.length ? list.map(function (x) { return taskRow(x); }).join('') : '<div class="empty">Задач нет</div>') + '</div>';
+    });
+    if (done.length) {
+      html += '<div class="card"><h2><span class="dot green"></span>Сделано<span class="cnt">' + done.length + '</span></h2>' +
+        done.map(function (x) { return taskRow(x, true); }).join('') + '</div>';
+    }
+    setMain(html);
+  }).catch(fail);
+}
+function toggleTask(id, el) {
+  haptic('ok');
+  if (el) { el.classList.toggle('on'); el.innerHTML = el.classList.contains('on') ? I('check', 16) : ''; el.disabled = true; }
+  var c = CACHE[ckey('tasks', {})];
+  if (c) c.items.forEach(function (x) { if (x.id === id) { x.done = !x.done; if (x.done) { x.doneAt = S.init.today; x.doneBy = (S.init.user.name || '').split(' ')[0]; } } });
+  var t = CACHE[ckey('home', {})];
+  if (t && t.tasks) t.tasks = t.tasks.filter(function (x) { return x.id !== id; });
+  bg('toggleTask', { id: id }, 'Готово', { cacheKey: ckey('tasks', {}), keepSheet: true });
+}
+function taskForm(x, apt) {
+  haptic();
+  var cur = x ? x.apt : (apt || '');
+  openSheet('<h3>' + (x ? 'Задача' : 'Новая задача') + '</h3>' +
+    '<label>Что сделать</label><textarea id="tText" style="min-height:90px" placeholder="например: поменять лампочку в ванной">' + esc(x ? x.text : '') + '</textarea>' +
+    '<label>Квартира</label><select id="tApt">' + '<option value="">Общая задача</option>' + S.init.apartments.map(function (a) {
+      return '<option value="' + esc(a.apt) + '"' + (a.apt === cur ? ' selected' : '') + '>' + esc(a.label) + '</option>'; }).join('') + '</select>' +
+    '<label>Срок</label><div class="btns" style="margin-top:0" id="tQuick"><button class="btn small sec" data-d="0">Сегодня</button><button class="btn small sec" data-d="1">Завтра</button><button class="btn small sec" data-d="7">Через неделю</button><button class="btn small sec" data-d="">Без срока</button></div>' +
+    '<input id="tDue" type="date" style="margin-top:8px" value="' + (x && x.due ? x.due : '') + '">' +
+    '<div class="btns"><button class="btn" id="tSave">' + (x ? 'Сохранить' : 'Добавить') + '</button>' +
+    (x ? '<button class="btn sec" onclick="toggleTask(' + x.id + '); closeSheet()">' + (x.done ? 'Вернуть в работу' : I('check', 18) + 'Сделано') + '</button><button class="btn red" onclick="deleteTask(' + x.id + ')">Удалить</button>' : '') + '</div>');
+  document.querySelectorAll('#tQuick button').forEach(function (b) {
+    b.onclick = function () { $('tDue').value = b.dataset.d === '' ? '' : iso(addDays(d(S.init.today), Number(b.dataset.d))); };
+  });
+  setTimeout(function () { if (!x) $('tText').focus(); }, 250);
+  $('tSave').onclick = function () {
+    var args = { text: $('tText').value, apt: $('tApt').value, due: $('tDue').value };
+    if (!args.text.trim()) { toast('Напиши, что нужно сделать'); return; }
+    if (x) args.id = x.id;
+    bg(x ? 'editTask' : 'addTask', args, x ? 'Сохранено' : 'Задача добавлена', { cacheKey: ckey('tasks', {}), optimistic: function () {
+      var c = CACHE[ckey('tasks', {})]; if (!c) return;
+      var a = S.init.apartments.filter(function (q) { return q.apt === args.apt; })[0];
+      var item = { id: x ? x.id : -Date.now(), apt: args.apt, label: a ? a.label : 'Общие', text: args.text.trim(), due: args.due || null, done: x ? x.done : false,
+        overdue: !!args.due && args.due < S.init.today, today: args.due === S.init.today };
+      c.items = c.items.filter(function (q) { return !x || q.id !== x.id; }).concat([item]);
+    }, undo: function () { taskForm(x, args.apt); $('tText').value = args.text; $('tDue').value = args.due; } });
+  };
+}
+function deleteTask(id) {
+  confirmAsk('Удалить задачу?').then(function (ok) {
+    if (ok) bg('deleteTask', { id: id }, 'Удалено', { cacheKey: ckey('tasks', {}), optimistic: function () {
+      var c = CACHE[ckey('tasks', {})]; if (c) c.items = c.items.filter(function (x) { return x.id !== id; });
+    } });
+  });
+}
+
+// ---------- Квартиры ----------
+function renderMore() {
+  setMain(skeleton(3));
+  load('cards', {}, function (c) {
+    S.cards = c;
+    var h = '<div class="btns" style="margin-top:4px"><button class="btn" onclick="show(\'tasks\')">' + I('tasks', 18) + 'Задачи</button><button class="btn sec" onclick="show(\'calendar\')">' + I('cal', 18) + 'Шахматка</button></div><div class="card"><h2>Квартиры и коды</h2>' + c.apartments.map(function (a, i) {
+      return '<div class="row tap" onclick="cardForm(' + i + ')">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label) + '</div><div class="s">аренда ' + money(a.rent) + ', оплата ' + a.payDay + '-го' + (a.hasCard ? '' : ' · <span class="warn">нет карточки</span>') + '</div></div><span style="color:var(--hint)">' + I('right', 18) + '</span></div>';
+    }).join('') + '<div class="row tap" onclick="cardForm(-1)"><div class="grow"><div class="t">Правила для гостей</div><div class="s">добавляются в каждую инструкцию</div></div><span style="color:var(--hint)">' + I('right', 18) + '</span></div></div>' +
+      section('Кто смотрел коды', c.views, function (v) { return '<div class="row"><div class="grow"><div class="t">' + esc(v.who) + '</div><div class="s">квартира ' + esc(v.apt) + '</div></div><span class="s">' + esc(v.at) + '</span></div>'; }, 'Пока никто') + '<div class="card"><h2>Таблица</h2><div class="s">Все данные хранятся в Google Таблице. Квартиры, аренда и дни оплаты меняются там, на листе «Объекты».</div><div class="btns"><button class="btn sec" onclick="openLink(S.init.sheetUrl)">' + I('table', 18) + 'Открыть таблицу</button></div></div>';
+    setMain(h);
+  }).catch(fail);
+}
+function cardForm(i) {
+  if (i < 0) return cardEdit(i, { apt: 'Правила для гостей', label: 'Правила для гостей', card: S.cards.rules });
+  var a = S.cards.apartments[i];
+  openSheet('<h3>' + esc(a.label) + '</h3><div class="info"><div class="ln">' + I('money', 18) + '<div class="v">аренда ' + money(a.rent) + ', платим ' + a.payDay + '-го</div></div><div class="ln">' + I('lock', 18) + '<div class="v">Коды и Wi-Fi скрыты. Открыть может любой партнёр, бот запишет, кто и когда.</div></div></div><div class="btns"><button class="btn" id="cOpen">Показать коды</button></div>');
+  $('cOpen').onclick = function () { this.disabled = true; api('cardOpen', { apt: a.apt }).then(function (r) { cardEdit(i, { apt: a.apt, label: a.label, card: r.card }); show(S.tab, true); }).catch(fail); };
+}
+function cardEdit(i, a) {
+  openSheet('<h3>' + esc(a.label) + '</h3><div class="s">Адрес, подъезд, код двери, Wi-Fi — всё, что получает гость и уборщица.</div><label>Карточка</label><textarea id="cText">' + esc(a.card) + '</textarea>' +
+    '<div class="btns"><button class="btn" id="cSave">Сохранить</button></div>');
+  $('cSave').onclick = function () {
+    var text = $('cText').value;
+    bg('saveCard', { apt: a.apt, text: text }, 'Сохранено', { cacheKey: ckey('cards', {}), optimistic: function () {
+      var c = CACHE[ckey('cards', {})]; if (!c) return;
+      if (i < 0) c.rules = text; else c.apartments[i].hasCard = !!text;
+    } });
+  };
+}
+
+// ---------- Запуск ----------
+function plural(n, one, few, many) { var m = n % 10, h = n % 100; return m === 1 && h !== 11 ? one : m >= 2 && m <= 4 && (h < 12 || h > 14) ? few : many; }
+function start() {
+  if (!INIT_DATA) {
+    setMain('<div class="err">Открой новую версию из Telegram: напиши боту /new и нажми «Открыть новую версию».</div>');
+    $('nav').style.display = 'none';
+    return;
+  }
+  setMain(skeleton(3));
+  function applyInit(init) {
+    S.init = init;
+    $('trial').style.display = init.trial ? 'block' : 'none';
+    if (init.role === 'cleaner') { $('title').textContent = 'Клининг'; $('hsub').textContent = init.user.name; $('nav').style.display = 'none'; return; }
+    $('title').textContent = 'Учёт субаренды';
+    $('hsub').textContent = init.apartments.length + ' ' + plural(init.apartments.length, 'квартира', 'квартиры', 'квартир') + ', новая версия';
+  }
+  api('init').then(function (init) {
+    applyInit(init);
+    show(init.role === 'cleaner' ? 'job' : 'today');
+  }).catch(function (e) { $('nav').style.display = 'none'; setMain('<div class="err">⚠️ ' + esc(e.message) + '</div>'); });
+}
+// Telegram кладёт подписанные данные входа в часть адреса после #. Из рамки Google её отдаёт google.script.url.
+// Google может отдать эту часть адреса уже раскодированной один или два раза, поэтому собираем данные входа заново.
+function loginData(hash) {
+  var m = /(?:^#?|&)tgWebAppData=([\s\S]*?)(?=&tgWebApp[A-Z]\w*=|$)/.exec(String(hash || ''));
+  if (!m) return '';
+  var v = m[1];
+  if (v.indexOf('=') < 0) v = decodeURIComponent(v);
+  if (!/(^|&)\w+=[{[]/.test(v)) return v;
+  return v.split(/&(?=(?:query_id|user|receiver|chat|chat_type|chat_instance|start_param|can_send_after|auth_date|signature|hash)=)/).map(function (kv) {
+    var i = kv.indexOf('=');
+    return kv.slice(0, i) + '=' + encodeURIComponent(kv.slice(i + 1));
+  }).join('&');
+}
+function boot(hash) {
+  var p = new URLSearchParams(String(hash || '').replace(/^#/, ''));
+  INIT_DATA = loginData(hash);
+  try {
+    var bg = JSON.parse(p.get('tgWebAppThemeParams') || '{}').bg_color;
+    if (bg) { DARK = parseInt(bg.slice(1, 3), 16) < 128; document.documentElement.dataset.theme = DARK ? 'dark' : 'light'; }
+  } catch (e) {}
+  start();
+}
+if (window.google && google.script && google.script.url) google.script.url.getLocation(function (l) { boot(l.hash); });
+else boot(location.hash);
+</script>
+</body>
+</html>
