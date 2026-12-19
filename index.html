@@ -364,7 +364,7 @@ function setMain(html) { $('main').innerHTML = html; }
 // ---------- Сегодня ----------
 function bookingRow(b, extra) {
   return '<div class="row tap" onclick="openBooking(' + b.id + ')">' + av(b.apt) + '<div class="grow"><div class="t">' + esc(b.label) + ' <span class="s">#' + b.id + '</span></div>' +
-    '<div class="s">' + dm(b.checkIn) + ' → ' + dm(b.checkOut) + ', ' + b.nights + ' сут.' + (b.phone ? ', ' + esc(b.phone) : '') +
+    '<div class="s">' + (b.guest ? esc(b.guest) + ', ' : '') + dm(b.checkIn) + ' → ' + dm(b.checkOut) + ', ' + b.nights + ' сут.' + (b.phone ? ', ' + esc(b.phone) : '') +
     (b.visits ? ', ' + (b.visits + 1) + '-й раз' : '') + (extra || '') + '</div></div>' + statusBadge(b.status) + '</div>';
 }
 function section(title, items, render, emptyText, dot) {
@@ -399,7 +399,7 @@ function renderToday() {
     html += section('Заезды завтра', t.tomorrow, function (b) { return bookingRow(b); });
     html += section('Не оплачены', t.unpaid, function (b) { return bookingRow(b); }, '', 'amber');
     html += section('Вернуть депозит', t.depositsToReturn, function (b) {
-      return '<div class="row">' + av(b.apt) + '<div class="grow tap" onclick="openBooking(' + b.id + ')"><div class="t">' + esc(b.label) + ' #' + b.id + '</div><div class="s">' + money(b.deposit) + ', выезд ' + dm(b.checkOut) + (b.phone ? ', ' + esc(b.phone) : '') + '</div></div>' +
+      return '<div class="row">' + av(b.apt) + '<div class="grow tap" onclick="openBooking(' + b.id + ')"><div class="t">' + esc(b.label) + ' #' + b.id + '</div><div class="s">' + (b.guest ? esc(b.guest) + ', ' : '') + money(b.deposit) + ', выезд ' + dm(b.checkOut) + (b.phone ? ', ' + esc(b.phone) : '') + '</div></div>' +
         '<button class="btn small" onclick="depositMark(' + b.id + ', true)">Вернул</button><button class="btn small sec" onclick="depositMark(' + b.id + ', false)">Удержал</button></div>';
     });
     html += section('Оплата собственникам', t.owners, ownerRow);
@@ -424,7 +424,7 @@ function listSheet(kind) {
     (list.length ? '<div class="info" style="padding:0 14px">' + list.map(function (b) {
       var right = kind === 'deposits' ? '<b>' + money(b.deposit) + '</b>' : statusBadge(b.status);
       return '<div class="row tap" onclick="openBooking(' + b.id + ')">' + av(b.apt) + '<div class="grow"><div class="t">' + esc(b.label) + ' <span class="s">#' + b.id + '</span></div>' +
-        '<div class="s">' + dm(b.checkIn) + ' → ' + dm(b.checkOut) + (b.phone ? ' · ' + esc(b.phone) : '') + '</div></div>' + right + '</div>';
+        '<div class="s">' + (b.guest ? esc(b.guest) + ' · ' : '') + dm(b.checkIn) + ' → ' + dm(b.checkOut) + (b.phone ? ' · ' + esc(b.phone) : '') + '</div></div>' + right + '</div>';
     }).join('') + '</div>' : '<div class="empty" style="margin-top:12px">' + (kind === 'deposits' ? 'Депозитов на руках нет' : 'Сейчас никто не живёт') + '</div>') +
     (kind === 'deposits' && list.length ? '<div style="color:var(--hint);font-size:13px">Нажми на бронь: там кнопки «Депозит вернул» и «Удержал», телефон гостя и WhatsApp.</div>' : ''));
 }
@@ -513,6 +513,7 @@ function bookingSheet(b) {
     ln('clock', 'заезд ' + b.checkInTime + ', выезд ' + b.checkOutTime) +
     ln('money', b.price ? money(b.price) + ' × ' + b.nights + (b.extra ? ' + ' + money(b.extra) + ' поздний выезд' : '') + ' = <b>' + money(b.total) + '</b>' : '<span class="warn">цена не указана</span>') +
     (b.deposit ? ln('lock', 'депозит ' + money(b.deposit) + (b.depositBack ? ' · ' + esc(b.depositBack.toLowerCase()) : b.depositHeld ? ' · на руках' : '')) : '') +
+    (b.guest ? ln('user', '<b>' + esc(b.guest) + '</b>') : '') +
     (b.phone ? ln('phone', '<a href="tel:' + esc(b.phone.replace(/\s/g, '')) + '">' + esc(b.phone) + '</a>' + (b.visits ? ' · ' + (b.visits + 1) + '-й раз у нас' : '')) : '') +
     (b.balance > 0 ? ln('wallet', '<span class="warn">доплата ' + money(b.balance) + ' (оплачено ' + money(b.paid) + ')</span>') : '') +
     (b.balance < 0 ? ln('wallet', '<span class="warn">вернуть гостю ' + money(-b.balance) + '</span>') : '') +
@@ -575,7 +576,7 @@ var PATCH = {
   lateCheckout: function (b, a) { b.checkOutTime = a.time; b.extra = Number(a.amount) || 0; },
   editBooking: function (b, a) {
     b.checkIn = a.checkIn; b.checkOut = a.checkOut; b.price = Number(a.price) || 0; b.deposit = Number(a.deposit) || 0;
-    b.phone = a.phone; b.checkInTime = a.checkInTime; b.checkOutTime = a.checkOutTime;
+    b.phone = a.phone; b.guest = a.guest || ''; b.checkInTime = a.checkInTime; b.checkOutTime = a.checkOutTime;
   },
   midClean: function (b, a) {
     var i = b.midCleans.indexOf(a.date);
@@ -674,6 +675,7 @@ function bookingForm(b, apt, checkIn) {
     '<div class="two"><div><label>Заезд</label><input id="fIn" type="date" value="' + ci + '"></div><div><label>Выезд</label><input id="fOut" type="date" value="' + co + '"></div></div>' +
     '<div class="two"><div><label>Время заезда</label><input id="fInT" type="time" value="' + (b ? b.checkInTime : st.checkIn) + '"></div><div><label>Время выезда</label><input id="fOutT" type="time" value="' + (b ? b.checkOutTime : st.checkOut) + '"></div></div>' +
     '<div class="two"><div><label>Цена за сутки</label><input id="fPrice" type="number" inputmode="numeric" value="' + (b ? b.price || '' : '') + '"></div><div><label>Депозит</label><input id="fDep" type="number" inputmode="numeric" value="' + (b ? b.deposit || 0 : st.deposit) + '"></div></div>' +
+    '<label>Имя гостя</label><input id="fGuest" autocomplete="off" placeholder="Например, Айгерим" value="' + esc(b ? b.guest || '' : '') + '">' +
     '<label>Телефон гостя</label><input id="fPhone" type="tel" inputmode="tel" placeholder="8 700 123 45 67" value="' + esc(b ? b.phone : '') + '">' +
     (b ? '' : '<label>Источник</label><input id="fSrc" value="' + esc(st.source) + '"><label class="check"><input type="checkbox" id="fPaid"> Уже оплачено</label>') +
     '<div class="sum" id="fSum"></div>' +
@@ -688,7 +690,7 @@ function bookingForm(b, apt, checkIn) {
   sum();
   $('fSave').onclick = function () {
     var args = { checkIn: $('fIn').value, checkOut: $('fOut').value, price: $('fPrice').value, deposit: $('fDep').value,
-      phone: $('fPhone').value.trim(), checkInTime: $('fInT').value, checkOutTime: $('fOutT').value };
+      phone: $('fPhone').value.trim(), guest: $('fGuest').value.trim(), checkInTime: $('fInT').value, checkOutTime: $('fOutT').value };
     if (!args.price && !b) { toast('Укажи цену за сутки'); return; }
     if (b) { args.id = b.id; act('editBooking', args, 'Бронь изменена'); return; }
     args.apt = $('fApt').value; args.source = $('fSrc').value; args.paid = $('fPaid').checked;
@@ -698,14 +700,14 @@ function bookingForm(b, apt, checkIn) {
       toast('Бронь #' + nb.id + ' записана, карточка ушла в группу');
     }, undo: function () {
       bookingForm(null, args.apt, args.checkIn);
-      $('fOut').value = args.checkOut; $('fPrice').value = args.price; $('fDep').value = args.deposit; $('fPhone').value = args.phone;
+      $('fOut').value = args.checkOut; $('fPrice').value = args.price; $('fDep').value = args.deposit; $('fPhone').value = args.phone; $('fGuest').value = args.guest;
       $('fInT').value = args.checkInTime; $('fOutT').value = args.checkOutTime; $('fSrc').value = args.source; $('fPaid').checked = args.paid;
       $('fPrice').oninput();
     } });
   };
 }
 function searchSheet() {
-  openSheet('<h3>Найти бронь</h3><label>Телефон, номер брони или квартира</label><input id="sq" placeholder="7001234567, #15 или 1818"><div class="btns"><button class="btn" id="sGo">Найти</button></div><div id="sRes"></div>');
+  openSheet('<h3>Найти бронь</h3><label>Имя, телефон, номер брони или квартира</label><input id="sq" placeholder="Айгерим, 7001234567, #15 или 1818"><div class="btns"><button class="btn" id="sGo">Найти</button></div><div id="sRes"></div>');
   $('sGo').onclick = function () {
     api('search', { q: $('sq').value }).then(function (list) {
       $('sRes').innerHTML = list.length ? '<div class="card" style="padding:0 10px">' + list.map(function (b) { return bookingRow(b); }).join('') + '</div>' : '<div class="empty" style="margin-top:10px">Ничего не нашёл</div>';
