@@ -46,6 +46,7 @@ main { padding: 4px 16px 16px; }
 .hero .stat b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
 .hero .stat span { font-size: 11px; opacity: .85; }
 .hero .stat.alert b { color: #ffd166; }
+.hero .stat.tap:active { background: rgba(255,255,255,.24); }
 .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 6px; }
 .quick button { border: 0; background: var(--card); color: var(--text); border-radius: 18px; padding: 12px 4px 10px; font: 600 12px Manrope, sans-serif; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .quick button .qi { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
@@ -371,9 +372,9 @@ function renderToday() {
     var name = (S.init.user.name || '').split(' ')[0];
     var html = '<div class="hero"><div class="hi">' + greet() + (name ? ', ' + esc(name) : '') + '</div>' +
       '<div class="day">' + d(t.date).getDate() + ' ' + MONTHS_GEN[d(t.date).getMonth()] + ', ' + WD_FULL[d(t.date).getDay()] + '</div><div class="stats">' +
-      '<div class="stat"><b>' + t.living + '/' + t.apartments + '</b><span>занято сегодня</span></div>' +
-      '<div class="stat"><b>' + money(t.depositsHeld).replace(' ₸', '') + '</b><span>депозиты, ₸</span></div>' +
-      '<div class="stat' + (low ? ' alert' : '') + '"><b>' + (t.cleaningsLeft === null ? '—' : t.cleaningsLeft) + '</b><span>уборок в пакете</span></div></div></div>';
+      '<div class="stat tap" onclick="listSheet(\'living\')"><b>' + t.living + '/' + t.apartments + '</b><span>занято сегодня ›</span></div>' +
+      '<div class="stat tap" onclick="listSheet(\'deposits\')"><b>' + money(t.depositsHeld).replace(' ₸', '') + '</b><span>депозиты, ₸ ›</span></div>' +
+      '<div class="stat tap' + (low ? ' alert' : '') + '" onclick="show(\'cleaning\')"><b>' + (t.cleaningsLeft === null ? '—' : t.cleaningsLeft) + '</b><span>уборок в пакете ›</span></div></div></div>';
     html += '<div class="quick"><button onclick="newBooking()"><span class="qi">' + I('plus') + '</span>Бронь</button>' +
       '<button onclick="newExpense()"><span class="qi">' + I('receipt') + '</span>Расход</button>' +
       '<button onclick="show(\'calendar\')"><span class="qi">' + I('cal') + '</span>Шахматка</button>' +
@@ -400,6 +401,23 @@ function renderToday() {
     }, 'Все квартиры заняты', 'green');
     setMain(html);
   }).catch(function (e) { setMain('<div class="err">⚠️ ' + esc(e.message) + '</div>'); });
+}
+// Плитки на главной: кто сейчас живёт и чьи депозиты на руках.
+function listSheet(kind) {
+  haptic();
+  var t = CACHE[ckey('today', {})];
+  if (!t) return;
+  var list = kind === 'deposits' ? t.depositsList || [] : t.livingList || [];
+  var title = kind === 'deposits' ? 'Депозиты на руках' : 'Сейчас живут';
+  var sub = kind === 'deposits' ? 'Всего ' + money(t.depositsHeld) + ' · ' + list.length + ' ' + plural(list.length, 'бронь', 'брони', 'броней')
+    : t.living + ' из ' + t.apartments + ' ' + plural(t.apartments, 'квартиры', 'квартир', 'квартир');
+  openSheet('<h3>' + title + '</h3><div style="color:var(--hint)">' + sub + '</div>' +
+    (list.length ? '<div class="info" style="padding:0 14px">' + list.map(function (b) {
+      var right = kind === 'deposits' ? '<b>' + money(b.deposit) + '</b>' : statusBadge(b.status);
+      return '<div class="row tap" onclick="openBooking(' + b.id + ')">' + av(b.apt) + '<div class="grow"><div class="t">' + esc(b.label) + ' <span class="s">#' + b.id + '</span></div>' +
+        '<div class="s">' + dm(b.checkIn) + ' → ' + dm(b.checkOut) + (b.phone ? ' · ' + esc(b.phone) : '') + '</div></div>' + right + '</div>';
+    }).join('') + '</div>' : '<div class="empty" style="margin-top:12px">' + (kind === 'deposits' ? 'Депозитов на руках нет' : 'Сейчас никто не живёт') + '</div>') +
+    (kind === 'deposits' && list.length ? '<div style="color:var(--hint);font-size:13px">Нажми на бронь: там кнопки «Депозит вернул» и «Удержал», телефон гостя и WhatsApp.</div>' : ''));
 }
 function ownerRow(o) {
   var when = o.paid ? '<span class="good">оплачено ' + dm(o.paid) + '</span>' : o.daysLeft < 0 ? '<span class="bad">просрочено на ' + (-o.daysLeft) + ' дн.</span>' : o.daysLeft === 0 ? '<span class="warn">сегодня</span>' : 'через ' + o.daysLeft + ' дн.';
