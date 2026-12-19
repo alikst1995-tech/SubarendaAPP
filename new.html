@@ -684,8 +684,16 @@ function checkinHtml(b) {
     one(2, c.paid, 'Оплата', c.paid ? 'получена' : 'ждём ' + money(c.due), c.paid || !b.remindText ? '' : '<button class="btn small sec" onclick="remind(' + b.id + ')">Напомнить</button>') +
     one(3, c.ready, 'Адрес, коды и Wi-Fi', c.ready ? (c.manual ? 'открыл вручную ' + esc(c.manual.who) + ', ' + esc(c.manual.at) : 'можно отправлять гостю') : 'откроются после договора и оплаты',
       c.ready ? '' : '<button class="btn small sec" onclick="openEntry(' + b.id + ')">Открыть вручную</button>') + '</div>';
+  if (!c.signed && b.contractText) h += '<label>Данные для договора в ADS</label><pre class="copy tap" onclick="copyText(S.booking.contractText)">' + esc(b.contractText) + '</pre>' +
+    '<div class="btns"><button class="btn" onclick="toAds()">' + I('copy', 18) + 'Скопировать и открыть ADS</button></div>' +
+    '<div class="s" style="margin:6px 2px 0">В ADS выберите свой шаблон и вставьте данные. Когда гость подпишет, нажмите «Подписан» выше.</div>';
   if (c.ready) h += '<pre class="copy tap" onclick="copyText(S.booking.guestText)">' + esc(b.guestText) + '</pre>' + sendButtons('guestText');
   return h;
+}
+function toAds() {
+  try { if (navigator.clipboard) navigator.clipboard.writeText(S.booking.contractText); } catch (e) {}
+  toast('Данные скопированы');
+  openLink('https://www.ads.org.kz');
 }
 function openEntry(id) { confirmAsk('Открыть инструкцию без договора или оплаты? Бот запишет, кто это сделал.').then(function (ok) { if (ok) act('openEntry', { id: id }, 'Вход открыт'); }); }
 // Кнопки «отправить гостю»: WhatsApp сразу в чат с номером гостя (если номера нет — выбрать контакт),
