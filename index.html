@@ -415,7 +415,7 @@ function bookingSheet(b) {
   h += '<div class="info">' +
     ln('cal', '<b>' + dmw(b.checkIn) + ' → ' + dmw(b.checkOut) + '</b> · ' + b.nights + ' сут.') +
     ln('clock', 'заезд ' + b.checkInTime + ', выезд ' + b.checkOutTime) +
-    ln('money', b.price ? money(b.price) + ' × ' + b.nights + ' = <b>' + money(b.total) + '</b>' : '<span class="warn">цена не указана</span>') +
+    ln('money', b.price ? money(b.price) + ' × ' + b.nights + (b.extra ? ' + ' + money(b.extra) + ' поздний выезд' : '') + ' = <b>' + money(b.total) + '</b>' : '<span class="warn">цена не указана</span>') +
     (b.deposit ? ln('lock', 'депозит ' + money(b.deposit) + (b.depositBack ? ' · ' + esc(b.depositBack.toLowerCase()) : b.depositHeld ? ' · на руках' : '')) : '') +
     (b.phone ? ln('phone', '<a href="tel:' + esc(b.phone.replace(/\s/g, '')) + '">' + esc(b.phone) + '</a>' + (b.visits ? ' · ' + (b.visits + 1) + '-й раз у нас' : '')) : '') +
     (b.balance > 0 ? ln('wallet', '<span class="warn">доплата ' + money(b.balance) + ' (оплачено ' + money(b.paid) + ')</span>') : '') +
@@ -433,6 +433,7 @@ function bookingSheet(b) {
     btn.push('<button class="btn sec" onclick="act(\'changeNights\', {id:' + b.id + ', delta:-1}, \'Сократил на 1 сутки\')">− 1 сутки</button>');
     btn.push('<button class="btn sec" onclick="act(\'changeNights\', {id:' + b.id + ', delta:1}, \'Продлил на 1 сутки\')">+ 1 сутки</button>');
     btn.push('<button class="btn sec" onclick="extendForm()">Продлить по другой цене</button>');
+    btn.push('<button class="btn sec" onclick="lateForm()">' + I('clock', 18) + (b.extra || b.checkOutTime !== S.init.settings.checkOut ? 'Поздний выезд: ' + b.checkOutTime : 'Поздний выезд') + '</button>');
     btn.push('<button class="btn sec" onclick="midCleanForm()">' + I('spark', 18) + 'Уборка</button>');
     if (b.depositHeld) {
       btn.push('<button class="btn sec" onclick="depositMark(' + b.id + ', true)">Депозит вернул</button>');
@@ -484,6 +485,29 @@ function extendForm() {
   openSheet('<h3>Продление #' + b.id + '</h3><div class="s">Новая бронь сразу после выезда ' + dm(b.checkOut) + ' с другой ценой.</div>' +
     '<div class="two"><div><label>Суток</label><input id="exN" type="number" inputmode="numeric" value="1"></div><div><label>Цена за сутки</label><input id="exP" type="number" inputmode="numeric" value="' + (b.price || '') + '"></div></div>' +
     '<div class="btns"><button class="btn" onclick="act(\'extendPrice\', {id:' + b.id + ', nights:$(\'exN\').value, price:$(\'exP\').value}, \'Продление записано\')">Записать продление</button><button class="btn sec" onclick="bookingSheet(S.booking)">Назад</button></div>');
+}
+function lateForm() {
+  var b = S.booking;
+  var on = b.extra || b.checkOutTime !== S.init.settings.checkOut;
+  openSheet('<h3>Поздний выезд</h3><div style="color:var(--hint)">' + esc(b.label) + ', выезд ' + dmw(b.checkOut) + '. Доплата добавится к сумме брони и в текст для клиента.</div>' +
+    '<label>Насколько продлить</label><div class="btns" style="margin-top:0" id="lQuick">' +
+    [[2, '+2 часа'], [3, '+3 часа'], [4, '+4 часа'], [17, 'до 17:00']].map(function (q) {
+      return '<button class="btn small sec" data-h="' + q[0] + '">' + q[1] + '</button>';
+    }).join('') + '</div>' +
+    '<div class="two"><div><label>Выезд до</label><input id="lTime" type="time" value="' + (on ? b.checkOutTime : '17:00') + '"></div><div><label>Доплата, ₸</label><input id="lAmt" type="number" inputmode="numeric" value="' + (on ? b.extra : 10000) + '"></div></div>' +
+    '<div class="btns"><button class="btn" id="lSave">' + I('check', 18) + 'Сохранить</button>' +
+    (on ? '<button class="btn red" id="lOff">Отменить поздний выезд</button>' : '') + '<button class="btn sec" onclick="bookingSheet(S.booking)">Назад</button></div>');
+  document.querySelectorAll('#lQuick button').forEach(function (q) {
+    q.onclick = function () {
+      var h = Number(q.dataset.h);
+      if (h === 17) { $('lTime').value = '17:00'; return; }
+      var base = S.init.settings.checkOut.split(':');
+      $('lTime').value = ('0' + (Number(base[0]) + h)).slice(-2) + ':' + base[1];
+      document.querySelectorAll('#lQuick button').forEach(function (x) { x.classList.toggle('sec', x !== q); });
+    };
+  });
+  $('lSave').onclick = function () { this.disabled = true; act('lateCheckout', { id: b.id, time: $('lTime').value, amount: $('lAmt').value }, 'Поздний выезд записан'); };
+  if (on) $('lOff').onclick = function () { act('lateCheckout', { id: b.id, time: S.init.settings.checkOut, amount: 0 }, 'Поздний выезд отменён'); };
 }
 function midCleanForm() {
   var b = S.booking;
