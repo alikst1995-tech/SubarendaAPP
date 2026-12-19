@@ -208,6 +208,11 @@ var qs = new URLSearchParams('');
 var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 // Адрес бота: из рамки Google (BOOT) или из ссылки ?api=… когда экран открыт с GitHub Pages.
 var API = window.BOOT && BOOT.api || new URLSearchParams(location.search).get('api') || '';
+// Ссылка могла прийти закодированной лишний раз (например, из настроек Main App): раскодируем до https://…
+for (var di = 0; di < 3 && API && !/^https?:\/\//.test(API); di++) { try { API = decodeURIComponent(API); } catch (e) { break; } }
+if (!/^https:\/\/script\.google\.com\//.test(API)) API = '';
+// Запомнили адрес при прошлом запуске — пригодится, если иконку на экране «Домой» открыли без него.
+try { if (API) localStorage.setItem('api2', API); else API = localStorage.getItem('api2') || ''; } catch (e) {}
 var S = { tab: 'today', init: null, calFrom: null, month: null, moneyTab: 'cash', guestTab: 'now', cleanDay: null };
 var $ = function (id) { return document.getElementById(id); };
 var MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
@@ -301,7 +306,11 @@ function api(action, args) {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // простой запрос: Apps Script не отвечает на CORS preflight
     body: JSON.stringify({ v: 2, initData: INIT_DATA, action: action, args: args || {} })
-  }).then(function (r) { return r.json(); }).then(function (r) {
+  }).then(function (r) {
+    return r.text().then(function (t) {
+      try { return JSON.parse(t); } catch (e) { throw new Error('Бот ответил не так, как ждали (код ' + r.status + '). Закройте приложение и откройте снова кнопкой «Учёт» в чате с ботом.'); }
+    });
+  }).then(function (r) {
     if (!r.ok) throw new Error(r.error || 'Ошибка');
     return r.data;
   }).finally(function () {
