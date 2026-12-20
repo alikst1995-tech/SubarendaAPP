@@ -682,6 +682,7 @@ function renderToday() {
       return '<div class="row tap" onclick="newBooking(\'' + f.apt + '\', \'' + f.firstFree + '\')">' + av(f.apt) + '<div class="grow"><div class="t">' + esc(f.label) + '</div><div class="s">пустых ночей: ' + f.freeNights + ', первая ' + dmw(f.firstFree) + '</div></div><span style="color:var(--accent)">' + I('plus') + '</span></div>';
     }, 'Все квартиры заняты', 'green');
     html += '<div class="btns"><button class="btn" onclick="newBooking()">' + I('plus', 18) + 'Бронь</button><button class="btn sec" onclick="newExpense()">' + I('receipt', 18) + 'Расход</button><button class="btn sec" onclick="searchSheet()">' + I('search', 18) + 'Найти</button></div>';
+    html += '<div class="btns" style="margin-top:8px"><button class="btn sec" onclick="taskForm(null, \'\', \'repair\')">🔧 Поломка</button><button class="btn sec" onclick="S.consumables = S.consumables || S.init.consumables || []; needForm(\'\')">🛒 Кончается</button></div>';
     setMain(html);
   }).catch(function (e) { setMain('<div class="err">⚠️ ' + esc(e.message) + '</div>'); });
 }
@@ -1434,19 +1435,22 @@ function taskForm(x, apt, kind) {
       return '<option value="' + esc(a.apt) + '"' + (a.apt === cur ? ' selected' : '') + '>' + esc(a.label) + '</option>'; }).join('') + '</select>' +
     '<label>Срок</label><div class="btns" style="margin-top:0" id="tQuick"><button class="btn small sec" data-d="0">Сегодня</button><button class="btn small sec" data-d="1">Завтра</button><button class="btn small sec" data-d="7">Через неделю</button><button class="btn small sec" data-d="">Без срока</button></div>' +
     '<input id="tDue" type="date" style="margin-top:8px" value="' + (x && x.due ? x.due : '') + '">' +
+    (x ? '' : '<label>Фото (например, из WhatsApp уборщицы)</label><input id="tPhoto" type="file" accept="image/*">') +
     '<div class="btns"><button class="btn" id="tSave">' + (x ? 'Сохранить' : 'Добавить') + '</button>' +
     (x ? (x.kind === 'repair' && !x.done ? '<button class="btn sec" onclick="repairForm(S.taskMap[' + x.id + '])">' + I('check', 18) + 'Починили</button>' : x.kind === 'repair' && x.done ? '<button class="btn sec" onclick="repairForm(S.taskMap[' + x.id + '])">Сумма и кто платит</button>' : '') +
       '<button class="btn sec" onclick="toggleTask(' + x.id + '); closeSheet()">' + (x.done ? 'Вернуть в работу' : I('check', 18) + (x.kind === 'buy' ? 'Куплено' : x.kind === 'repair' ? 'Сделано без суммы' : 'Сделано')) + '</button><button class="btn red" onclick="deleteTask(' + x.id + ')">Удалить</button>' : '') + '</div>');
   document.querySelectorAll('#tQuick button').forEach(function (b) {
     b.onclick = function () { $('tDue').value = b.dataset.d === '' ? '' : iso(addDays(d(S.init.today), Number(b.dataset.d))); };
   });
+  S.photo = null;
+  if ($('tPhoto')) $('tPhoto').onchange = function () { var f = this.files[0]; if (f) shrinkImage(f).then(function (data) { S.photo = data; toast('Фото готово'); }); };
   setTimeout(function () { if (!x) $('tText').focus(); }, 250);
   $('tSave').onclick = function () {
     var args = { text: $('tText').value, apt: $('tApt').value, due: $('tDue').value };
     if (!args.text.trim()) { toast('Напиши, что нужно сделать'); return; }
     var k = $('tKind').value;
     args.text = (k === 'repair' ? 'Поломка: ' : k === 'buy' ? 'Купить: ' : '') + args.text.trim().replace(/^(Поломка|Клининг|Купить):\s*/i, '');
-    if (x) args.id = x.id;
+    if (x) args.id = x.id; else if (S.photo) args.photo = S.photo;
     bg(x ? 'editTask' : 'addTask', args, x ? 'Сохранено' : 'Задача добавлена', { cacheKey: ckey('tasks', {}), optimistic: function () {
       var c = CACHE[ckey('tasks', {})]; if (!c) return;
       var a = S.init.apartments.filter(function (q) { return q.apt === args.apt; })[0];
