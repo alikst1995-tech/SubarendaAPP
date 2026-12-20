@@ -675,6 +675,7 @@ function renderToday() {
     html += '<div class="card"><h2><span class="dot ' + (hot.length ? 'red' : 'green') + '"></span>Что горит' + (hot.length ? '<span class="cnt">' + hot.length + '</span>' : '') + '</h2>' + (hot.length ? hot.join('') : '<div class="empty">Ничего срочного</div>') + '</div>';
     html += section('Заезды сегодня', t.arrivals, function (b) { return bookingRow(b, ', с ' + b.checkInTime); }, 'нет');
     html += section('Выезды сегодня', t.departures, function (b) { return bookingRow(b, b.turnover ? ', <span class="bad">заезд в тот же день</span>' : ''); }, 'нет');
+    html += section('Заезды завтра', t.tomorrow || [], function (b) { return bookingRow(b, ', с ' + b.checkInTime); }, 'нет');
     html += section('Выезды завтра', t.tomorrowOut || [], function (b) { return bookingRow(b, (b.checkOutTime !== S.init.settings.checkOut ? ', выезд в ' + b.checkOutTime : '') + (b.turnover ? ', <span class="bad">заезд в тот же день</span>' : '') + (b.depositHeld ? ', депозит ' + money(b.deposit) : '')); });
     html += section('Свободно на ' + t.freeDays + ' дней', t.free, function (f) {
       return '<div class="row tap" onclick="newBooking(\'' + f.apt + '\', \'' + f.firstFree + '\')">' + av(f.apt) + '<div class="grow"><div class="t">' + esc(f.label) + '</div><div class="s">пустых ночей: ' + f.freeNights + ', первая ' + dmw(f.firstFree) + '</div></div><span style="color:var(--accent)">' + I('plus') + '</span></div>';
