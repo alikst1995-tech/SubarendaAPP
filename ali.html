@@ -667,7 +667,8 @@ function renderToday() {
     t.wait.forEach(function (b) { if (b.checkIn <= t.date) hot.push(guestRow(b)); });
     t.depositsToReturn.forEach(function (b) { hot.push(depositRow(b)); });
     t.tasks.forEach(function (x) { hot.push(taskRow(x, true)); });
-    t.noPrice.forEach(function (b) { hot.push(bookingRow(b, ', <span class="warn">нет цены</span>')); });
+    // Бронь без цены тоже горит только с дня заезда.
+    t.noPrice.forEach(function (b) { if (b.checkIn <= t.date) hot.push(bookingRow(b, ', <span class="warn">нет цены</span>')); });
     t.ownerList.slice(0, 2).forEach(function (o) { hot.push(ownerRow(o)); });
     if (t.ownerList.length > 2) hot.push('<div class="row tap" onclick="show(\'owners\')"><div class="grow"><div class="t">Ещё сроки хозяевам: ' + (t.ownerList.length - 2) + '</div><div class="s">всего отдать ' + money(t.ownerDue) + '</div></div>' + I('right', 18) + '</div>');
     if (t.guestCheckN) hot.push('<div class="row tap" onclick="S.guestTab=\'pay\'; show(\'guests\')"><div class="grow"><div class="t">Сверить прошлые брони</div><div class="s">гости выехали, а оплата не отмечена: ' + t.guestCheckN + '</div></div>' + I('right', 18) + '</div>');
