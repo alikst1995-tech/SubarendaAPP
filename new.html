@@ -176,6 +176,117 @@ nav button { font-size: 10px; }
 .sts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .st { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; border-radius: 8px; padding: 2px 8px; background: var(--soft); color: var(--hint); }
 .st.ok { background: var(--green-soft); color: var(--green); }
+/* Тема «бело-синяя» (пока только демо): включается ?theme=blue или BOOT.theme */
+html.blue {
+  --bg: #edf2f8; --card: #ffffff; --soft: #eef4fb; --line: #e1e9f3;
+  --text: #13244a; --hint: #6c7a94;
+  --accent: #1673d1; --accent2: #0d5bb0; --accent-soft: #e4f0fc; --on-accent: #fff;
+  --shadow: 0 1px 2px rgba(19,36,74,.04), 0 8px 24px rgba(19,36,74,.06);
+  --r: 26px;
+}
+html.blue body { background: var(--bg); }
+html.blue h1, html.blue .card h2, html.blue .sheet h3, html.blue .hero .day, html.blue .hero .stat b, html.blue .big, html.blue .kpi b, html.blue .ptile b, html.blue .monthbar b { font-family: 'Roboto Condensed', Manrope, sans-serif; font-weight: 800; letter-spacing: 0; }
+html.blue header h1 { font-size: 20px; color: var(--text); }
+html.blue .card h2 { font-size: 18px; color: var(--text); }
+html.blue .sheet h3 { font-size: 24px; }
+html.blue .logo { background: linear-gradient(160deg, #3aa0f5, #1257b0); box-shadow: 0 6px 14px rgba(22,115,209,.3); border-radius: 50%; }
+html.blue .card, html.blue .kpi, html.blue .ptile, html.blue .cal-wrap, html.blue .seg { border: 1px solid #d9e6f5; box-shadow: var(--shadow); }
+html.blue .card { padding: 16px 18px; }
+html.blue .hero { border-radius: 26px; background: radial-gradient(90% 120% at 100% 0%, rgba(58,160,245,.45) 0%, transparent 60%), linear-gradient(160deg, #1a3a72 0%, #10285a 60%, #0b1f49 100%); box-shadow: 0 14px 30px rgba(16,40,90,.28); position: relative; overflow: hidden; }
+html.blue .hero::after { content: ''; position: absolute; right: -40px; bottom: -60px; width: 200px; height: 200px; border-radius: 50%; border: 28px solid rgba(255,255,255,.05); pointer-events: none; }
+html.blue .hero .day { font-size: 26px; text-transform: uppercase; }
+html.blue .hero .stat { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12); border-radius: 18px; }
+html.blue .hero .stat b { font-size: 24px; }
+html.blue .hero .stat.alert b { color: #7cc4ff; }
+html.blue .quick button { border: 1px solid #d9e6f5; border-radius: 22px; padding: 14px 4px 12px; color: var(--text); }
+html.blue .quick button .qi, html.blue .addbtn { background: linear-gradient(160deg, #4fb2ff 0%, #1673d1 70%); color: #fff; box-shadow: 0 6px 12px rgba(22,115,209,.32), inset 0 2px 0 rgba(255,255,255,.35); }
+html.blue .quick button .qi { width: 46px; height: 46px; border-radius: 16px; }
+html.blue .ptile .ph { color: var(--accent); }
+html.blue button.btn { border-radius: 16px; padding: 14px 18px; font-weight: 800; box-shadow: 0 6px 14px rgba(22,115,209,.22); }
+html.blue button.btn.sec, html.blue button.btn.red { box-shadow: none; }
+html.blue button.btn.sec { background: var(--accent-soft); color: var(--accent); }
+html.blue .card h2 .fold { color: var(--accent); font-weight: 700; }
+html.blue .card h2 .cnt { background: var(--accent-soft); color: var(--accent); }
+html.blue nav { left: 14px; right: 14px; border-radius: 28px; background: rgba(255,255,255,.96); border: 1px solid #d9e6f5; box-shadow: 0 10px 30px rgba(19,36,74,.16); }
+html.blue nav button { color: #8a97ad; font-weight: 700; }
+html.blue nav button.on { color: var(--accent); background: none; }
+html.blue nav button.on svg { stroke-width: 2.4; }
+html.blue .seg button.on { background: var(--accent); }
+html.blue .sheet { border-radius: 30px 30px 0 0; }
+html.blue input, html.blue select, html.blue textarea { border-color: #dbe6f3; background: #f6f9fd; border-radius: 16px; }
+html.blue input:focus, html.blue select:focus, html.blue textarea:focus { border-color: var(--accent); background: #fff; }
+html.blue .toast { background: #10285a; }
+html.blue .ptile .ph svg { width: 20px !important; height: 20px !important; box-sizing: content-box; padding: 8px; border-radius: 12px; background: linear-gradient(160deg, #4fb2ff 0%, #1673d1 70%); color: #fff; box-shadow: 0 5px 10px rgba(22,115,209,.3), inset 0 2px 0 rgba(255,255,255,.35); }
+html.blue .ptile .ph { color: var(--text); font-size: 15px; gap: 9px; margin-bottom: 4px; }
+/* Тема «будущее» (пока только демо): светлый минимализм, чёрные и тёмно-синие карточки, свайпы. ?theme=future */
+html.future {
+  --bg: #f0f1f4; --card: #ffffff; --soft: #f3f4f7; --line: #ebedf1;
+  --text: #0a0f1c; --hint: #7c8396;
+  --accent: #0b1630; --accent2: #3d5afe; --accent-soft: #e9ecf5; --on-accent: #fff;
+  --shadow: 0 1px 2px rgba(10,15,28,.03), 0 10px 30px rgba(10,15,28,.06);
+  --r: 28px;
+}
+html.future header h1 { font-size: 21px; letter-spacing: -.03em; }
+html.future .logo { background: #0b1630; border-radius: 50%; box-shadow: 0 0 0 4px #fff, 0 6px 18px rgba(11,22,48,.25); }
+html.future .icon-btn { border-radius: 50%; }
+html.future .card h2 { font-size: 17px; letter-spacing: -.02em; }
+html.future .card { overflow: hidden; }
+html.future .card, html.future .kpi, html.future .cal-wrap { border: 1px solid rgba(10,15,28,.04); }
+html.future .hero { border-radius: 30px; padding: 20px; position: relative; overflow: hidden;
+  background: radial-gradient(80% 90% at 105% -10%, rgba(80,140,255,.55) 0%, transparent 60%), radial-gradient(60% 70% at -10% 120%, rgba(0,220,255,.22) 0%, transparent 60%), linear-gradient(160deg, #0d1a3a 0%, #070b16 100%);
+  box-shadow: 0 20px 40px rgba(7,11,22,.28); }
+html.future .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.07) 45%, transparent 60%); background-size: 250% 100%; animation: shine 6s ease-in-out infinite; pointer-events: none; }
+@keyframes shine { 0%, 60% { background-position: 150% 0; } 100% { background-position: -100% 0; } }
+html.future .hero .stat span { font-size: 11px; line-height: 1.25; display: block; }
+html.future .hero .day { font-size: 26px; letter-spacing: -.03em; }
+html.future .hero .stats { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; scrollbar-width: none; }
+html.future .hero .stats::-webkit-scrollbar { display: none; }
+html.future .hero .stat { flex: 1 1 0; min-width: 0; scroll-snap-align: start; scroll-margin-left: 20px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); border-radius: 20px; padding: 11px 10px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+html.future .hero .stat b { font-size: 21px; white-space: nowrap; letter-spacing: -.03em; }
+html.future .hero .stat.alert b { color: #7fd8ff; }
+html.future .hero .swipehint { display: flex; gap: 5px; justify-content: center; margin-top: 12px; }
+html.future .hero .swipehint i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.3); transition: width .25s, background .25s; }
+html.future .hero .swipehint i.on { width: 18px; background: #fff; }
+html.future .ptile { position: relative; border-radius: 26px; padding: 16px; min-height: 120px; border: 1px solid rgba(10,15,28,.04); transition: transform .15s; }
+html.future .ptile:active, html.future .quick button:active, html.future button.btn:active { transform: scale(.97); }
+html.future .ptile::after { content: ''; position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; background: #0b1630 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E") center/15px no-repeat; }
+html.future .panels .ptile:nth-child(1), html.future .panels .ptile:nth-child(4) { background: linear-gradient(160deg, #13234a, #0a1124); color: #fff; }
+html.future .panels .ptile:nth-child(4) { background: linear-gradient(160deg, #1b1d24, #050608); }
+html.future .panels .ptile:nth-child(1)::after, html.future .panels .ptile:nth-child(4)::after { background-color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b1630' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E"); }
+html.future .panels .ptile:nth-child(1) .ph, html.future .panels .ptile:nth-child(4) .ph, html.future .panels .ptile:nth-child(1) .ps, html.future .panels .ptile:nth-child(4) .ps { color: rgba(255,255,255,.65); }
+html.future .panels .ptile:nth-child(1) b, html.future .panels .ptile:nth-child(4) b { color: #fff !important; }
+html.future .panels .ptile:nth-child(1) b.warn, html.future .panels .ptile:nth-child(4) b.warn { color: #ffd27a !important; }
+html.future .ptile b { font-size: 21px; letter-spacing: -.03em; margin-top: 10px; }
+html.future .quick button { border-radius: 24px; }
+html.future .quick button .qi { border-radius: 50%; background: #0b1630; color: #fff; }
+html.future button.btn { border-radius: 999px; padding: 14px 20px; transition: transform .15s; }
+html.future button.btn.sec { background: var(--soft); }
+html.future button.btn.small { border-radius: 999px; }
+html.future .addbtn { border-radius: 50%; background: #0b1630; color: #fff; }
+html.future .card h2 .fold { color: var(--hint); }
+html.future .card h2 .cnt { background: #0b1630; color: #fff; }
+html.future .av { border-radius: 50%; }
+html.future .seg { border-radius: 999px; padding: 5px; }
+html.future .seg button { border-radius: 999px; transition: background .2s, color .2s; }
+html.future .seg button.on { background: #0b1630; }
+html.future nav { left: 16px; right: 16px; padding: 7px; border-radius: 999px; background: rgba(255,255,255,.9); box-shadow: 0 12px 34px rgba(10,15,28,.16); }
+html.future nav button { flex-direction: row; justify-content: center; gap: 0; font-size: 0; padding: 11px 0; border-radius: 999px; transition: flex .3s cubic-bezier(.2,.8,.2,1), background .25s, color .25s; }
+html.future nav button.on { flex: 2.4; background: #0b1630; color: #fff; font-size: 12px; font-weight: 700; gap: 6px; }
+html.future .sheet { border-radius: 32px 32px 0 0; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+html.future .sheet.drag { transition: none; }
+html.future .close { border-radius: 50%; }
+html.future input, html.future select, html.future textarea { border-radius: 18px; }
+html.future .toast { background: #0b1630; border-radius: 999px; }
+html.future .loading { background: linear-gradient(90deg, #3d5afe, #00d4ff); }
+html.future main.sl { animation: slL .32s cubic-bezier(.2,.8,.2,1); }
+html.future main.sr { animation: slR .32s cubic-bezier(.2,.8,.2,1); }
+@keyframes slL { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes slR { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
+html.future .rise { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+html.future .row.tap { position: relative; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+html.future .row.tap.drag { transition: none; }
+html.future .swipe-go { position: absolute; top: 0; bottom: 0; left: 100%; width: 110px; display: flex; align-items: center; justify-content: center; gap: 4px; margin-left: 10px; color: #fff; background: #0b1630; border-radius: 18px; font-weight: 700; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -251,6 +362,15 @@ var ICONS = {
 };
 function I(name, size) { return '<svg class="i" viewBox="0 0 24 24"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + '>' + (ICONS[name] || '') + '</svg>'; }
 var DARK = !!(tg && tg.colorScheme === 'dark') || (!tg && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+var THEME = (window.BOOT && BOOT.theme) || new URLSearchParams(location.search).get('theme') || '';
+if (THEME === 'future') { DARK = false; document.documentElement.classList.add('future'); }
+if (THEME === 'blue') {
+  DARK = false;
+  document.documentElement.classList.add('blue');
+  var fl = document.createElement('link'); fl.rel = 'stylesheet';
+  fl.href = 'https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700;800&display=swap';
+  document.head.appendChild(fl);
+}
 document.documentElement.dataset.theme = DARK ? 'dark' : 'light';
 // Цветной квадрат с номером квартиры: у каждой квартиры свой цвет.
 function av(apt, small) {
@@ -388,6 +508,100 @@ function show(tab, keepScroll) {
 }
 function setMain(html) { $('main').innerHTML = html; }
 
+// ---------- Свайпы и анимации (только тема «будущее») ----------
+if (THEME === 'future') (function () {
+  var TABS = ['today', 'guests', 'owners', 'cleaning', 'money', 'more'];
+  var prevTab = S.tab;
+  var origShow = show;
+  show = function (tab, keepScroll) {
+    var a = TABS.indexOf(prevTab), b = TABS.indexOf(tab), m = $('main');
+    prevTab = tab;
+    m.classList.remove('sl', 'sr');
+    if (a >= 0 && b >= 0 && a !== b) { void m.offsetWidth; m.classList.add(b > a ? 'sl' : 'sr'); }
+    origShow(tab, keepScroll);
+  };
+  function visibleTabs() {
+    return Array.prototype.filter.call(document.querySelectorAll('nav button'), function (x) { return x.offsetParent !== null; }).map(function (x) { return x.dataset.tab; });
+  }
+  function inScroller(el) {
+    for (; el && el !== document.body; el = el.parentElement) {
+      if (el.classList && (el.classList.contains('stats') || el.classList.contains('cal-wrap') || el.classList.contains('seg'))) return true;
+      if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+    }
+    return false;
+  }
+  // Свайп по брони влево — открыть её; свайп по экрану — соседняя вкладка.
+  var t0 = null;
+  $('main').addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) return;
+    var row = e.target.closest('.row.tap');
+    t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, row: row, mode: null, skip: inScroller(e.target) };
+  }, { passive: true });
+  $('main').addEventListener('touchmove', function (e) {
+    if (!t0 || t0.skip) return;
+    var dx = e.touches[0].clientX - t0.x, dy = e.touches[0].clientY - t0.y;
+    if (!t0.mode) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      t0.mode = Math.abs(dx) > Math.abs(dy) * 1.4 ? (t0.row && dx < 0 ? 'row' : 'tab') : 'v';
+      if (t0.mode === 'row') {
+        if (!t0.row.querySelector('.swipe-go')) t0.row.insertAdjacentHTML('beforeend', '<div class="swipe-go">Открыть ›</div>');
+        t0.row.classList.add('drag');
+      }
+    }
+    if (t0.mode === 'row') t0.row.style.transform = 'translateX(' + Math.max(-130, Math.min(0, dx)) + 'px)';
+    t0.dx = dx;
+  }, { passive: true });
+  $('main').addEventListener('touchend', function () {
+    if (!t0) return;
+    var t = t0; t0 = null;
+    if (t.mode === 'row') {
+      t.row.classList.remove('drag'); t.row.style.transform = '';
+      if (t.dx < -80) { haptic(); setTimeout(function () { t.row.click(); }, 120); }
+    } else if (t.mode === 'tab' && Math.abs(t.dx) > 70) {
+      var v = visibleTabs(), cur = ({ calendar: 'guests', tasks: 'more' })[S.tab] || S.tab, i = v.indexOf(cur);
+      var n = v[i + (t.dx < 0 ? 1 : -1)];
+      if (i >= 0 && n) { haptic(); show(n); }
+    }
+  });
+  // Окно снизу закрывается свайпом вниз.
+  var sh = $('sheet'), s0 = null;
+  sh.addEventListener('touchstart', function (e) { s0 = sh.scrollTop <= 0 ? { y: e.touches[0].clientY, dy: 0 } : null; }, { passive: true });
+  sh.addEventListener('touchmove', function (e) {
+    if (!s0) return;
+    s0.dy = e.touches[0].clientY - s0.y;
+    if (s0.dy > 0) { sh.classList.add('drag'); sh.style.transform = 'translateY(' + s0.dy + 'px)'; }
+  }, { passive: true });
+  sh.addEventListener('touchend', function () {
+    if (!s0) return;
+    sh.classList.remove('drag');
+    if (s0.dy > 110) { haptic(); sh.style.transform = 'translateY(100%)'; setTimeout(function () { closeSheet(); sh.style.transform = ''; }, 220); }
+    else sh.style.transform = '';
+    s0 = null;
+  });
+  // Карточки плавно появляются, у цифр в шапке — точки-листалка.
+  new MutationObserver(function () {
+    var k = 0;
+    document.querySelectorAll('#main > .hero, #main > .panels > .ptile, #main > .card, #main > .kpis, #main > .quick').forEach(function (el) {
+      if (el.dataset.risen) return;
+      el.dataset.risen = '1'; el.classList.add('rise'); el.style.animationDelay = Math.min(k++, 8) * 45 + 'ms';
+    });
+    var st = document.querySelector('#main .hero .stats');
+    if (st && !st.dataset.dots) {
+      st.dataset.dots = '1';
+      var n = st.children.length, dots = document.createElement('div');
+      dots.className = 'swipehint';
+      for (var i = 0; i < n - 1; i++) dots.appendChild(document.createElement('i'));
+      st.after(dots);
+      var upd = function () {
+        var max = st.scrollWidth - st.clientWidth, p = max > 0 ? Math.round(st.scrollLeft / max * (n - 2)) : 0;
+        Array.prototype.forEach.call(dots.children, function (d, j) { d.classList.toggle('on', j === p); });
+      };
+      st.addEventListener('scroll', upd, { passive: true }); upd();
+      if (st.scrollWidth <= st.clientWidth + 4) dots.style.display = 'none';
+    }
+  }).observe($('main'), { childList: true, subtree: true });
+})();
+
 // Любой блок на экранах сворачивается нажатием на его заголовок; что свёрнуто, помнится на этом телефоне.
 var FOLDED = {};
 try { FOLDED = JSON.parse(store.get('folded') || '{}'); } catch (e) { FOLDED = {}; }
@@ -449,16 +663,20 @@ function renderToday() {
       tile('money', 'wallet', 'Деньги', 'Касса', 'расходы и отчёт', '') + '</div>';
     var hot = [];
     todo.forEach(function (c) { if (c.inTime) hot.push(cleanRow(c, t.date)); });
-    t.wait.forEach(function (b) { hot.push(guestRow(b)); });
+    // Будущие неоплаченные брони горят только с дня заезда; до этого они видны в «Гостях».
+    // Частично оплаченная — когда кончаются оплаченные сутки.
+    t.wait.forEach(function (b) { if (b.paidUntil ? b.paidUntil <= t.date : b.checkIn <= t.date) hot.push(guestRow(b)); });
     t.depositsToReturn.forEach(function (b) { hot.push(depositRow(b)); });
     t.tasks.forEach(function (x) { hot.push(taskRow(x, true)); });
-    t.noPrice.forEach(function (b) { hot.push(bookingRow(b, ', <span class="warn">нет цены</span>')); });
+    // Бронь без цены тоже горит только с дня заезда.
+    t.noPrice.forEach(function (b) { if (b.checkIn <= t.date) hot.push(bookingRow(b, ', <span class="warn">нет цены</span>')); });
     t.ownerList.slice(0, 2).forEach(function (o) { hot.push(ownerRow(o)); });
     if (t.ownerList.length > 2) hot.push('<div class="row tap" onclick="show(\'owners\')"><div class="grow"><div class="t">Ещё сроки хозяевам: ' + (t.ownerList.length - 2) + '</div><div class="s">всего отдать ' + money(t.ownerDue) + '</div></div>' + I('right', 18) + '</div>');
     if (t.guestCheckN) hot.push('<div class="row tap" onclick="S.guestTab=\'pay\'; show(\'guests\')"><div class="grow"><div class="t">Сверить прошлые брони</div><div class="s">гости выехали, а оплата не отмечена: ' + t.guestCheckN + '</div></div>' + I('right', 18) + '</div>');
     html += '<div class="card"><h2><span class="dot ' + (hot.length ? 'red' : 'green') + '"></span>Что горит' + (hot.length ? '<span class="cnt">' + hot.length + '</span>' : '') + '</h2>' + (hot.length ? hot.join('') : '<div class="empty">Ничего срочного</div>') + '</div>';
     html += section('Заезды сегодня', t.arrivals, function (b) { return bookingRow(b, ', с ' + b.checkInTime); }, 'нет');
     html += section('Выезды сегодня', t.departures, function (b) { return bookingRow(b, b.turnover ? ', <span class="bad">заезд в тот же день</span>' : ''); }, 'нет');
+    html += section('Заезды завтра', t.tomorrow || [], function (b) { return bookingRow(b, ', с ' + b.checkInTime); }, 'нет');
     html += section('Выезды завтра', t.tomorrowOut || [], function (b) { return bookingRow(b, (b.checkOutTime !== S.init.settings.checkOut ? ', выезд в ' + b.checkOutTime : '') + (b.turnover ? ', <span class="bad">заезд в тот же день</span>' : '') + (b.depositHeld ? ', депозит ' + money(b.deposit) : '')); });
     html += section('Свободно на ' + t.freeDays + ' дней', t.free, function (f) {
       return '<div class="row tap" onclick="newBooking(\'' + f.apt + '\', \'' + f.firstFree + '\')">' + av(f.apt) + '<div class="grow"><div class="t">' + esc(f.label) + '</div><div class="s">пустых ночей: ' + f.freeNights + ', первая ' + dmw(f.firstFree) + '</div></div><span style="color:var(--accent)">' + I('plus') + '</span></div>';
@@ -487,8 +705,8 @@ function steps(c) {
 }
 function guestRow(b) {
   return '<div class="row wrap">' + av(b.apt) + '<div class="grow tap" onclick="openBooking(' + b.id + ')"><div class="t">' + (b.guest ? esc(b.guest) + ', ' : '') + esc(b.label) + '</div><div class="s">' + dm(b.checkIn) + ' → ' + dm(b.checkOut) + ', #' + b.id +
-    (b.checkin.due ? ', <span class="warn">ждём ' + money(b.checkin.due) + '</span>' : '') + '</div>' + steps(b.checkin) + '</div>' +
-    (b.checkin.due ? '<div class="rb"><button class="btn small" onclick="' + (b.status === 'Бронь' ? 'setStatus(' + b.id + ', \'pay\')' : 'openBooking(' + b.id + ')') + '">Оплатил</button><button class="btn small sec" onclick="remind(' + b.id + ')">Напомнить</button></div>' : '') + '</div>';
+    (b.checkin.due ? ', <span class="warn">ждём ' + money(b.checkin.due) + '</span>' : '') + (b.paidUntil ? ', оплачено до ' + dm(b.paidUntil) : '') + '</div>' + steps(b.checkin) + '</div>' +
+    (b.checkin.due ? '<div class="rb"><button class="btn small" onclick="openPay(' + b.id + ')">Оплатил</button><button class="btn small sec" onclick="remind(' + b.id + ')">Напомнить</button></div>' : '') + '</div>';
 }
 function remind(id) {
   haptic();
@@ -641,7 +859,7 @@ function bookingSheet(b) {
     (b.deposit ? ln('lock', 'депозит ' + money(b.deposit) + (b.depositBack ? ' · ' + esc(b.depositBack.toLowerCase()) : b.depositHeld ? ' · на руках' : '')) : '') +
     (b.guest ? ln('user', '<b>' + esc(b.guest) + '</b>') : '') +
     (b.phone ? ln('phone', '<a href="tel:' + esc(b.phone.replace(/\s/g, '')) + '">' + esc(b.phone) + '</a>' + (b.visits ? ' · ' + (b.visits + 1) + '-й раз у нас' : '')) : '') +
-    (b.balance > 0 ? ln('wallet', '<span class="warn">доплата ' + money(b.balance) + ' (оплачено ' + money(b.paid) + ')</span>') : '') +
+    (b.balance > 0 ? ln('wallet', '<span class="warn">оплачено ' + money(b.paid) + ' из ' + money(b.total) + ', осталось ' + money(b.balance) + '</span>' + (b.paidUntil ? '<br>хватает до <b>' + dmw(b.paidUntil) + '</b> (' + paidNights(b) + ' из ' + b.nights + ' сут.)' : '')) : '') +
     (b.balance < 0 ? ln('wallet', '<span class="warn">вернуть гостю ' + money(-b.balance) + '</span>') : '') +
     (b.midCleans.length ? ln('spark', 'уборка при проживании: ' + b.midCleans.map(dm).join(', ')) : '') +
     ln('user', esc(b.source) + (b.who ? ' · записал ' + esc(b.who) : '') +
@@ -651,8 +869,16 @@ function bookingSheet(b) {
   if (b.status === 'Отменено') {
     btn.push('<button class="btn" onclick="setStatus(' + b.id + ', \'restore\')">Вернуть бронь</button>');
   } else {
-    if (b.status !== 'Оплачено') btn.push('<button class="btn" style="flex-basis:100%" onclick="setStatus(' + b.id + ', \'pay\')">' + I('check') + 'Оплачено</button>');
-    if (b.balance) btn.push('<button class="btn" style="flex-basis:100%" onclick="act(\'settle\', {id:' + b.id + '}, \'Записал\')">' + (b.balance > 0 ? 'Доплату получил' : 'Разницу вернул') + '</button>');
+    if (b.status !== 'Оплачено') {
+      btn.push('<button class="btn" onclick="setStatus(' + b.id + ', \'pay\')">' + I('check') + 'Оплатили всё</button>');
+      btn.push('<button class="btn sec" onclick="payForm()">Оплатили часть</button>');
+    } else if (b.balance > 0) {
+      btn.push('<button class="btn" onclick="act(\'settle\', {id:' + b.id + '}, \'Записал\')">' + I('check') + 'Доплатили всё</button>');
+      btn.push('<button class="btn sec" onclick="payForm()">Ещё часть</button>');
+    } else if (b.balance < 0) {
+      btn.push('<button class="btn" style="flex-basis:100%" onclick="act(\'settle\', {id:' + b.id + '}, \'Записал\')">Разницу вернул</button>');
+    }
+    if (b.status === 'Оплачено') btn.push('<button class="btn sec" style="flex-basis:100%" onclick="payForm()">' + I('edit', 18) + 'Изменить оплату</button>');
     btn.push('<button class="btn sec" onclick="act(\'changeNights\', {id:' + b.id + ', delta:-1}, \'Сократил на 1 сутки\')">− 1 сутки</button>');
     btn.push('<button class="btn sec" onclick="act(\'changeNights\', {id:' + b.id + ', delta:1}, \'Продлил на 1 сутки\')">+ 1 сутки</button>');
     btn.push('<button class="btn sec" onclick="extendForm()">Продлить по другой цене</button>');
@@ -681,7 +907,7 @@ function checkinHtml(b) {
   var h = '<label style="margin-top:20px">Заселение</label><div class="info">' +
     one(1, c.signed, 'Договор', c.signed ? 'подписан, отметил ' + esc(c.contract.who) + ', ' + esc(c.contract.at) : 'ещё не подписан',
       '<button class="btn small sec" onclick="act(\'contract\', {id:' + b.id + ', signed:' + !c.signed + '}, \'Записал\')">' + (c.signed ? 'Снять отметку' : 'Подписан') + '</button>') +
-    one(2, c.paid, 'Оплата', c.paid ? 'получена' : 'ждём ' + money(c.due), c.paid || !b.remindText ? '' : '<button class="btn small sec" onclick="remind(' + b.id + ')">Напомнить</button>') +
+    one(2, c.paid, 'Оплата', c.paid ? (c.until ? 'оплачено до ' + dmw(c.until) + ', потом ждём ' + money(c.due) : 'получена') : 'ждём ' + money(c.due), !b.remindText || c.paid && !c.until ? '' : '<button class="btn small sec" onclick="remind(' + b.id + ')">Напомнить</button>') +
     one(3, c.ready, 'Адрес, коды и Wi-Fi', c.ready ? (c.manual ? 'открыл вручную ' + esc(c.manual.who) + ', ' + esc(c.manual.at) : 'можно отправлять гостю') : 'откроются после договора и оплаты',
       c.ready ? '' : '<button class="btn small sec" onclick="openEntry(' + b.id + ')">Открыть вручную</button>') + '</div>';
   if (!c.signed && b.contractText) h += '<label>Данные для договора в ADS</label><pre class="copy tap" onclick="copyText(S.booking.contractText)">' + esc(b.contractText) + '</pre>' +
@@ -721,6 +947,10 @@ var PATCH = {
   deposit: function (b, a) { b.depositHeld = false; b.depositBack = a.returned ? 'Возвращён ' + dm(S.init.today) : 'Удержан'; },
   changeNights: function (b, a) { b.checkOut = iso(addDays(d(b.checkOut), a.delta)); },
   settle: function (b) { b.paid = b.total; b.paidSet = true; },
+  payPart: function (b, a) {
+    var p = Math.round(Number(a.paid) || 0);
+    b.status = p > 0 ? 'Оплачено' : 'Бронь'; b.paid = p; b.paidSet = p > 0;
+  },
   lateCheckout: function (b, a) { b.checkOutTime = a.time; b.extra = Number(a.amount) || 0; },
   editBooking: function (b, a) {
     b.checkIn = a.checkIn; b.checkOut = a.checkOut; b.price = Number(a.price) || 0; b.deposit = Number(a.deposit) || 0;
@@ -736,6 +966,52 @@ function recompute(b) {
   b.nights = Math.round((d(b.checkOut) - d(b.checkIn)) / 864e5);
   b.total = b.price * b.nights + (b.extra || 0);
   if (b.status === 'Оплачено' && b.paidSet) { b.balance = b.total - b.paid; } else b.balance = 0;
+  b.paidUntil = b.balance > 0 && b.price ? iso(addDays(d(b.checkIn), Math.floor(b.paid / b.price))) : null;
+}
+function paidNights(b) { return b.price ? Math.min(b.nights, Math.floor((b.paid || 0) / b.price)) : 0; }
+// Частичная оплата: сколько гость заплатил всего. Кнопки «+ сутки» прибавляют цену суток к сумме.
+function payForm() {
+  var b = S.booking;
+  var now = b.status === 'Оплачено' ? (b.paidSet ? b.paid : b.total) : 0;
+  var steps = b.price ? [1, 2, 3, 5, 7].filter(function (n) { return n < b.nights; }) : [];
+  openSheet('<h3>Оплата брони #' + b.id + '</h3><div style="color:var(--hint)">' + esc(b.label) + ', ' + dm(b.checkIn) + ' → ' + dm(b.checkOut) + ', ' + b.nights + ' сут. Всего к оплате <b>' + money(b.total) + '</b>' +
+    (b.deposit ? ' + депозит ' + money(b.deposit) + ' (депозит считается полученным с первой оплатой)' : '') + '.</div>' +
+    (steps.length ? '<label>Добавить сутки</label><div class="btns" style="margin-top:0" id="pQuick">' + steps.map(function (n) {
+      return '<button class="btn small sec" data-n="' + n + '">+' + n + ' ' + plural(n, 'сутки', 'суток', 'суток') + '</button>';
+    }).join('') + '</div>' : '') +
+    '<label>Всего оплачено, ₸</label><input id="pSum" type="number" inputmode="numeric" value="' + (now || '') + '" placeholder="0">' +
+    '<div class="s" id="pHint" style="margin:8px 2px 0"></div>' +
+    '<div class="btns"><button class="btn" id="pSave">' + I('check', 18) + 'Сохранить</button>' +
+    '<button class="btn sec" id="pAll">Оплатили всё</button>' +
+    (now ? '<button class="btn red" id="pZero">Снять оплату</button>' : '') +
+    '<button class="btn sec" onclick="bookingSheet(S.booking)">Назад</button></div>');
+  function hint() {
+    var p = Math.round(Number($('pSum').value) || 0), h;
+    if (p <= 0) h = 'Оплаты нет.';
+    else if (p >= b.total) h = p > b.total ? 'Больше суммы брони на ' + money(p - b.total) + '.' : 'Оплачено полностью.';
+    else {
+      var n = b.price ? Math.floor(p / b.price) : 0;
+      h = 'Осталось ' + money(b.total - p) + '.' + (b.price ? ' Это ' + n + ' ' + plural(n, 'сутки', 'суток', 'суток') + ' из ' + b.nights + (n ? ', хватает до ' + dmw(iso(addDays(d(b.checkIn), n))) : '') + '.' : '');
+    }
+    $('pHint').innerHTML = h;
+  }
+  $('pSum').oninput = hint; hint();
+  document.querySelectorAll('#pQuick button').forEach(function (q) {
+    q.onclick = function () {
+      haptic();
+      $('pSum').value = Math.min(b.total, (Math.round(Number($('pSum').value) || 0)) + Number(q.dataset.n) * b.price);
+      hint();
+    };
+  });
+  function save(p, text) { act('payPart', { id: b.id, paid: p }, text); }
+  $('pSave').onclick = function () { this.disabled = true; save(Math.max(0, Math.round(Number($('pSum').value) || 0)), 'Оплата записана'); };
+  $('pAll').onclick = function () { this.disabled = true; save(b.total, 'Оплачено полностью'); };
+  if ($('pZero')) $('pZero').onclick = function () { confirmAsk('Снять отметку об оплате брони #' + b.id + '?').then(function (ok) { if (ok) save(0, 'Оплата снята'); }); };
+}
+// «Оплатил» из списков: открываем бронь и сразу форму оплаты.
+function openPay(id) {
+  haptic();
+  api('booking', { id: id }).then(function (b) { CACHE[ckey('booking', { id: id })] = b; S.booking = b; S.openId = b.id; payForm(); }).catch(fail);
 }
 function act(action, args, okText) {
   haptic('ok');
@@ -966,10 +1242,22 @@ function renderMoney() {
       }).join('') + '<div class="row"><div class="grow"><b>Чистая прибыль</b></div><b class="' + (r.profit < 0 ? 'bad' : 'good') + '">' + money(r.profit) + '</b></div>' +
       '<div class="row"><div class="grow">Ночей</div>' + r.nights + ' из ' + r.available + '</div><div class="row"><div class="grow">Средняя цена</div>' + money(r.avgPrice) + '</div>' +
       '<div class="row"><div class="grow">Депозиты гостей на руках сейчас</div>' + money(r.depositsHeld) + '</div></div>' +
-      '<div class="card"><h2>По квартирам</h2>' + r.apartments.map(function (a) {
-        return '<div class="row">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label) + '</div><div class="s">' + a.nights + ' ноч. · ' + Math.round(a.occupancy * 100) + '%</div><div class="bar"><i style="width:' + Math.min(100, Math.round(a.occupancy * 100)) + '%"></i></div></div><b>' + money(a.revenue) + '</b></div>';
-      }).join('') + '</div>');
+      aptProfitHtml(r));
   }).catch(fail);
+}
+// Прибыль каждой квартиры: выручка − аренда − уборки − расходы этой квартиры. Нажатие раскрывает расчёт.
+function aptProfitHtml(r) {
+  S.aptOpen = S.aptOpen || {};
+  return '<div class="card"><h2>Прибыль по квартирам</h2>' + r.apartments.map(function (a) {
+    var open = S.aptOpen[a.apt];
+    var line = function (t, v) { return '<div class="row" style="padding:6px 0"><div class="grow s">' + t + '</div><span class="s">' + money(v) + '</span></div>'; };
+    return '<div class="row tap" onclick="S.aptOpen[\'' + a.apt + '\'] = !S.aptOpen[\'' + a.apt + '\']; renderMoney()">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label) + '</div><div class="s">' + a.nights + ' ноч. · ' + Math.round(a.occupancy * 100) + '% · выручка ' + money(a.revenue) + '</div><div class="bar"><i style="width:' + Math.min(100, Math.round(a.occupancy * 100)) + '%"></i></div></div><b class="' + (a.profit < 0 ? 'bad' : 'good') + '">' + (a.profit > 0 ? '+' : '') + money(a.profit) + '</b></div>' +
+      (open ? '<div style="padding:0 4px 8px 50px">' + line('Выручка', a.revenue) + line('Аренда хозяину', -a.rent) +
+        line('Уборки: ' + a.cleanings + (r.cleanPrice ? ' × ' + money(r.cleanPrice) : ''), -a.cleaning) +
+        a.expenses.map(function (e) { return line(esc(e.category) + ', ' + dm(e.date) + (e.comment ? ', ' + esc(e.comment) : ''), -e.amount); }).join('') + '</div>' : '');
+  }).join('') +
+    '<div class="s" style="margin-top:8px">Нажми на квартиру, чтобы увидеть расчёт. Уборки считаются по отметкам «Убрано» × цена уборки из последнего пакета' + (r.cleanPrice ? ' (' + money(r.cleanPrice) + ')' : '') + '. ' +
+    (r.shared ? 'Расходы без квартиры (' + money(r.shared) + ') сюда не входят, они есть в «Итого».' : 'Чтобы расход попал в квартиру, выбери её при записи расхода.') + '</div></div>';
 }
 // Сколько аренды уже закрыто броньками месяца и сколько ночей каждой квартире не хватает, чтобы выйти в ноль.
 function coverHtml(r) {
@@ -1202,7 +1490,7 @@ function boot(hash) {
   INIT_DATA = loginData(hash);
   try {
     var bg = JSON.parse(p.get('tgWebAppThemeParams') || '{}').bg_color;
-    if (bg) { DARK = parseInt(bg.slice(1, 3), 16) < 128; document.documentElement.dataset.theme = DARK ? 'dark' : 'light'; }
+    if (bg && !THEME) { DARK = parseInt(bg.slice(1, 3), 16) < 128; document.documentElement.dataset.theme = DARK ? 'dark' : 'light'; }
   } catch (e) {}
   start();
 }
