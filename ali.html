@@ -1311,8 +1311,8 @@ function renderMoney() {
       section('Операции', c.items, function (x) { return '<div class="row"><div class="grow"><div class="t">' + esc(x.act) + (x.apt ? ', ' + esc(x.apt) : '') + '</div><div class="s">' + esc(x.who) + ', ' + esc(x.at) + (x.note ? ', ' + esc(x.note) : '') + '</div></div><b class="' + (x.amount > 0 ? 'good' : '') + '">' + (x.amount > 0 ? '+' : '') + money(x.amount) + '</b></div>'; }, 'Записей пока нет. Отметь оплату гостя или хозяина, и она появится здесь.'));
   }).catch(fail);
   if (S.moneyTab === 'report') load('report', { month: S.month }, function (r) {
-    put('<div class="kpis"><div class="kpi"><b>' + money(r.revenue).replace(' ₸', '') + '</b><span>выручка</span></div><div class="kpi"><b class="' + (r.profit < 0 ? 'bad' : 'good') + '">' + money(r.profit).replace(' ₸', '') + '</b><span>прибыль</span></div><div class="kpi"><b>' + Math.round(r.occupancy * 100) + '%</b><span>заполняемость</span></div></div>' +
-      coverHtml(r) + '<div class="card"><h2>Итого</h2>' + [['Выручка', r.revenue], ['Аренда', -r.rent], ['Клининг', -r.cleaning], ['Прочие расходы', -r.other]].map(function (x) {
+    put('<div class="kpis"><div class="kpi"><b>' + money(r.revenue).replace(' ₸', '') + '</b><span>получено</span></div><div class="kpi"><b class="' + (r.profit < 0 ? 'bad' : 'good') + '">' + money(r.profit).replace(' ₸', '') + '</b><span>прибыль</span></div><div class="kpi"><b>' + Math.round(r.occupancy * 100) + '%</b><span>заполняемость</span></div></div>' +
+      coverHtml(r) + '<div class="card"><h2>Итого</h2>' + [['Выручка (получено)', r.revenue]].concat(r.expected ? [['Ещё ждём от гостей, не в прибыли', r.expected]] : []).concat([['Аренда', -r.rent], ['Клининг', -r.cleaning], ['Прочие расходы', -r.other]]).map(function (x) {
         return '<div class="row"><div class="grow">' + x[0] + '</div><b>' + money(x[1]) + '</b></div>';
       }).join('') + '<div class="row"><div class="grow"><b>Чистая прибыль</b></div><b class="' + (r.profit < 0 ? 'bad' : 'good') + '">' + money(r.profit) + '</b></div>' +
       '<div class="row"><div class="grow">Ночей</div>' + r.nights + ' из ' + r.available + '</div><div class="row"><div class="grow">Средняя цена</div>' + money(r.avgPrice) + '</div>' +
@@ -1326,8 +1326,8 @@ function aptProfitHtml(r) {
   return '<div class="card"><h2>Прибыль по квартирам</h2>' + r.apartments.map(function (a) {
     var open = S.aptOpen[a.apt];
     var line = function (t, v) { return '<div class="row" style="padding:6px 0"><div class="grow s">' + t + '</div><span class="s">' + money(v) + '</span></div>'; };
-    return '<div class="row tap" onclick="S.aptOpen[\'' + a.apt + '\'] = !S.aptOpen[\'' + a.apt + '\']; renderMoney()">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label) + '</div><div class="s">' + a.nights + ' ноч. · ' + Math.round(a.occupancy * 100) + '% · выручка ' + money(a.revenue) + '</div><div class="bar"><i style="width:' + Math.min(100, Math.round(a.occupancy * 100)) + '%"></i></div></div><b class="' + (a.profit < 0 ? 'bad' : 'good') + '">' + (a.profit > 0 ? '+' : '') + money(a.profit) + '</b></div>' +
-      (open ? '<div style="padding:0 4px 8px 50px">' + line('Выручка', a.revenue) + line('Аренда хозяину', -a.rent) +
+    return '<div class="row tap" onclick="S.aptOpen[\'' + a.apt + '\'] = !S.aptOpen[\'' + a.apt + '\']; renderMoney()">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label) + '</div><div class="s">' + a.nights + ' ноч. · ' + Math.round(a.occupancy * 100) + '% · получено ' + money(a.revenue) + (a.waiting ? ', ждём ' + money(a.waiting) : '') + '</div><div class="bar"><i style="width:' + Math.min(100, Math.round(a.occupancy * 100)) + '%"></i></div></div><b class="' + (a.profit < 0 ? 'bad' : 'good') + '">' + (a.profit > 0 ? '+' : '') + money(a.profit) + '</b></div>' +
+      (open ? '<div style="padding:0 4px 8px 50px">' + line('Получено от гостей', a.revenue) + (a.waiting ? line('Ещё ждём (не в прибыли)', a.waiting) : '') + line('Аренда хозяину', -a.rent) +
         line('Уборки: ' + a.cleanings + (r.cleanPrice ? ' × ' + money(r.cleanPrice) : ''), -a.cleaning) +
         a.expenses.map(function (e) { return line(esc(e.category) + ', ' + dm(e.date) + (e.comment ? ', ' + esc(e.comment) : ''), -e.amount); }).join('') + '</div>' : '');
   }).join('') +

@@ -912,15 +912,60 @@ function checkinHtml(b) {
     one(3, c.ready, 'Адрес, коды и Wi-Fi', c.ready ? (c.manual ? 'открыл вручную ' + esc(c.manual.who) + ', ' + esc(c.manual.at) : 'можно отправлять гостю') : 'откроются после договора и оплаты',
       c.ready ? '' : '<button class="btn small sec" onclick="openEntry(' + b.id + ')">Открыть вручную</button>') + '</div>';
   if (!c.signed && b.contractText) h += '<label>Данные для договора в ADS</label><pre class="copy tap" onclick="copyText(S.booking.contractText)">' + esc(b.contractText) + '</pre>' +
+    idHtml(b) +
     '<div class="btns"><button class="btn" onclick="toAds()">' + I('copy', 18) + 'Скопировать и открыть ADS</button></div>' +
-    '<div class="s" style="margin:6px 2px 0">В ADS выберите свой шаблон и вставьте данные. Когда гость подпишет, нажмите «Подписан» выше.</div>';
+    '<div class="s" style="margin:6px 2px 0">В ADS выберите свой шаблон и нажмите закладку «Заполнить ADS» — поля заполнятся сами (<a href="#" onclick="openLink(ADS_HELP);return false">как поставить закладку</a>). Когда гость подпишет, нажмите «Подписан» выше.</div>';
   if (c.ready) h += '<pre class="copy tap" onclick="copyText(S.booking.guestText)">' + esc(b.guestText) + '</pre>' + sendButtons('guestText');
   return h;
 }
+// Удостоверение гостя: читает бот (Claude), ответ живёт только здесь, в памяти экрана, и нигде не сохраняется
+// (копии удостоверений по закону РК хранить нельзя). Закрыли приложение — данные пропали.
+var ADS_HELP = 'https://alikst1995-tech.github.io/SubarendaAPP/ads.html';
+var ID_FIELDS = [['fio', 'ФИО'], ['iin', 'ИИН'], ['number', 'Номер документа'], ['issued', 'Дата выдачи'], ['issuer', 'Кем выдан'], ['doc', 'Документ']];
+function idHtml(b) {
+  S.ids = S.ids || {};
+  var x = S.ids[b.id], h = '<label>Удостоверение гостя</label>';
+  if (x) {
+    h += '<div class="info">' + ID_FIELDS.filter(function (f) { return x[f[0]]; }).map(function (f) {
+      return '<div class="row tap" onclick="copyText(S.ids[' + b.id + '].' + f[0] + ')"><div class="grow"><div class="s">' + f[1] + '</div><div class="t">' + esc(x[f[0]]) + '</div></div><div class="rb">' + I('copy', 18) + '</div></div>';
+    }).join('') + '</div><div class="s" style="margin:6px 2px 0">Нажмите на строку — скопируется. Пустое (например, номер с обратной стороны) — добавьте ещё фото.</div>';
+  }
+  return h + '<input id="idFile" type="file" accept="image/*,application/pdf" multiple onchange="readId(this, ' + b.id + ')">' +
+    '<div class="s" style="margin:6px 2px 0">Фото, скриншот или PDF (можно обе стороны). Файл и данные никуда не сохраняются.</div>';
+}
+function fileData(f) {
+  if (f.type === 'application/pdf') return new Promise(function (res, rej) {
+    if (f.size > 5e6) { rej(new Error('PDF больше 5 МБ — пришлите скриншот')); return; }
+    var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(f);
+  });
+  return shrinkImage(f);
+}
+function readId(inp, id) {
+  var files = [].slice.call(inp.files || []);
+  if (!files.length) return;
+  toast('Читаю документ…');
+  files.reduce(function (p, f) {
+    return p.then(function () { return fileData(f); }).then(function (data) { return api('readId', { file: data }); }).then(function (x) {
+      var cur = S.ids[id] || {};
+      ID_FIELDS.forEach(function (k) { if (x[k[0]] && !cur[k[0]]) cur[k[0]] = x[k[0]]; });
+      S.ids[id] = cur;
+    });
+  }, Promise.resolve()).then(function () {
+    haptic('ok'); toast('Готово');
+  }, function (e) { toast(e && e.message || 'Не получилось'); }).then(function () {
+    if (S.booking && S.booking.id === id) openBookingSheetAgain();
+  });
+}
+function openBookingSheetAgain() { bookingSheet(S.booking); }
+function adsText() {
+  var x = (S.ids || {})[S.booking.id], t = S.booking.contractText;
+  if (x) t += '\n' + ID_FIELDS.filter(function (f) { return x[f[0]]; }).map(function (f) { return f[1] + ': ' + x[f[0]]; }).join('\n');
+  return t;
+}
 function toAds() {
-  try { if (navigator.clipboard) navigator.clipboard.writeText(S.booking.contractText); } catch (e) {}
+  try { if (navigator.clipboard) navigator.clipboard.writeText(adsText()); } catch (e) {}
   toast('Данные скопированы');
-  openLink('https://www.ads.org.kz');
+  openLink('https://www.ads.org.kz/templates');
 }
 function openEntry(id) { confirmAsk('Открыть инструкцию без договора или оплаты? Бот запишет, кто это сделал.').then(function (ok) { if (ok) act('openEntry', { id: id }, 'Вход открыт'); }); }
 // Кнопки «отправить гостю»: WhatsApp сразу в чат с номером гостя (если номера нет — выбрать контакт),
@@ -1266,8 +1311,8 @@ function renderMoney() {
       section('Операции', c.items, function (x) { return '<div class="row"><div class="grow"><div class="t">' + esc(x.act) + (x.apt ? ', ' + esc(x.apt) : '') + '</div><div class="s">' + esc(x.who) + ', ' + esc(x.at) + (x.note ? ', ' + esc(x.note) : '') + '</div></div><b class="' + (x.amount > 0 ? 'good' : '') + '">' + (x.amount > 0 ? '+' : '') + money(x.amount) + '</b></div>'; }, 'Записей пока нет. Отметь оплату гостя или хозяина, и она появится здесь.'));
   }).catch(fail);
   if (S.moneyTab === 'report') load('report', { month: S.month }, function (r) {
-    put('<div class="kpis"><div class="kpi"><b>' + money(r.revenue).replace(' ₸', '') + '</b><span>выручка</span></div><div class="kpi"><b class="' + (r.profit < 0 ? 'bad' : 'good') + '">' + money(r.profit).replace(' ₸', '') + '</b><span>прибыль</span></div><div class="kpi"><b>' + Math.round(r.occupancy * 100) + '%</b><span>заполняемость</span></div></div>' +
-      coverHtml(r) + '<div class="card"><h2>Итого</h2>' + [['Выручка', r.revenue], ['Аренда', -r.rent], ['Клининг', -r.cleaning], ['Прочие расходы', -r.other]].map(function (x) {
+    put('<div class="kpis"><div class="kpi"><b>' + money(r.revenue).replace(' ₸', '') + '</b><span>получено</span></div><div class="kpi"><b class="' + (r.profit < 0 ? 'bad' : 'good') + '">' + money(r.profit).replace(' ₸', '') + '</b><span>прибыль</span></div><div class="kpi"><b>' + Math.round(r.occupancy * 100) + '%</b><span>заполняемость</span></div></div>' +
+      coverHtml(r) + '<div class="card"><h2>Итого</h2>' + [['Выручка (получено)', r.revenue]].concat(r.expected ? [['Ещё ждём от гостей, не в прибыли', r.expected]] : []).concat([['Аренда', -r.rent], ['Клининг', -r.cleaning], ['Прочие расходы', -r.other]]).map(function (x) {
         return '<div class="row"><div class="grow">' + x[0] + '</div><b>' + money(x[1]) + '</b></div>';
       }).join('') + '<div class="row"><div class="grow"><b>Чистая прибыль</b></div><b class="' + (r.profit < 0 ? 'bad' : 'good') + '">' + money(r.profit) + '</b></div>' +
       '<div class="row"><div class="grow">Ночей</div>' + r.nights + ' из ' + r.available + '</div><div class="row"><div class="grow">Средняя цена</div>' + money(r.avgPrice) + '</div>' +
@@ -1281,8 +1326,8 @@ function aptProfitHtml(r) {
   return '<div class="card"><h2>Прибыль по квартирам</h2>' + r.apartments.map(function (a) {
     var open = S.aptOpen[a.apt];
     var line = function (t, v) { return '<div class="row" style="padding:6px 0"><div class="grow s">' + t + '</div><span class="s">' + money(v) + '</span></div>'; };
-    return '<div class="row tap" onclick="S.aptOpen[\'' + a.apt + '\'] = !S.aptOpen[\'' + a.apt + '\']; renderMoney()">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label) + '</div><div class="s">' + a.nights + ' ноч. · ' + Math.round(a.occupancy * 100) + '% · выручка ' + money(a.revenue) + '</div><div class="bar"><i style="width:' + Math.min(100, Math.round(a.occupancy * 100)) + '%"></i></div></div><b class="' + (a.profit < 0 ? 'bad' : 'good') + '">' + (a.profit > 0 ? '+' : '') + money(a.profit) + '</b></div>' +
-      (open ? '<div style="padding:0 4px 8px 50px">' + line('Выручка', a.revenue) + line('Аренда хозяину', -a.rent) +
+    return '<div class="row tap" onclick="S.aptOpen[\'' + a.apt + '\'] = !S.aptOpen[\'' + a.apt + '\']; renderMoney()">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label) + '</div><div class="s">' + a.nights + ' ноч. · ' + Math.round(a.occupancy * 100) + '% · получено ' + money(a.revenue) + (a.waiting ? ', ждём ' + money(a.waiting) : '') + '</div><div class="bar"><i style="width:' + Math.min(100, Math.round(a.occupancy * 100)) + '%"></i></div></div><b class="' + (a.profit < 0 ? 'bad' : 'good') + '">' + (a.profit > 0 ? '+' : '') + money(a.profit) + '</b></div>' +
+      (open ? '<div style="padding:0 4px 8px 50px">' + line('Получено от гостей', a.revenue) + (a.waiting ? line('Ещё ждём (не в прибыли)', a.waiting) : '') + line('Аренда хозяину', -a.rent) +
         line('Уборки: ' + a.cleanings + (r.cleanPrice ? ' × ' + money(r.cleanPrice) : ''), -a.cleaning) +
         a.expenses.map(function (e) { return line(esc(e.category) + ', ' + dm(e.date) + (e.comment ? ', ' + esc(e.comment) : ''), -e.amount); }).join('') + '</div>' : '');
   }).join('') +
