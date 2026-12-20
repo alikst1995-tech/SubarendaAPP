@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Заполнить ADS — закладка</title>
+<style>
+body{font:16px/1.5 -apple-system,system-ui,sans-serif;margin:0;background:#0b1020;color:#e8ecf6}
+main{max-width:560px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:8px 0 4px}h2{font-size:17px;margin:24px 0 6px}
+ol{padding-left:22px}li{margin:6px 0}
+.btn{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:14px;padding:14px;font:600 16px -apple-system,system-ui;background:#3b5bfd;color:#fff;text-decoration:none;margin:10px 0}
+.sec{background:#1b2440}.s{color:#9aa6c4;font-size:14px}b{color:#fff}
+textarea{width:100%;box-sizing:border-box;height:90px;border-radius:12px;background:#121a33;color:#9aa6c4;border:1px solid #26314f;font:12px ui-monospace,monospace;padding:8px}
+</style></head><body><main>
+<h1>Закладка «Заполнить ADS»</h1>
+<div class="s">Одно нажатие в ADS — и бот сам вписывает в шаблон договора данные брони и удостоверения гостя: ФИО, ИИН, номер, дату выдачи, кем выдан, телефон, суток, даты, цену, предоплату, депозит.</div>
+
+<h2>Поставить на iPhone (один раз)</h2>
+<ol>
+<li>Откройте эту страницу в <b>Safari</b> (не в Telegram).</li>
+<li>Нажмите кнопку ниже — код закладки скопируется.<button class="btn" id="copy">Скопировать код закладки</button></li>
+<li>Внизу Safari нажмите <b>Share</b> (квадрат со стрелкой) → <b>Add Bookmark</b> → <b>Save</b>.</li>
+<li>Откройте закладки (значок книги) → <b>Edit</b> → нажмите на новую закладку.</li>
+<li>Имя: <b>Заполнить ADS</b>. Адрес: удалите всё и вставьте скопированное. Нажмите <b>Done</b>.</li>
+</ol>
+<div class="s">На Mac: перетащите эту ссылку на панель закладок — <a class="btn sec" id="drag" href="#">Заполнить ADS</a></div>
+
+<h2>Как пользоваться</h2>
+<ol>
+<li>В приложении откройте бронь, при необходимости загрузите фото или PDF удостоверения гостя.</li>
+<li>Нажмите <b>«Скопировать и открыть ADS»</b>. Если ADS открылся внутри Telegram — нажмите <b>···</b> → <b>Open in Safari</b>. В Safari один раз войдите в ADS.</li>
+<li>Выберите свой шаблон — откроется форма договора.</li>
+<li>Нажмите на адресную строку, начните печатать <b>Заполнить</b> и выберите закладку <b>Заполнить ADS</b>.</li>
+<li>Если Safari покажет кнопку <b>Paste</b> / <b>Вставить</b> — нажмите её. Поля заполнятся и подсветятся зелёным.</li>
+<li>Проверьте всё и отправляйте гостю на подпись, как обычно.</li>
+</ol>
+<div class="s">Данные никуда не отправляются: закладка берёт их из буфера обмена и вписывает только в открытую страницу ADS.</div>
+<h2>Код (если кнопка не сработала — выделите и скопируйте)</h2>
+<textarea id="code" readonly></textarea>
+</main>
+<script>
+var BM = "javascript:(function () { function parse(t) { var d = {}; String(t || '').split(/\\n/).forEach(function (l) { var i = l.indexOf(':'); if (i > 0) d[l.slice(0, i).trim().toLowerCase()] = l.slice(i + 1).trim(); }); return d; } function num(s) { return String(s || '').replace(/[^\\d]/g, ''); } function day(s) { var m = String(s || '').match(/(\\d\\d)\\.(\\d\\d)\\.(\\d{4})(?:\\D+(\\d\\d?):(\\d\\d))?/); return m && { d: m[1], m: m[2], y: m[3], hh: ('0' + (m[4] || '12')).slice(-2), mm: m[5] || '00' }; } function phone(s) { var n = num(s); if (n.length === 11 && /^[78]/.test(n)) n = n.slice(1); return n.length === 10 ? '+7 ' + n.slice(0, 3) + ' ' + n.slice(3, 6) + ' ' + n.slice(6, 8) + ' ' + n.slice(8) : ''; } function label(el) { var t = (el.labels && el.labels[0] && el.labels[0].innerText) || el.getAttribute('aria-label') || ''; for (var p = el.parentElement, k = 0; !t && p && k < 4; p = p.parentElement, k++) { if (p.querySelectorAll('input,textarea').length > 1) break; var c = p.cloneNode(true); [].forEach.call(c.querySelectorAll('input,textarea,select'), function (x) { x.remove(); }); t = c.innerText || c.textContent || ''; } return (t + ' ' + (el.placeholder || '')).toLowerCase().replace(/\\s+/g, ' '); } function put(el, v) { if (el._flatpickr && v instanceof Date) { el._flatpickr.setDate(v, true); return true; } if (v instanceof Date) { var z = function (n) { return ('0' + n).slice(-2); }, iso = v.getFullYear() + '-' + z(v.getMonth() + 1) + '-' + z(v.getDate()); v = el.type === 'date' ? iso : el.type === 'datetime-local' ? iso + 'T' + z(v.getHours()) + ':' + z(v.getMinutes()) : z(v.getDate()) + '.' + z(v.getMonth() + 1) + '.' + v.getFullYear(); } var proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; el.focus(); Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v); ['input', 'change'].forEach(function (e) { el.dispatchEvent(new Event(e, { bubbles: true })); }); el.blur(); el.style.background = '#e7f8ec'; return true; } function run(text) { var d = parse(text); if (!d['заезд'] || !d['выезд']) { alert('Не нашёл данные брони. Сначала нажмите в приложении «Скопировать и открыть ADS».'); return; } var a = day(d['заезд']), b = day(d['выезд']); var vals = { nights: num(d['суток']), price: num(d['цена за сутки']), prepay: num(d['предоплата']) || '0', deposit: num(d['депозит']), fio: d['фио'] || '', iin: num(d['иин']), docnum: d['номер документа'] || '', issuer: d['кем выдан'] || '', issued: (function (x) { return x && new Date(+x.y, x.m - 1, +x.d); })(day(d['дата выдачи'])), start: a && new Date(+a.y, a.m - 1, +a.d, +a.hh, +a.mm), end: b && new Date(+b.y, b.m - 1, +b.d, +b.hh, +b.mm), phone: phone(d['телефон гостя']) }; var rules = [ ['fio', 'ФИО', function (l) { return /фио/.test(l) && !/дополнительн/.test(l); }], ['iin', 'ИИН', function (l) { return /иин/.test(l); }], ['docnum', 'Номер документа', function (l) { return /номер (удостоверения|паспорта|документа)/.test(l); }], ['issued', 'Дата выдачи', function (l) { return /дата выдачи/.test(l); }], ['issuer', 'Кем выдан', function (l) { return /кем выдан/.test(l); }], ['phone', 'Телефон', function (l) { return /телефон/.test(l); }], ['nights', 'Суток', function (l) { return /количество суток|суток на котор/.test(l); }], ['start', 'Начало', function (l) { return /дата начала/.test(l); }], ['end', 'Окончание', function (l) { return /дата окончания/.test(l); }], ['price', 'Цена за сутки', function (l) { return /арендной платы|плата за 1 сут|за 1 сутки/.test(l); }], ['prepay', 'Предоплата', function (l) { return /предоплат/.test(l); }], ['deposit', 'Депозит', function (l) { return /депозит/.test(l); }] ]; var done = {}, inputs = [].slice.call(document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea')); inputs.forEach(function (el) { var l = label(el); for (var i = 0; i < rules.length; i++) { var r = rules[i]; if (done[r[0]] || !vals[r[0]] || !r[2](l)) continue; try { if (put(el, vals[r[0]])) done[r[0]] = 1; } catch (e) {} break; } }); var ok = rules.filter(function (r) { return done[r[0]]; }).map(function (r) { return r[1]; }); var miss = rules.filter(function (r) { return vals[r[0]] && !done[r[0]]; }).map(function (r) { return r[1]; }); alert('Заполнено: ' + (ok.join(', ') || 'ничего') + (miss.length ? '\\nНе нашёл поле: ' + miss.join(', ') : '') + '\\n\\nПроверьте всё перед отправкой.'); } var ask = function () { var t = prompt('Вставьте данные брони из приложения (нажмите и удерживайте → Вставить):'); if (t) run(t); }; if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { /Заезд:/.test(t) ? run(t) : ask(); }, ask); else ask(); })();";
+document.getElementById('code').value = BM;
+document.getElementById('drag').href = BM;
+document.getElementById('copy').onclick = function () {
+  var b = this;
+  function ok() { b.textContent = 'Скопировано ✓'; }
+  if (navigator.clipboard) navigator.clipboard.writeText(BM).then(ok, function () { var t = document.getElementById('code'); t.select(); document.execCommand('copy'); ok(); });
+  else { var t = document.getElementById('code'); t.select(); document.execCommand('copy'); ok(); }
+};
+</script></body></html>

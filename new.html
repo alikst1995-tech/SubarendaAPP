@@ -912,15 +912,60 @@ function checkinHtml(b) {
     one(3, c.ready, 'Адрес, коды и Wi-Fi', c.ready ? (c.manual ? 'открыл вручную ' + esc(c.manual.who) + ', ' + esc(c.manual.at) : 'можно отправлять гостю') : 'откроются после договора и оплаты',
       c.ready ? '' : '<button class="btn small sec" onclick="openEntry(' + b.id + ')">Открыть вручную</button>') + '</div>';
   if (!c.signed && b.contractText) h += '<label>Данные для договора в ADS</label><pre class="copy tap" onclick="copyText(S.booking.contractText)">' + esc(b.contractText) + '</pre>' +
+    idHtml(b) +
     '<div class="btns"><button class="btn" onclick="toAds()">' + I('copy', 18) + 'Скопировать и открыть ADS</button></div>' +
-    '<div class="s" style="margin:6px 2px 0">В ADS выберите свой шаблон и вставьте данные. Когда гость подпишет, нажмите «Подписан» выше.</div>';
+    '<div class="s" style="margin:6px 2px 0">В ADS выберите свой шаблон и нажмите закладку «Заполнить ADS» — поля заполнятся сами (<a href="#" onclick="openLink(ADS_HELP);return false">как поставить закладку</a>). Когда гость подпишет, нажмите «Подписан» выше.</div>';
   if (c.ready) h += '<pre class="copy tap" onclick="copyText(S.booking.guestText)">' + esc(b.guestText) + '</pre>' + sendButtons('guestText');
   return h;
 }
+// Удостоверение гостя: читает бот (Claude), ответ живёт только здесь, в памяти экрана, и нигде не сохраняется
+// (копии удостоверений по закону РК хранить нельзя). Закрыли приложение — данные пропали.
+var ADS_HELP = 'https://alikst1995-tech.github.io/SubarendaAPP/ads.html';
+var ID_FIELDS = [['fio', 'ФИО'], ['iin', 'ИИН'], ['number', 'Номер документа'], ['issued', 'Дата выдачи'], ['issuer', 'Кем выдан'], ['doc', 'Документ']];
+function idHtml(b) {
+  S.ids = S.ids || {};
+  var x = S.ids[b.id], h = '<label>Удостоверение гостя</label>';
+  if (x) {
+    h += '<div class="info">' + ID_FIELDS.filter(function (f) { return x[f[0]]; }).map(function (f) {
+      return '<div class="row tap" onclick="copyText(S.ids[' + b.id + '].' + f[0] + ')"><div class="grow"><div class="s">' + f[1] + '</div><div class="t">' + esc(x[f[0]]) + '</div></div><div class="rb">' + I('copy', 18) + '</div></div>';
+    }).join('') + '</div><div class="s" style="margin:6px 2px 0">Нажмите на строку — скопируется. Пустое (например, номер с обратной стороны) — добавьте ещё фото.</div>';
+  }
+  return h + '<input id="idFile" type="file" accept="image/*,application/pdf" multiple onchange="readId(this, ' + b.id + ')">' +
+    '<div class="s" style="margin:6px 2px 0">Фото, скриншот или PDF (можно обе стороны). Файл и данные никуда не сохраняются.</div>';
+}
+function fileData(f) {
+  if (f.type === 'application/pdf') return new Promise(function (res, rej) {
+    if (f.size > 5e6) { rej(new Error('PDF больше 5 МБ — пришлите скриншот')); return; }
+    var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(f);
+  });
+  return shrinkImage(f);
+}
+function readId(inp, id) {
+  var files = [].slice.call(inp.files || []);
+  if (!files.length) return;
+  toast('Читаю документ…');
+  files.reduce(function (p, f) {
+    return p.then(function () { return fileData(f); }).then(function (data) { return api('readId', { file: data }); }).then(function (x) {
+      var cur = S.ids[id] || {};
+      ID_FIELDS.forEach(function (k) { if (x[k[0]] && !cur[k[0]]) cur[k[0]] = x[k[0]]; });
+      S.ids[id] = cur;
+    });
+  }, Promise.resolve()).then(function () {
+    haptic('ok'); toast('Готово');
+  }, function (e) { toast(e && e.message || 'Не получилось'); }).then(function () {
+    if (S.booking && S.booking.id === id) openBookingSheetAgain();
+  });
+}
+function openBookingSheetAgain() { bookingSheet(S.booking); }
+function adsText() {
+  var x = (S.ids || {})[S.booking.id], t = S.booking.contractText;
+  if (x) t += '\n' + ID_FIELDS.filter(function (f) { return x[f[0]]; }).map(function (f) { return f[1] + ': ' + x[f[0]]; }).join('\n');
+  return t;
+}
 function toAds() {
-  try { if (navigator.clipboard) navigator.clipboard.writeText(S.booking.contractText); } catch (e) {}
+  try { if (navigator.clipboard) navigator.clipboard.writeText(adsText()); } catch (e) {}
   toast('Данные скопированы');
-  openLink('https://www.ads.org.kz');
+  openLink('https://www.ads.org.kz/templates');
 }
 function openEntry(id) { confirmAsk('Открыть инструкцию без договора или оплаты? Бот запишет, кто это сделал.').then(function (ok) { if (ok) act('openEntry', { id: id }, 'Вход открыт'); }); }
 // Кнопки «отправить гостю»: WhatsApp сразу в чат с номером гостя (если номера нет — выбрать контакт),
