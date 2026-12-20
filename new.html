@@ -1188,8 +1188,9 @@ function renderJob() {
       h += '<label>1. Код входа</label>' + (st.card ? '<pre class="copy">' + esc(st.card) + '</pre>' : '<button class="btn sec" style="width:100%" onclick="jobCode(\'' + it.apt + '\')">' + I('lock', 18) + 'Показать код</button>') +
         '<label>2. Чек-лист, ' + n + ' из ' + j.steps.length + '</label>' + j.steps.map(function (t, i) { return '<div class="task"><button class="tcheck' + (st.s[i] ? ' on' : '') + '" aria-label="' + esc(t) + '" onclick="jobStep(\'' + it.apt + '\',' + i + ')">' + (st.s[i] ? I('check', 16) : '') + '</button><div class="tx tap" onclick="jobStep(\'' + it.apt + '\',' + i + ')">' + esc(t) + '</div></div>'; }).join('') +
         '<label>3. Видео до минуты</label><div>' + (it.video ? '<span class="badge b-paid">видео получено</span>' : 'Вход, кухня, санузел, спальня. Снимите и отправьте в чат с ботом.') + '</div>' +
-        '<div class="btns"><button class="btn" ' + (n < j.steps.length ? 'disabled ' : '') + 'onclick="jobDone(\'' + it.apt + '\', ' + n + ')">Сдать квартиру</button><button class="btn sec" onclick="jobProblem(\'' + it.apt + '\')">Сообщить о поломке</button></div></div>';
+        '<div class="btns"><button class="btn" ' + (n < j.steps.length ? 'disabled ' : '') + 'onclick="jobDone(\'' + it.apt + '\', ' + n + ')">Сдать квартиру</button><button class="btn sec" onclick="jobProblem(\'' + it.apt + '\')">Сообщить о поломке</button><button class="btn sec" onclick="needForm(\'' + it.apt + '\', true)">Кончается…</button></div></div>';
     });
+    S.consumables = j.consumables || [];
     h += '<div class="card"><h2>Завтра</h2>' + (j.tomorrow.length ? j.tomorrow.map(function (it) { return '<div class="row">' + av(it.apt) + '<div class="grow"><div class="t">' + esc(it.label) + '</div><div class="s">' + (it.mid ? 'гость живёт' : 'после ' + it.outTime) + '</div></div></div>'; }).join('') : '<div class="empty">Уборок нет</div>') + '</div>';
     setMain(h);
   }).catch(fail);
@@ -1202,9 +1203,37 @@ function jobDone(apt, n) {
   });
 }
 function jobProblem(apt) {
-  openSheet('<h3>Что случилось?</h3><label>Квартира ' + esc(apt) + '</label><textarea id="jp" placeholder="например: течёт кран на кухне"></textarea><div class="btns"><button class="btn" onclick="jobProblemSend(\'' + apt + '\')">Отправить</button></div>');
+  S.photo = null;
+  openSheet('<h3>Что случилось?</h3><label>Квартира ' + esc(apt) + '</label><textarea id="jp" placeholder="например: течёт кран на кухне"></textarea>' +
+    '<label>Фото поломки</label><input id="jpPhoto" type="file" accept="image/*">' +
+    '<div class="btns"><button class="btn" id="jpSend">Отправить</button></div>');
+  $('jpPhoto').onchange = function () { var f = this.files[0]; if (f) shrinkImage(f).then(function (data) { S.photo = data; toast('Фото готово'); }); };
+  $('jpSend').onclick = function () {
+    if (!$('jp').value.trim()) { toast('Напишите, что случилось'); return; }
+    var b = this; b.disabled = true;
+    api('cleanerProblem', { apt: apt, text: $('jp').value, photo: S.photo }).then(function () { closeSheet(); toast('Партнёры получили сообщение'); }).catch(function (e) { b.disabled = false; fail(e); });
+  };
 }
-function jobProblemSend(apt) { api('cleanerProblem', { apt: apt, text: $('jp').value }).then(function () { closeSheet(); toast('Партнёры получили сообщение'); }).catch(fail); }
+// Что кончается: несколько кнопок сразу + своё. Уходит в общий список покупок.
+function needForm(apt, cleaner) {
+  haptic();
+  var list = S.consumables || [];
+  openSheet('<h3>Что кончается?</h3>' + (apt ? '<div style="color:var(--hint)">Квартира ' + esc(apt) + '</div>' : '') +
+    '<div class="btns" id="nQuick">' + list.map(function (x) { return '<button class="btn small sec" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+    '<label>Другое</label><input id="nOther" placeholder="например: вешалки">' +
+    (cleaner ? '' : '<label>Квартира</label><select id="nApt">' + aptOptions(apt || '', true) + '</select>') +
+    '<div class="btns"><button class="btn" id="nSend">' + I('check', 18) + 'В список покупок</button></div>');
+  document.querySelectorAll('#nQuick button').forEach(function (q) { q.onclick = function () { haptic(); q.classList.toggle('sec'); }; });
+  $('nSend').onclick = function () {
+    var items = [].slice.call(document.querySelectorAll('#nQuick button:not(.sec)')).map(function (q) { return q.dataset.v; });
+    if ($('nOther').value.trim()) items.push($('nOther').value.trim());
+    if (!items.length) { toast('Выберите, что кончается'); return; }
+    this.disabled = true;
+    var a = cleaner ? apt : $('nApt').value;
+    if (cleaner) api('cleanerNeed', { apt: a, items: items }).then(function () { closeSheet(); toast('Добавлено в список покупок'); }).catch(fail);
+    else bg('need', { apt: a, items: items }, 'Добавлено в список покупок', { cacheKey: ckey('tasks', {}) });
+  };
+}
 function cleanShift(n) { S.cleanDay = iso(addDays(d(S.cleanDay), n)); renderCleaning(); }
 function markCleaned(apt, day, extra, el) {
   if (el) el.disabled = true;
@@ -1341,11 +1370,14 @@ function dueChip(x) {
   var word = x.today ? 'сегодня' : x.due === iso(addDays(d(S.init.today), 1)) ? 'завтра' : dmw(x.due);
   return '<span class="due' + cls + '">' + (x.overdue && !x.done ? 'просрочено · ' : '') + word + '</span>';
 }
+var KIND_RE = { repair: /^(Поломка|Клининг):\s*/i, buy: /^Купить:\s*/i };
+function taskText(x) { return x.kind ? x.text.replace(KIND_RE[x.kind], '') : x.text; }
 function taskRow(x, showApt) {
   S.taskMap = S.taskMap || {};
   S.taskMap[x.id] = x;
-  return '<div class="task' + (x.done ? ' done' : '') + '"><button class="tcheck' + (x.done ? ' on' : '') + '" onclick="toggleTask(' + x.id + ', this)">' + (x.done ? I('check', 16) : '') + '</button>' +
-    '<div class="tx tap" onclick="taskForm(S.taskMap[' + x.id + '])">' + esc(x.text) +
+  return '<div class="task' + (x.done ? ' done' : '') + '"><button class="tcheck' + (x.done ? ' on' : '') + '" onclick="' + (x.kind === 'repair' && !x.done ? 'repairForm(S.taskMap[' + x.id + '])' : 'toggleTask(' + x.id + ', this)') + '">' + (x.done ? I('check', 16) : '') + '</button>' +
+    '<div class="tx tap" onclick="taskForm(S.taskMap[' + x.id + '])">' + (x.kind === 'repair' ? '🔧 ' : x.kind === 'buy' ? '🛒 ' : '') + esc(taskText(x)) +
+    (x.amount ? ' <span class="s" style="font-size:12px">· ' + money(x.amount) + (x.payer === 'Хозяин' ? ', за счёт хозяина' : ', платим мы') + '</span>' : '') +
     '<div>' + (showApt && x.apt ? '<span class="due">' + esc(x.apt) + '</span> ' : '') + dueChip(x) +
     (x.done && x.doneBy ? ' <span class="s" style="color:var(--hint);font-size:12px">' + esc(x.doneBy) + '</span>' : '') + '</div></div></div>';
 }
@@ -1359,13 +1391,19 @@ function renderTasks() {
     var html = '<div class="btns" style="margin:4px 0 8px"><button class="btn small sec" onclick="show(\'more\')">' + I('left', 16) + 'Назад</button></div><div class="kpis" style="margin-top:6px"><div class="kpi"><b>' + open.length + '</b><span>открыто</span></div>' +
       '<div class="kpi"><b class="' + (over ? 'bad' : '') + '">' + over + '</b><span>на сегодня</span></div>' +
       '<div class="kpi"><b class="good">' + done.length + '</b><span>сделано за месяц</span></div></div>';
-    html += '<div class="btns"><button class="btn" onclick="taskForm(null)">' + I('plus', 18) + 'Новая задача</button></div>';
+    html += '<div class="btns"><button class="btn" onclick="taskForm(null)">' + I('plus', 18) + 'Новая задача</button><button class="btn sec" onclick="taskForm(null, \'\', \'repair\')">🔧 Поломка</button></div>';
+    S.consumables = r.consumables || [];
+    var buy = open.filter(function (x) { return x.kind === 'buy'; });
+    html += '<div class="card"><h2>🛒 Список покупок' + (buy.length ? '<span class="cnt">' + buy.length + '</span>' : '') + '<button class="addbtn" onclick="needForm(\'\')">' + I('plus', 16) + '</button></h2>' +
+      (buy.length ? buy.map(function (x) { return taskRow(x); }).join('') : '<div class="empty">Ничего не кончается</div>') + '</div>';
+    open = open.filter(function (x) { return x.kind !== 'buy'; });
     var groups = [{ apt: '', label: 'Общие' }].concat(r.apartments);
     groups.forEach(function (g) {
       var list = open.filter(function (x) { return x.apt === g.apt; });
       if (!list.length && !g.apt) return;
       html += '<div class="card"><h2>' + (g.apt ? av(g.apt, true) : '') +
         esc(g.apt ? g.label : 'Общие задачи') + (list.length ? '<span class="cnt">' + list.length + '</span>' : '') +
+        (g.apt ? '<button class="btn small sec" style="margin-left:auto;padding:5px 10px" onclick="repairsSheet(\'' + g.apt + '\')">История</button>' : '') +
         '<button class="addbtn" onclick="taskForm(null, \'' + g.apt + '\')">' + I('plus', 16) + '</button></h2>' +
         (list.length ? list.map(function (x) { return taskRow(x); }).join('') : '<div class="empty">Задач нет</div>') + '</div>';
     });
@@ -1385,17 +1423,20 @@ function toggleTask(id, el) {
   if (t && t.tasks) t.tasks = t.tasks.filter(function (x) { return x.id !== id; });
   bg('toggleTask', { id: id }, 'Готово', { cacheKey: ckey('tasks', {}), keepSheet: true });
 }
-function taskForm(x, apt) {
+function taskForm(x, apt, kind) {
   haptic();
   var cur = x ? x.apt : (apt || '');
+  kind = x ? x.kind || '' : kind || '';
   openSheet('<h3>' + (x ? 'Задача' : 'Новая задача') + '</h3>' +
-    '<label>Что сделать</label><textarea id="tText" style="min-height:90px" placeholder="например: поменять лампочку в ванной">' + esc(x ? x.text : '') + '</textarea>' +
+    '<label>Что это</label><select id="tKind"><option value="">Задача</option><option value="repair"' + (kind === 'repair' ? ' selected' : '') + '>🔧 Поломка, ремонт</option><option value="buy"' + (kind === 'buy' ? ' selected' : '') + '>🛒 Купить</option></select>' +
+    '<label>Что сделать</label><textarea id="tText" style="min-height:90px" placeholder="например: поменять лампочку в ванной">' + esc(x ? taskText(x) : '') + '</textarea>' +
     '<label>Квартира</label><select id="tApt">' + '<option value="">Общая задача</option>' + S.init.apartments.map(function (a) {
       return '<option value="' + esc(a.apt) + '"' + (a.apt === cur ? ' selected' : '') + '>' + esc(a.label) + '</option>'; }).join('') + '</select>' +
     '<label>Срок</label><div class="btns" style="margin-top:0" id="tQuick"><button class="btn small sec" data-d="0">Сегодня</button><button class="btn small sec" data-d="1">Завтра</button><button class="btn small sec" data-d="7">Через неделю</button><button class="btn small sec" data-d="">Без срока</button></div>' +
     '<input id="tDue" type="date" style="margin-top:8px" value="' + (x && x.due ? x.due : '') + '">' +
     '<div class="btns"><button class="btn" id="tSave">' + (x ? 'Сохранить' : 'Добавить') + '</button>' +
-    (x ? '<button class="btn sec" onclick="toggleTask(' + x.id + '); closeSheet()">' + (x.done ? 'Вернуть в работу' : I('check', 18) + 'Сделано') + '</button><button class="btn red" onclick="deleteTask(' + x.id + ')">Удалить</button>' : '') + '</div>');
+    (x ? (x.kind === 'repair' && !x.done ? '<button class="btn sec" onclick="repairForm(S.taskMap[' + x.id + '])">' + I('check', 18) + 'Починили</button>' : x.kind === 'repair' && x.done ? '<button class="btn sec" onclick="repairForm(S.taskMap[' + x.id + '])">Сумма и кто платит</button>' : '') +
+      '<button class="btn sec" onclick="toggleTask(' + x.id + '); closeSheet()">' + (x.done ? 'Вернуть в работу' : I('check', 18) + (x.kind === 'buy' ? 'Куплено' : x.kind === 'repair' ? 'Сделано без суммы' : 'Сделано')) + '</button><button class="btn red" onclick="deleteTask(' + x.id + ')">Удалить</button>' : '') + '</div>');
   document.querySelectorAll('#tQuick button').forEach(function (b) {
     b.onclick = function () { $('tDue').value = b.dataset.d === '' ? '' : iso(addDays(d(S.init.today), Number(b.dataset.d))); };
   });
@@ -1403,15 +1444,48 @@ function taskForm(x, apt) {
   $('tSave').onclick = function () {
     var args = { text: $('tText').value, apt: $('tApt').value, due: $('tDue').value };
     if (!args.text.trim()) { toast('Напиши, что нужно сделать'); return; }
+    var k = $('tKind').value;
+    args.text = (k === 'repair' ? 'Поломка: ' : k === 'buy' ? 'Купить: ' : '') + args.text.trim().replace(/^(Поломка|Клининг|Купить):\s*/i, '');
     if (x) args.id = x.id;
     bg(x ? 'editTask' : 'addTask', args, x ? 'Сохранено' : 'Задача добавлена', { cacheKey: ckey('tasks', {}), optimistic: function () {
       var c = CACHE[ckey('tasks', {})]; if (!c) return;
       var a = S.init.apartments.filter(function (q) { return q.apt === args.apt; })[0];
-      var item = { id: x ? x.id : -Date.now(), apt: args.apt, label: a ? a.label : 'Общие', text: args.text.trim(), due: args.due || null, done: x ? x.done : false,
+      var item = { id: x ? x.id : -Date.now(), apt: args.apt, label: a ? a.label : 'Общие', text: args.text.trim(), kind: k, due: args.due || null, done: x ? x.done : false,
         overdue: !!args.due && args.due < S.init.today, today: args.due === S.init.today };
       c.items = c.items.filter(function (q) { return !x || q.id !== x.id; }).concat([item]);
     }, undo: function () { taskForm(x, args.apt); $('tText').value = args.text; $('tDue').value = args.due; } });
   };
+}
+// Починили: сколько стоило и кто платит. «Платим мы» — сумма сама попадёт в расходы квартиры.
+function repairForm(x) {
+  haptic();
+  var payer = x.payer || 'Я';
+  openSheet('<h3>🔧 Починили</h3><div style="color:var(--hint)">' + esc(x.apt ? x.label + ': ' : '') + esc(taskText(x)) + '</div>' +
+    '<label>Сколько стоило, ₸</label><input id="rAmt" type="number" inputmode="numeric" placeholder="0, если бесплатно" value="' + (x.amount || '') + '">' +
+    '<label>Кто платит</label><div class="btns" style="margin-top:0" id="rPay"><button class="btn small' + (payer === 'Я' ? '' : ' sec') + '" data-v="Я">Мы</button><button class="btn small' + (payer === 'Хозяин' ? '' : ' sec') + '" data-v="Хозяин">Хозяин</button></div>' +
+    '<div class="s" style="margin:8px 2px 0">Если платим мы, сумма сама запишется в расходы этой квартиры («Ремонт»).</div>' +
+    '<div class="btns"><button class="btn" id="rSave">' + I('check', 18) + 'Записать</button></div>');
+  document.querySelectorAll('#rPay button').forEach(function (q) {
+    q.onclick = function () { payer = q.dataset.v; document.querySelectorAll('#rPay button').forEach(function (z) { z.classList.toggle('sec', z !== q); }); };
+  });
+  $('rSave').onclick = function () {
+    this.disabled = true;
+    var amount = Math.max(0, Math.round(Number($('rAmt').value) || 0));
+    bg('finishRepair', { id: x.id, amount: amount, payer: payer }, 'Записано', { cacheKey: ckey('tasks', {}), optimistic: function () {
+      var c = CACHE[ckey('tasks', {})]; if (c) c.items.forEach(function (q) { if (q.id === x.id) { q.done = true; q.amount = amount; q.payer = amount ? payer : ''; q.doneAt = S.init.today; } });
+    } });
+  };
+}
+// История квартиры: все поломки и ремонты, сколько заплатили мы и хозяин.
+function repairsSheet(apt) {
+  haptic();
+  openSheet('<div class="skel" style="height:160px"></div>');
+  api('repairs', { apt: apt }).then(function (r) {
+    openSheet('<h3>🔧 История: ' + esc(r.label) + '</h3><div class="kpis"><div class="kpi"><b>' + money(r.me).replace(' ₸', '') + '</b><span>заплатили мы</span></div><div class="kpi"><b>' + money(r.owner).replace(' ₸', '') + '</b><span>за счёт хозяина</span></div></div>' +
+      '<div class="info">' + (r.items.length ? r.items.map(function (x) {
+        return '<div class="row"><div class="grow"><div class="t">' + esc(x.text) + '</div><div class="s">' + dm(x.date) + (x.done ? '' : ', <span class="warn">ещё не починили</span>') + (x.amount ? ', ' + (x.payer === 'Хозяин' ? 'за счёт хозяина' : 'платили мы') : '') + '</div></div>' + (x.amount ? '<b>' + money(x.amount) + '</b>' : '') + '</div>';
+      }).join('') : '<div class="empty">Поломок и ремонтов пока не было</div>') + '</div>');
+  }).catch(function (e) { closeSheet(); fail(e); });
 }
 function deleteTask(id) {
   confirmAsk('Удалить задачу?').then(function (ok) {
