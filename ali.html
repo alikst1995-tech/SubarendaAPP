@@ -664,7 +664,8 @@ function renderToday() {
     var hot = [];
     todo.forEach(function (c) { if (c.inTime) hot.push(cleanRow(c, t.date)); });
     // Будущие неоплаченные брони горят только с дня заезда; до этого они видны в «Гостях».
-    t.wait.forEach(function (b) { if (b.checkIn <= t.date) hot.push(guestRow(b)); });
+    // Частично оплаченная — когда кончаются оплаченные сутки.
+    t.wait.forEach(function (b) { if (b.paidUntil ? b.paidUntil <= t.date : b.checkIn <= t.date) hot.push(guestRow(b)); });
     t.depositsToReturn.forEach(function (b) { hot.push(depositRow(b)); });
     t.tasks.forEach(function (x) { hot.push(taskRow(x, true)); });
     // Бронь без цены тоже горит только с дня заезда.
@@ -704,8 +705,8 @@ function steps(c) {
 }
 function guestRow(b) {
   return '<div class="row wrap">' + av(b.apt) + '<div class="grow tap" onclick="openBooking(' + b.id + ')"><div class="t">' + (b.guest ? esc(b.guest) + ', ' : '') + esc(b.label) + '</div><div class="s">' + dm(b.checkIn) + ' → ' + dm(b.checkOut) + ', #' + b.id +
-    (b.checkin.due ? ', <span class="warn">ждём ' + money(b.checkin.due) + '</span>' : '') + '</div>' + steps(b.checkin) + '</div>' +
-    (b.checkin.due ? '<div class="rb"><button class="btn small" onclick="' + (b.status === 'Бронь' ? 'setStatus(' + b.id + ', \'pay\')' : 'openBooking(' + b.id + ')') + '">Оплатил</button><button class="btn small sec" onclick="remind(' + b.id + ')">Напомнить</button></div>' : '') + '</div>';
+    (b.checkin.due ? ', <span class="warn">ждём ' + money(b.checkin.due) + '</span>' : '') + (b.paidUntil ? ', оплачено до ' + dm(b.paidUntil) : '') + '</div>' + steps(b.checkin) + '</div>' +
+    (b.checkin.due ? '<div class="rb"><button class="btn small" onclick="openPay(' + b.id + ')">Оплатил</button><button class="btn small sec" onclick="remind(' + b.id + ')">Напомнить</button></div>' : '') + '</div>';
 }
 function remind(id) {
   haptic();
@@ -858,7 +859,7 @@ function bookingSheet(b) {
     (b.deposit ? ln('lock', 'депозит ' + money(b.deposit) + (b.depositBack ? ' · ' + esc(b.depositBack.toLowerCase()) : b.depositHeld ? ' · на руках' : '')) : '') +
     (b.guest ? ln('user', '<b>' + esc(b.guest) + '</b>') : '') +
     (b.phone ? ln('phone', '<a href="tel:' + esc(b.phone.replace(/\s/g, '')) + '">' + esc(b.phone) + '</a>' + (b.visits ? ' · ' + (b.visits + 1) + '-й раз у нас' : '')) : '') +
-    (b.balance > 0 ? ln('wallet', '<span class="warn">доплата ' + money(b.balance) + ' (оплачено ' + money(b.paid) + ')</span>') : '') +
+    (b.balance > 0 ? ln('wallet', '<span class="warn">оплачено ' + money(b.paid) + ' из ' + money(b.total) + ', осталось ' + money(b.balance) + '</span>' + (b.paidUntil ? '<br>хватает до <b>' + dmw(b.paidUntil) + '</b> (' + paidNights(b) + ' из ' + b.nights + ' сут.)' : '')) : '') +
     (b.balance < 0 ? ln('wallet', '<span class="warn">вернуть гостю ' + money(-b.balance) + '</span>') : '') +
     (b.midCleans.length ? ln('spark', 'уборка при проживании: ' + b.midCleans.map(dm).join(', ')) : '') +
     ln('user', esc(b.source) + (b.who ? ' · записал ' + esc(b.who) : '') +
@@ -868,8 +869,16 @@ function bookingSheet(b) {
   if (b.status === 'Отменено') {
     btn.push('<button class="btn" onclick="setStatus(' + b.id + ', \'restore\')">Вернуть бронь</button>');
   } else {
-    if (b.status !== 'Оплачено') btn.push('<button class="btn" style="flex-basis:100%" onclick="setStatus(' + b.id + ', \'pay\')">' + I('check') + 'Оплачено</button>');
-    if (b.balance) btn.push('<button class="btn" style="flex-basis:100%" onclick="act(\'settle\', {id:' + b.id + '}, \'Записал\')">' + (b.balance > 0 ? 'Доплату получил' : 'Разницу вернул') + '</button>');
+    if (b.status !== 'Оплачено') {
+      btn.push('<button class="btn" onclick="setStatus(' + b.id + ', \'pay\')">' + I('check') + 'Оплатили всё</button>');
+      btn.push('<button class="btn sec" onclick="payForm()">Оплатили часть</button>');
+    } else if (b.balance > 0) {
+      btn.push('<button class="btn" onclick="act(\'settle\', {id:' + b.id + '}, \'Записал\')">' + I('check') + 'Доплатили всё</button>');
+      btn.push('<button class="btn sec" onclick="payForm()">Ещё часть</button>');
+    } else if (b.balance < 0) {
+      btn.push('<button class="btn" style="flex-basis:100%" onclick="act(\'settle\', {id:' + b.id + '}, \'Записал\')">Разницу вернул</button>');
+    }
+    if (b.status === 'Оплачено') btn.push('<button class="btn sec" style="flex-basis:100%" onclick="payForm()">' + I('edit', 18) + 'Изменить оплату</button>');
     btn.push('<button class="btn sec" onclick="act(\'changeNights\', {id:' + b.id + ', delta:-1}, \'Сократил на 1 сутки\')">− 1 сутки</button>');
     btn.push('<button class="btn sec" onclick="act(\'changeNights\', {id:' + b.id + ', delta:1}, \'Продлил на 1 сутки\')">+ 1 сутки</button>');
     btn.push('<button class="btn sec" onclick="extendForm()">Продлить по другой цене</button>');
@@ -898,7 +907,7 @@ function checkinHtml(b) {
   var h = '<label style="margin-top:20px">Заселение</label><div class="info">' +
     one(1, c.signed, 'Договор', c.signed ? 'подписан, отметил ' + esc(c.contract.who) + ', ' + esc(c.contract.at) : 'ещё не подписан',
       '<button class="btn small sec" onclick="act(\'contract\', {id:' + b.id + ', signed:' + !c.signed + '}, \'Записал\')">' + (c.signed ? 'Снять отметку' : 'Подписан') + '</button>') +
-    one(2, c.paid, 'Оплата', c.paid ? 'получена' : 'ждём ' + money(c.due), c.paid || !b.remindText ? '' : '<button class="btn small sec" onclick="remind(' + b.id + ')">Напомнить</button>') +
+    one(2, c.paid, 'Оплата', c.paid ? (c.until ? 'оплачено до ' + dmw(c.until) + ', потом ждём ' + money(c.due) : 'получена') : 'ждём ' + money(c.due), !b.remindText || c.paid && !c.until ? '' : '<button class="btn small sec" onclick="remind(' + b.id + ')">Напомнить</button>') +
     one(3, c.ready, 'Адрес, коды и Wi-Fi', c.ready ? (c.manual ? 'открыл вручную ' + esc(c.manual.who) + ', ' + esc(c.manual.at) : 'можно отправлять гостю') : 'откроются после договора и оплаты',
       c.ready ? '' : '<button class="btn small sec" onclick="openEntry(' + b.id + ')">Открыть вручную</button>') + '</div>';
   if (!c.signed && b.contractText) h += '<label>Данные для договора в ADS</label><pre class="copy tap" onclick="copyText(S.booking.contractText)">' + esc(b.contractText) + '</pre>' +
@@ -938,6 +947,10 @@ var PATCH = {
   deposit: function (b, a) { b.depositHeld = false; b.depositBack = a.returned ? 'Возвращён ' + dm(S.init.today) : 'Удержан'; },
   changeNights: function (b, a) { b.checkOut = iso(addDays(d(b.checkOut), a.delta)); },
   settle: function (b) { b.paid = b.total; b.paidSet = true; },
+  payPart: function (b, a) {
+    var p = Math.round(Number(a.paid) || 0);
+    b.status = p > 0 ? 'Оплачено' : 'Бронь'; b.paid = p; b.paidSet = p > 0;
+  },
   lateCheckout: function (b, a) { b.checkOutTime = a.time; b.extra = Number(a.amount) || 0; },
   editBooking: function (b, a) {
     b.checkIn = a.checkIn; b.checkOut = a.checkOut; b.price = Number(a.price) || 0; b.deposit = Number(a.deposit) || 0;
@@ -953,6 +966,52 @@ function recompute(b) {
   b.nights = Math.round((d(b.checkOut) - d(b.checkIn)) / 864e5);
   b.total = b.price * b.nights + (b.extra || 0);
   if (b.status === 'Оплачено' && b.paidSet) { b.balance = b.total - b.paid; } else b.balance = 0;
+  b.paidUntil = b.balance > 0 && b.price ? iso(addDays(d(b.checkIn), Math.floor(b.paid / b.price))) : null;
+}
+function paidNights(b) { return b.price ? Math.min(b.nights, Math.floor((b.paid || 0) / b.price)) : 0; }
+// Частичная оплата: сколько гость заплатил всего. Кнопки «+ сутки» прибавляют цену суток к сумме.
+function payForm() {
+  var b = S.booking;
+  var now = b.status === 'Оплачено' ? (b.paidSet ? b.paid : b.total) : 0;
+  var steps = b.price ? [1, 2, 3, 5, 7].filter(function (n) { return n < b.nights; }) : [];
+  openSheet('<h3>Оплата брони #' + b.id + '</h3><div style="color:var(--hint)">' + esc(b.label) + ', ' + dm(b.checkIn) + ' → ' + dm(b.checkOut) + ', ' + b.nights + ' сут. Всего к оплате <b>' + money(b.total) + '</b>' +
+    (b.deposit ? ' + депозит ' + money(b.deposit) + ' (депозит считается полученным с первой оплатой)' : '') + '.</div>' +
+    (steps.length ? '<label>Добавить сутки</label><div class="btns" style="margin-top:0" id="pQuick">' + steps.map(function (n) {
+      return '<button class="btn small sec" data-n="' + n + '">+' + n + ' ' + plural(n, 'сутки', 'суток', 'суток') + '</button>';
+    }).join('') + '</div>' : '') +
+    '<label>Всего оплачено, ₸</label><input id="pSum" type="number" inputmode="numeric" value="' + (now || '') + '" placeholder="0">' +
+    '<div class="s" id="pHint" style="margin:8px 2px 0"></div>' +
+    '<div class="btns"><button class="btn" id="pSave">' + I('check', 18) + 'Сохранить</button>' +
+    '<button class="btn sec" id="pAll">Оплатили всё</button>' +
+    (now ? '<button class="btn red" id="pZero">Снять оплату</button>' : '') +
+    '<button class="btn sec" onclick="bookingSheet(S.booking)">Назад</button></div>');
+  function hint() {
+    var p = Math.round(Number($('pSum').value) || 0), h;
+    if (p <= 0) h = 'Оплаты нет.';
+    else if (p >= b.total) h = p > b.total ? 'Больше суммы брони на ' + money(p - b.total) + '.' : 'Оплачено полностью.';
+    else {
+      var n = b.price ? Math.floor(p / b.price) : 0;
+      h = 'Осталось ' + money(b.total - p) + '.' + (b.price ? ' Это ' + n + ' ' + plural(n, 'сутки', 'суток', 'суток') + ' из ' + b.nights + (n ? ', хватает до ' + dmw(iso(addDays(d(b.checkIn), n))) : '') + '.' : '');
+    }
+    $('pHint').innerHTML = h;
+  }
+  $('pSum').oninput = hint; hint();
+  document.querySelectorAll('#pQuick button').forEach(function (q) {
+    q.onclick = function () {
+      haptic();
+      $('pSum').value = Math.min(b.total, (Math.round(Number($('pSum').value) || 0)) + Number(q.dataset.n) * b.price);
+      hint();
+    };
+  });
+  function save(p, text) { act('payPart', { id: b.id, paid: p }, text); }
+  $('pSave').onclick = function () { this.disabled = true; save(Math.max(0, Math.round(Number($('pSum').value) || 0)), 'Оплата записана'); };
+  $('pAll').onclick = function () { this.disabled = true; save(b.total, 'Оплачено полностью'); };
+  if ($('pZero')) $('pZero').onclick = function () { confirmAsk('Снять отметку об оплате брони #' + b.id + '?').then(function (ok) { if (ok) save(0, 'Оплата снята'); }); };
+}
+// «Оплатил» из списков: открываем бронь и сразу форму оплаты.
+function openPay(id) {
+  haptic();
+  api('booking', { id: id }).then(function (b) { CACHE[ckey('booking', { id: id })] = b; S.booking = b; S.openId = b.id; payForm(); }).catch(fail);
 }
 function act(action, args, okText) {
   haptic('ok');
@@ -1183,10 +1242,22 @@ function renderMoney() {
       }).join('') + '<div class="row"><div class="grow"><b>Чистая прибыль</b></div><b class="' + (r.profit < 0 ? 'bad' : 'good') + '">' + money(r.profit) + '</b></div>' +
       '<div class="row"><div class="grow">Ночей</div>' + r.nights + ' из ' + r.available + '</div><div class="row"><div class="grow">Средняя цена</div>' + money(r.avgPrice) + '</div>' +
       '<div class="row"><div class="grow">Депозиты гостей на руках сейчас</div>' + money(r.depositsHeld) + '</div></div>' +
-      '<div class="card"><h2>По квартирам</h2>' + r.apartments.map(function (a) {
-        return '<div class="row">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label) + '</div><div class="s">' + a.nights + ' ноч. · ' + Math.round(a.occupancy * 100) + '%</div><div class="bar"><i style="width:' + Math.min(100, Math.round(a.occupancy * 100)) + '%"></i></div></div><b>' + money(a.revenue) + '</b></div>';
-      }).join('') + '</div>');
+      aptProfitHtml(r));
   }).catch(fail);
+}
+// Прибыль каждой квартиры: выручка − аренда − уборки − расходы этой квартиры. Нажатие раскрывает расчёт.
+function aptProfitHtml(r) {
+  S.aptOpen = S.aptOpen || {};
+  return '<div class="card"><h2>Прибыль по квартирам</h2>' + r.apartments.map(function (a) {
+    var open = S.aptOpen[a.apt];
+    var line = function (t, v) { return '<div class="row" style="padding:6px 0"><div class="grow s">' + t + '</div><span class="s">' + money(v) + '</span></div>'; };
+    return '<div class="row tap" onclick="S.aptOpen[\'' + a.apt + '\'] = !S.aptOpen[\'' + a.apt + '\']; renderMoney()">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label) + '</div><div class="s">' + a.nights + ' ноч. · ' + Math.round(a.occupancy * 100) + '% · выручка ' + money(a.revenue) + '</div><div class="bar"><i style="width:' + Math.min(100, Math.round(a.occupancy * 100)) + '%"></i></div></div><b class="' + (a.profit < 0 ? 'bad' : 'good') + '">' + (a.profit > 0 ? '+' : '') + money(a.profit) + '</b></div>' +
+      (open ? '<div style="padding:0 4px 8px 50px">' + line('Выручка', a.revenue) + line('Аренда хозяину', -a.rent) +
+        line('Уборки: ' + a.cleanings + (r.cleanPrice ? ' × ' + money(r.cleanPrice) : ''), -a.cleaning) +
+        a.expenses.map(function (e) { return line(esc(e.category) + ', ' + dm(e.date) + (e.comment ? ', ' + esc(e.comment) : ''), -e.amount); }).join('') + '</div>' : '');
+  }).join('') +
+    '<div class="s" style="margin-top:8px">Нажми на квартиру, чтобы увидеть расчёт. Уборки считаются по отметкам «Убрано» × цена уборки из последнего пакета' + (r.cleanPrice ? ' (' + money(r.cleanPrice) + ')' : '') + '. ' +
+    (r.shared ? 'Расходы без квартиры (' + money(r.shared) + ') сюда не входят, они есть в «Итого».' : 'Чтобы расход попал в квартиру, выбери её при записи расхода.') + '</div></div>';
 }
 // Сколько аренды уже закрыто броньками месяца и сколько ночей каждой квартире не хватает, чтобы выйти в ноль.
 function coverHtml(r) {
