@@ -107,8 +107,6 @@ table.cal td.free:active { background: var(--accent-soft); }
 table.cal td.bk { cursor: pointer; font-weight: 700; }
 table.cal td.st-paid { background: var(--green-soft); color: var(--green); }
 table.cal td.st-booked { background: var(--amber-soft); color: var(--amber); }
-/* Частичная оплата: сутки, за которые гость ещё не заплатил */
-table.cal td.st-unpaid { background: var(--soft); color: var(--hint); }
 table.cal td.start { box-shadow: inset 3px 0 0 currentColor; }
 table.cal th.tot, table.cal td.tot { min-width: 64px; font-weight: 700; color: var(--text); background: var(--soft); }
 table.cal tr.sum td, table.cal tr.sum th { background: var(--accent-soft); font-weight: 800; color: var(--text); }
@@ -813,7 +811,7 @@ function renderCalendar() {
         if (!b) { row += '<td class="free' + (n === todayIso ? ' tcol' : '') + '" onclick="newBooking(\'' + a.apt + '\', \'' + n + '\')"></td>'; return; }
         nights++;
         if (b.price) { revenue += b.price; priced++; perNight[i] += b.price; }
-        row += '<td class="bk ' + (b.status !== 'Оплачено' ? 'st-booked' : b.paidUntil && n >= b.paidUntil ? 'st-unpaid' : 'st-paid') + (b.checkIn === n ? ' start' : '') + (n === todayIso ? ' tcol' : '') +
+        row += '<td class="bk ' + (b.status !== 'Оплачено' ? 'st-booked' : b.paidUntil && n >= b.paidUntil ? 'st-booked' : 'st-paid') + (b.checkIn === n ? ' start' : '') + (n === todayIso ? ' tcol' : '') +
           '" onclick="openBooking(' + b.id + ')">' + (b.price ? fmtK(b.price) : 'занято') + '</td>';
       });
       allNights += nights; allRevenue += revenue; allPriced += priced;
@@ -827,7 +825,7 @@ function renderCalendar() {
       '<tr class="be"><th class="apt">Безубыточ-<br>ность</th>' + perNight.map(function () { return '<td>' + fmtK(be) + '</td>'; }).join('') + '<td colspan="4"></td></tr>' +
       '<tr class="pr"><th class="apt">Прибыль<br>за ночь</th>' + perNight.map(function (v) { return '<td class="' + (v - be < 0 ? 'neg' : 'pos') + '">' + fmtK(v - be) + '</td>'; }).join('') + '<td colspan="4"></td></tr>';
     $('calBody').innerHTML = '<div class="cal-wrap" id="calWrap"><table class="cal"><thead>' + head1 + head2 + '</thead><tbody>' + body + foot + '</tbody></table></div>' +
-      '<div class="legend"><span><i style="background:var(--green-soft);border:1px solid var(--green)"></i>оплачено</span><span><i style="background:var(--amber-soft);border:1px solid var(--amber)"></i>ждёт оплаты</span><span><i style="background:var(--soft);border:1px solid var(--hint)"></i>сутки не оплачены</span><span>пусто — новая бронь</span></div>' +
+      '<div class="legend"><span><i style="background:var(--green-soft);border:1px solid var(--green)"></i>оплачено</span><span><i style="background:var(--amber-soft);border:1px solid var(--amber)"></i>ждёт оплаты</span><span>пусто — новая бронь</span></div>' +
       '<div class="btns"><button class="btn" onclick="newBooking()">' + I('plus') + 'Новая бронь</button><button class="btn sec" onclick="searchSheet()">' + I('search') + 'Найти</button></div>';
     // Сразу показываем сегодняшний день (если он в этом месяце), а не начало месяца.
     var w = $('calWrap'), col = w.querySelector('th.dn.today');
