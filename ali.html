@@ -663,7 +663,8 @@ function renderToday() {
       tile('money', 'wallet', 'Деньги', 'Касса', 'расходы и отчёт', '') + '</div>';
     var hot = [];
     todo.forEach(function (c) { if (c.inTime) hot.push(cleanRow(c, t.date)); });
-    t.wait.forEach(function (b) { hot.push(guestRow(b)); });
+    // Будущие неоплаченные брони горят только с дня заезда; до этого они видны в «Гостях».
+    t.wait.forEach(function (b) { if (b.checkIn <= t.date) hot.push(guestRow(b)); });
     t.depositsToReturn.forEach(function (b) { hot.push(depositRow(b)); });
     t.tasks.forEach(function (x) { hot.push(taskRow(x, true)); });
     t.noPrice.forEach(function (b) { hot.push(bookingRow(b, ', <span class="warn">нет цены</span>')); });
