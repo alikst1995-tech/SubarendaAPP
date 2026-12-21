@@ -693,7 +693,7 @@ function tile(tab, icon, title, big, sub, cls) {
 function cleanRow(it, day) {
   var extra = (it.mid || it.manual) && !it.done; // такие уборки можно убрать из плана нажатием
   return '<div class="row">' + av(it.apt) + '<div class="grow' + (extra ? ' tap" onclick="unplanClean(\'' + it.apt + '\', \'' + day + '\')' : '') + '"><div class="t">' + esc(it.label) + '</div><div class="s">' +
-    (it.manual ? 'уборка добавлена вручную' : it.mid ? 'при проживании, гость до ' + dm(it.until) : 'выезд до ' + it.outTime + (it.inTime ? ', <span class="bad">убрать до ' + it.inTime + '</span>' : '')) + '</div></div>' +
+    (it.manual ? 'уборка добавлена вручную' + (it.time ? ', в ' + it.time : '') : it.mid ? 'при проживании, гость до ' + dm(it.until) + (it.time ? ', уборка в ' + it.time : '') : 'выезд до ' + it.outTime + (it.inTime ? ', <span class="bad">убрать до ' + it.inTime + '</span>' : '')) + '</div></div>' +
     (it.done ? '<span class="badge b-paid">убрано</span>' : '<button class="btn small" onclick="markCleaned(\'' + it.apt + '\', \'' + day + '\', false, this)">Убрано</button>') + '</div>';
 }
 function depositRow(b) {
@@ -1249,7 +1249,7 @@ function renderJob() {
     if (!j.items.length) h += '<div class="card"><div class="empty">Сегодня уборок нет</div></div>';
     j.items.forEach(function (it) {
       var st = S.job[it.apt] = S.job[it.apt] || { s: {} };
-      h += '<div class="card"><h2>' + av(it.apt) + esc(it.label) + '</h2><div>' + (it.mid ? 'Гость живёт, время согласуют партнёры' : it.manual ? 'Время согласуют партнёры' : 'Можно зайти после ' + it.outTime + (it.inTime ? ', <b class="bad">убрать до ' + it.inTime + '</b>' : '')) + '</div>';
+      h += '<div class="card"><h2>' + av(it.apt) + esc(it.label) + '</h2><div>' + (it.time ? 'Уборка в ' + it.time + (it.mid ? ', гость живёт' : '') : it.mid ? 'Гость живёт, время согласуют партнёры' : it.manual ? 'Время согласуют партнёры' : 'Можно зайти после ' + it.outTime + (it.inTime ? ', <b class="bad">убрать до ' + it.inTime + '</b>' : '')) + '</div>';
       if (it.done) { h += '<div class="btns"><span class="badge b-paid">сдано</span></div></div>'; return; }
       var n = j.steps.filter(function (_, i) { return st.s[i]; }).length;
       h += '<label>1. Код входа</label>' + (st.card ? '<pre class="copy">' + esc(st.card) + '</pre>' : '<button class="btn sec" style="width:100%" onclick="jobCode(\'' + it.apt + '\')">' + I('lock', 18) + 'Показать код</button>') +
@@ -1258,7 +1258,7 @@ function renderJob() {
         '<div class="btns"><button class="btn" ' + (n < j.steps.length ? 'disabled ' : '') + 'onclick="jobDone(\'' + it.apt + '\', ' + n + ')">Сдать квартиру</button><button class="btn sec" onclick="jobProblem(\'' + it.apt + '\')">Сообщить о поломке</button><button class="btn sec" onclick="needForm(\'' + it.apt + '\', true)">Кончается…</button></div></div>';
     });
     S.consumables = j.consumables || [];
-    h += '<div class="card"><h2>Завтра</h2>' + (j.tomorrow.length ? j.tomorrow.map(function (it) { return '<div class="row">' + av(it.apt) + '<div class="grow"><div class="t">' + esc(it.label) + '</div><div class="s">' + (it.mid ? 'гость живёт' : it.manual ? 'время согласуем' : 'после ' + it.outTime) + '</div></div></div>'; }).join('') : '<div class="empty">Уборок нет</div>') + '</div>';
+    h += '<div class="card"><h2>Завтра</h2>' + (j.tomorrow.length ? j.tomorrow.map(function (it) { return '<div class="row">' + av(it.apt) + '<div class="grow"><div class="t">' + esc(it.label) + '</div><div class="s">' + (it.time ? 'в ' + it.time : it.mid ? 'гость живёт' : it.manual ? 'время согласуем' : 'после ' + it.outTime) + '</div></div></div>'; }).join('') : '<div class="empty">Уборок нет</div>') + '</div>';
     setMain(h);
   }).catch(fail);
 }
@@ -1309,11 +1309,11 @@ function markCleaned(apt, day, extra, el) {
   bg('cleaned', { apt: apt, date: day, extra: extra }, 'Уборка ' + apt + ' записана', { cacheKey: ckey('cleanings', { date: day }) });
 }
 function planCleanForm() {
-  openSheet('<h3>Добавить уборку</h3><div class="s">На ' + dmw(S.cleanDay) + '. Если в квартире живёт гость, это будет уборка при проживании.</div><label>Квартира</label><select id="pcApt">' + aptOptions() + '</select>' +
-    '<div class="btns"><button class="btn" onclick="planClean($(\'pcApt\').value, S.cleanDay, true)">Добавить в план</button></div>');
+  openSheet('<h3>Добавить уборку</h3><div class="s">На ' + dmw(S.cleanDay) + '. Если в квартире живёт гость, это будет уборка при проживании.</div><label>Квартира</label><select id="pcApt">' + aptOptions() + '</select><label>Время (можно не указывать)</label><input id="pcTime" type="time">' +
+    '<div class="btns"><button class="btn" onclick="planClean($(\'pcApt\').value, S.cleanDay, true, $(\'pcTime\').value)">Добавить в план</button></div>');
 }
-function planClean(apt, day, on) {
-  bg('planClean', { apt: apt, date: day, on: on }, on ? 'Уборка ' + apt + ' добавлена' : 'Уборка ' + apt + ' снята', { cacheKey: ckey('cleanings', { date: day }) });
+function planClean(apt, day, on, time) {
+  bg('planClean', { apt: apt, date: day, on: on, time: time || '' }, on ? 'Уборка ' + apt + ' добавлена' : 'Уборка ' + apt + ' снята', { cacheKey: ckey('cleanings', { date: day }) });
 }
 function unplanClean(apt, day) {
   confirmAsk('Убрать уборку ' + apt + ' из плана?').then(function (ok) { if (ok) planClean(apt, day, false); });
