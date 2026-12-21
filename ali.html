@@ -84,6 +84,7 @@ label { display: block; font-size: 12px; font-weight: 700; color: var(--hint); m
 input, select, textarea { width: 100%; border: 1.5px solid transparent; border-radius: 14px; background: var(--soft); color: var(--text); font: 500 16px Manrope, sans-serif; padding: 12px 14px; outline: none; -webkit-appearance: none; appearance: none; }
 input:focus, select:focus, textarea:focus { border-color: var(--accent); background: var(--card); }
 textarea { min-height: 140px; resize: vertical; }
+input, textarea { caret-color: var(--accent); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .check { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--text); font-size: 15px; text-transform: none; letter-spacing: 0; font-weight: 600; }
 .check input { width: 20px; height: 20px; -webkit-appearance: auto; appearance: auto; accent-color: var(--accent); }
@@ -1525,7 +1526,12 @@ function taskForm(x, apt, kind) {
   });
   S.photo = null;
   if ($('tPhoto')) $('tPhoto').onchange = function () { var f = this.files[0]; if (f) shrinkImage(f).then(function (data) { S.photo = data; toast('Фото готово'); }); };
-  setTimeout(function () { if (!x) $('tText').focus(); }, 250);
+  // Курсор: ставим после того, как окно доехало, и ещё раз — когда открылась клавиатура (iPhone иначе его не рисует).
+  if (!x) setTimeout(function () {
+    var t = $('tText'); if (!t) return;
+    t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+    setTimeout(function () { if (document.activeElement === t) t.setSelectionRange(t.value.length, t.value.length); }, 450);
+  }, 350);
   $('tSave').onclick = function () {
     var args = { text: $('tText').value, apt: $('tApt').value, due: $('tDue').value };
     if (!args.text.trim()) { toast('Напиши, что нужно сделать'); return; }
