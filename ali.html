@@ -312,7 +312,7 @@ html.future .swipe-go { position: absolute; top: 0; bottom: 0; left: 100%; width
 
 <script>
 'use strict';
-window.BOOT = { api: 'https://script.google.com/macros/s/AKfycbxVFndwkDlCwVBbH3OdO2nhpBSkEJ_Q7k-nu0U818v8tHzvH3WZt60SJIAO14ul06OZFQ/exec', theme: 'future', waWeb: true, booked: true };
+window.BOOT = { api: 'https://script.google.com/macros/s/AKfycbxVFndwkDlCwVBbH3OdO2nhpBSkEJ_Q7k-nu0U818v8tHzvH3WZt60SJIAO14ul06OZFQ/exec', theme: 'future', waBiz: true, booked: true };
 // Экран отдаёт сам бот (Apps Script) внутри рамки Google, поэтому функций Telegram тут нет, а вход берём из адреса страницы.
 var tg = null, INIT_DATA = '';
 var qs = new URLSearchParams('');
@@ -984,9 +984,16 @@ function sendText(field) {
 function sendWhatsApp(field) {
   haptic();
   var text = encodeURIComponent(sendText(field));
-  if (window.BOOT && BOOT.waWeb) { // бот Ali: открывать WhatsApp Web, а не приложение
+  if (window.BOOT && BOOT.waBiz) { // бот Ali: открывать WhatsApp Business, а не обычный WhatsApp
     var phone = ((S.booking.whatsapp || '').match(/wa\.me\/(\d+)/) || [])[1];
-    openLink('https://web.whatsapp.com/send?' + (phone ? 'phone=' + phone + '&' : '') + 'text=' + text);
+    var left = false, onHide = function () { left = true; };
+    window.addEventListener('blur', onHide); document.addEventListener('visibilitychange', onHide);
+    location.href = 'whatsapp-business://send?' + (phone ? 'phone=' + phone + '&' : '') + 'text=' + text;
+    setTimeout(function () {
+      window.removeEventListener('blur', onHide); document.removeEventListener('visibilitychange', onHide);
+      if (!left) toast('WhatsApp Business не открылся: текст скопирован, вставь его в чат');
+    }, 2000);
+    try { if (navigator.clipboard) navigator.clipboard.writeText(sendText(field)); } catch (e) {}
     return;
   }
   openLink((S.booking.whatsapp || 'https://wa.me/') + '?text=' + text);
