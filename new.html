@@ -1046,6 +1046,7 @@ function payForm() {
     (steps.length ? '<label>Добавить сутки</label><div class="btns" style="margin-top:0" id="pQuick">' + steps.map(function (n) {
       return '<button class="btn small sec" data-n="' + n + '">+' + n + ' ' + plural(n, 'сутки', 'суток', 'суток') + '</button>';
     }).join('') + '</div>' : '') +
+    '<label>Доплатили сейчас, ₸' + (now ? ' (уже было ' + money(now) + ')' : '') + '</label><input id="pAdd" type="number" inputmode="numeric" placeholder="сколько пришло сейчас">' +
     '<label>Всего оплачено, ₸</label><input id="pSum" type="number" inputmode="numeric" value="' + (now || '') + '" placeholder="0">' +
     '<div class="s" id="pHint" style="margin:8px 2px 0"></div>' +
     '<div class="btns"><button class="btn" id="pSave">' + I('check', 18) + 'Сохранить</button>' +
@@ -1062,12 +1063,16 @@ function payForm() {
     }
     $('pHint').innerHTML = h;
   }
-  $('pSum').oninput = hint; hint();
+  // «Доплатили сейчас» прибавляется к тому, что уже было; «Всего» можно поправить руками.
+  $('pAdd').oninput = function () { $('pSum').value = now + Math.max(0, Math.round(Number($('pAdd').value) || 0)) || ''; hint(); };
+  $('pSum').oninput = function () { $('pAdd').value = ''; hint(); };
+  hint();
   document.querySelectorAll('#pQuick button').forEach(function (q) {
     q.onclick = function () {
       haptic();
-      $('pSum').value = Math.min(b.total, (Math.round(Number($('pSum').value) || 0)) + Number(q.dataset.n) * b.price);
-      hint();
+      var add = Math.min(b.total - now, (Math.round(Number($('pAdd').value) || 0)) + Number(q.dataset.n) * b.price);
+      $('pAdd').value = Math.max(0, add);
+      $('pAdd').oninput();
     };
   });
   function save(p, text) { act('payPart', { id: b.id, paid: p }, text); }
