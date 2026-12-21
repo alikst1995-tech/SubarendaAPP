@@ -312,7 +312,7 @@ html.future .swipe-go { position: absolute; top: 0; bottom: 0; left: 100%; width
 
 <script>
 'use strict';
-window.BOOT = { api: 'https://script.google.com/macros/s/AKfycbxVFndwkDlCwVBbH3OdO2nhpBSkEJ_Q7k-nu0U818v8tHzvH3WZt60SJIAO14ul06OZFQ/exec', theme: 'future' };
+window.BOOT = { api: 'https://script.google.com/macros/s/AKfycbxVFndwkDlCwVBbH3OdO2nhpBSkEJ_Q7k-nu0U818v8tHzvH3WZt60SJIAO14ul06OZFQ/exec', theme: 'future', waWeb: true, booked: true };
 // Экран отдаёт сам бот (Apps Script) внутри рамки Google, поэтому функций Telegram тут нет, а вход берём из адреса страницы.
 var tg = null, INIT_DATA = '';
 var qs = new URLSearchParams('');
@@ -894,7 +894,7 @@ function bookingSheet(b) {
   }
   h += '<div class="btns">' + btn.join('') + '</div>';
   if (b.clientText) {
-    h += '<label style="margin-top:20px">Текст брони для клиента</label><pre class="copy tap" onclick="copyText(S.booking.clientText)">' + esc(b.clientText) + '</pre>';
+    h += '<label style="margin-top:20px">Текст брони для клиента</label><pre class="copy tap" onclick="copyText(sendText(\'clientText\'))">' + esc(sendText('clientText')) + '</pre>';
     h += sendButtons('clientText');
   }
   if (b.status !== 'Отменено') h += checkinHtml(b);
@@ -973,11 +973,23 @@ function openEntry(id) { confirmAsk('Открыть инструкцию без 
 function sendButtons(field) {
   return '<div class="btns"><button class="btn wa" onclick="sendWhatsApp(\'' + field + '\')">' + I('chat', 18) + 'WhatsApp</button>' +
     '<button class="btn tgm" onclick="sendTelegram(\'' + field + '\')">' + I('send', 18) + 'Telegram</button>' +
-    '<button class="btn sec" style="flex:0 0 auto" onclick="copyText(S.booking.' + field + ')" aria-label="Копировать">' + I('copy', 18) + '</button></div>';
+    '<button class="btn sec" style="flex:0 0 auto" onclick="copyText(sendText(\'' + field + '\'))" aria-label="Копировать">' + I('copy', 18) + '</button></div>';
+}
+// Текст для отправки. BOOT.booked (бот Ali): сверху текста брони — «Забронировано».
+function sendText(field) {
+  var t = S.booking[field] || '';
+  if (field === 'clientText' && window.BOOT && BOOT.booked && t) t = 'Забронировано\n\n' + t;
+  return t;
 }
 function sendWhatsApp(field) {
   haptic();
-  openLink((S.booking.whatsapp || 'https://wa.me/') + '?text=' + encodeURIComponent(S.booking[field]));
+  var text = encodeURIComponent(sendText(field));
+  if (window.BOOT && BOOT.waWeb) { // бот Ali: открывать WhatsApp Web, а не приложение
+    var phone = ((S.booking.whatsapp || '').match(/wa\.me\/(\d+)/) || [])[1];
+    openLink('https://web.whatsapp.com/send?' + (phone ? 'phone=' + phone + '&' : '') + 'text=' + text);
+    return;
+  }
+  openLink((S.booking.whatsapp || 'https://wa.me/') + '?text=' + text);
 }
 function sendTelegram(field) {
   haptic();
