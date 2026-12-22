@@ -1480,7 +1480,8 @@ function renderCleaning() {
 }
 function cleanerTextSheet() {
   api('cleanerText', { date: S.cleanDay }).then(function (r) {
-    S.booking = { cleanerText: r.text };
+    // Номер клининга приходит от бота (Config.gs клиента): WhatsApp сразу открывает этот чат.
+    S.booking = { cleanerText: r.text, whatsapp: r.phone ? 'https://wa.me/' + r.phone : '' };
     openSheet('<h3>Текст для уборщицы</h3><div style="color:var(--hint)">Просмотр кодов записан в журнал.</div><pre class="copy tap" onclick="copyText(S.booking.cleanerText)">' + esc(r.text) + '</pre>' + sendButtons('cleanerText'));
   }).catch(fail);
 }
