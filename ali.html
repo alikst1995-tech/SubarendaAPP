@@ -896,7 +896,10 @@ function bookingSheet(b) {
     btn.push('<button class="btn red" onclick="setStatus(' + b.id + ', \'cancel\')">Отменить</button>');
   }
   h += '<div class="btns">' + btn.join('') + '</div>';
-  if (asksCheckout(b)) {
+  if (depositReturned(b)) {
+    h += '<label style="margin-top:20px">Депозит возвращён: сообщить гостю</label><pre class="copy tap" onclick="copyText(sendText(\'depositText\'))">' + esc(sendText('depositText')) + '</pre>';
+    h += sendButtons('depositText');
+  } else if (asksCheckout(b)) {
     h += '<label style="margin-top:20px">Сегодня выезд: спросить гостя</label><pre class="copy tap" onclick="copyText(sendText(\'checkoutAsk\'))">' + esc(sendText('checkoutAsk')) + '</pre>';
     h += sendButtons('checkoutAsk');
   } else if (b.clientText) {
@@ -991,9 +994,37 @@ var CHECKOUT_ASK = 'Здравствуйте! Подскажите, пожалу
 function asksCheckout(b) {
   return b.status !== 'Отменено' && b.checkOut === S.init.today && !b.chain.some(function (c) { return c.checkIn === b.checkOut; });
 }
+// Депозит вернули: благодарим гостя и подтверждаем сумму. Имя подставляем, только если записано одно слово
+// (в поле бывают и пометки вроде «Жигер, друг Алии»).
+function depositReturned(b) { return b.status !== 'Отменено' && b.deposit > 0 && /^Возвращ/.test(b.depositBack || ''); }
+function depositText(b) {
+  var name = String(b.guest || '').trim();
+  return 'Здравствуйте' + (/^[A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі-]{2,}$/.test(name) ? ', ' + name : '') + '!\n\n' +
+    'Ваш депозит ' + money(b.deposit) + ' возвращён в полном объёме. Если деньги не поступили, пожалуйста, напишите нам.\n\n' +
+    'Благодарим, что выбрали нас! Будем рады принять вас снова.';
+}
+// Нажали «Вернул» в списке: бронь берём из уже загруженных списков, чтобы не ждать таблицу.
+function depositFromLists(id) {
+  var h = CACHE[ckey('home', {})] || {}, g = CACHE[ckey('guests', {})] || {};
+  var b = (h.depositsToReturn || []).concat(g.deposits || []).filter(function (x) { return x.id === id; })[0];
+  if (!b) return null;
+  b = JSON.parse(JSON.stringify(b));
+  var digits = String(b.phone || '').replace(/\D/g, '');
+  b.whatsapp = digits.length === 11 ? 'https://wa.me/' + digits : '';
+  return b;
+}
+// Сразу после «Вернул»: окно с готовым текстом. openId пустой, чтобы ответ таблицы не заменил это окно карточкой брони.
+function depositSheet(b) {
+  S.booking = b;
+  S.openId = null;
+  openSheet('<h3>Депозит возвращён</h3><div style="color:var(--hint)">' + esc(b.label) + ', ' + money(b.deposit) + '. Сообщите об этом гостю:</div>' +
+    '<pre class="copy tap" onclick="copyText(sendText(\'depositText\'))">' + esc(sendText('depositText')) + '</pre>' +
+    (b.whatsapp ? '' : '<div class="empty">Телефона в брони нет: WhatsApp попросит выбрать контакт.</div>') + sendButtons('depositText'));
+}
 // Текст для отправки. BOOT.booked (бот Ali): сверху текста брони — «Забронировано».
 function sendText(field) {
   if (field === 'checkoutAsk') return CHECKOUT_ASK;
+  if (field === 'depositText') return depositText(S.booking);
   var t = S.booking[field] || '';
   if (field === 'clientText' && window.BOOT && BOOT.booked && t) t = 'Забронировано\n\n' + t;
   return t;
@@ -1131,7 +1162,16 @@ function setStatus(id, st) {
 }
 function depositMark(id, returned) {
   confirmAsk(returned ? 'Депозит вернул гостю?' : 'Депозит удержан?').then(function (ok) {
-    if (ok) act('deposit', { id: id, returned: returned }, 'Записал');
+    if (!ok) return;
+    var saved = act('deposit', { id: id, returned: returned }, 'Записал');
+    if (!returned) return;
+    var b = S.booking && S.booking.id === id ? S.booking : CACHE[ckey('booking', { id: id })] || depositFromLists(id);
+    var ready = b ? Promise.resolve(b) : saved;
+    ready.then(function (x) {
+      if (!x || !x.id) return; // не сохранилось: ошибку уже показали
+      depositSheet(x);
+      if (x === b) saved.then(function (r) { if (!r && S.booking === x && S.openId === null) closeSheet(); });
+    });
   });
 }
 function extendForm() {
