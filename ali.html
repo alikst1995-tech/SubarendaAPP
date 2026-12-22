@@ -920,7 +920,7 @@ function checkinHtml(b) {
   if (!c.signed && b.contractText) h += '<label>Данные для договора в ADS</label><pre class="copy tap" onclick="copyText(S.booking.contractText)">' + esc(b.contractText) + '</pre>' +
     idHtml(b) +
     '<div class="btns"><button class="btn" onclick="toAds()">' + I('copy', 18) + 'Скопировать и открыть ADS</button></div>' +
-    '<div class="s" style="margin:6px 2px 0">В ADS выберите свой шаблон и нажмите закладку «Заполнить ADS» — поля заполнятся сами (<a href="#" onclick="openLink(ADS_HELP);return false">как поставить закладку</a>). Когда гость подпишет, нажмите «Подписан» выше.</div>';
+    '<div class="s" style="margin:6px 2px 0">В ADS выберите свой шаблон — форма заполнится сама (<a href="#" onclick="openLink(ADS_HELP);return false">один раз поставить расширение</a>). Когда гость подпишет, нажмите «Подписан» выше.</div>';
   if (c.ready) h += '<pre class="copy tap" onclick="copyText(S.booking.guestText)">' + esc(b.guestText) + '</pre>' + sendButtons('guestText');
   return h;
 }
@@ -933,7 +933,7 @@ function idHtml(b) {
   var x = S.ids[b.id], h = '<label>Удостоверение гостя</label>';
   if (x) {
     h += '<div class="info">' + ID_FIELDS.filter(function (f) { return x[f[0]]; }).map(function (f) {
-      return '<div class="row tap" onclick="copyText(S.ids[' + b.id + '].' + f[0] + ')"><div class="grow"><div class="s">' + f[1] + '</div><div class="t">' + esc(x[f[0]]) + '</div></div><div class="rb">' + I('copy', 18) + '</div></div>';
+      return '<div class="row tap" onclick="copyText(S.ids[' + b.id + '].' + f[0] + ')"><div class="grow"><div class="s">' + f[1] + '</div><div class="t">' + esc(x[f[0]]) + '</div></div><span style="flex:none;color:var(--hint)">' + I('copy', 18) + '</span></div>';
     }).join('') + '</div><div class="s" style="margin:6px 2px 0">Нажмите на строку — скопируется. Пустое (например, номер с обратной стороны) — добавьте ещё фото.</div>';
   }
   return h + '<input id="idFile" type="file" accept="image/*,application/pdf" multiple onchange="readId(this, ' + b.id + ')">' +
@@ -970,8 +970,12 @@ function adsText() {
 }
 function toAds() {
   try { if (navigator.clipboard) navigator.clipboard.writeText(adsText()); } catch (e) {}
-  toast('Данные скопированы');
-  openLink('https://www.ads.org.kz/templates');
+  toast('Открываю ADS');
+  // Данные едут в адресе после «#» (на сервер ADS эта часть не уходит). Расширение «Субаренда → ADS» в Safari
+  // (ads-auto.user.js) забирает их и само заполняет форму шаблона, адрес сразу очищает.
+  var t = adsText(), h = btoa(unescape(encodeURIComponent(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  var url = 'https://www.ads.org.kz/templates#sb=' + h;
+  if (tg && tg.openLink) tg.openLink(url, { try_browser: 'safari' }); else window.open(url, '_blank');
 }
 function openEntry(id) { confirmAsk('Открыть инструкцию без договора или оплаты? Бот запишет, кто это сделал.').then(function (ok) { if (ok) act('openEntry', { id: id }, 'Вход открыт'); }); }
 // Кнопки «отправить гостю»: WhatsApp сразу в чат с номером гостя (если номера нет — выбрать контакт),
