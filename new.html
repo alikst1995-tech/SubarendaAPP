@@ -896,7 +896,10 @@ function bookingSheet(b) {
     btn.push('<button class="btn red" onclick="setStatus(' + b.id + ', \'cancel\')">Отменить</button>');
   }
   h += '<div class="btns">' + btn.join('') + '</div>';
-  if (b.clientText) {
+  if (asksCheckout(b)) {
+    h += '<label style="margin-top:20px">Сегодня выезд: спросить гостя</label><pre class="copy tap" onclick="copyText(sendText(\'checkoutAsk\'))">' + esc(sendText('checkoutAsk')) + '</pre>';
+    h += sendButtons('checkoutAsk');
+  } else if (b.clientText) {
     h += '<label style="margin-top:20px">Текст брони для клиента</label><pre class="copy tap" onclick="copyText(sendText(\'clientText\'))">' + esc(sendText('clientText')) + '</pre>';
     h += sendButtons('clientText');
   }
@@ -978,8 +981,15 @@ function sendButtons(field) {
     '<button class="btn tgm" onclick="sendTelegram(\'' + field + '\')">' + I('send', 18) + 'Telegram</button>' +
     '<button class="btn sec" style="flex:0 0 auto" onclick="copyText(sendText(\'' + field + '\'))" aria-label="Копировать">' + I('copy', 18) + '</button></div>';
 }
+// День выезда: вместо текста брони предлагаем спросить, выезжает гость или продлевает.
+// Если продление уже записано отдельной бронью, спрашивать не нужно.
+var CHECKOUT_ASK = 'Здравствуйте! Подскажите, пожалуйста, сегодня будете выезжать или продлевать?';
+function asksCheckout(b) {
+  return b.status !== 'Отменено' && b.checkOut === S.init.today && !b.chain.some(function (c) { return c.checkIn === b.checkOut; });
+}
 // Текст для отправки. BOOT.booked (бот Ali): сверху текста брони — «Забронировано».
 function sendText(field) {
+  if (field === 'checkoutAsk') return CHECKOUT_ASK;
   var t = S.booking[field] || '';
   if (field === 'clientText' && window.BOOT && BOOT.booked && t) t = 'Забронировано\n\n' + t;
   return t;
@@ -987,23 +997,26 @@ function sendText(field) {
 function sendWhatsApp(field) {
   haptic();
   var text = encodeURIComponent(sendText(field));
-  if (window.BOOT && BOOT.waBiz) { // бот Ali: открывать WhatsApp Business, а не обычный WhatsApp
+  // Бот Ali: на телефоне открывать WhatsApp Business. Его схема — whatsapp-smb:// (whatsapp-business:// не существует).
+  // Только через window.open: переход location.href на чужую схему Telegram на iPhone молча отбрасывает.
+  if (window.BOOT && BOOT.waBiz && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
     var phone = ((S.booking.whatsapp || '').match(/wa\.me\/(\d+)/) || [])[1];
-    var left = false, onHide = function () { left = true; };
-    window.addEventListener('blur', onHide); document.addEventListener('visibilitychange', onHide);
-    location.href = 'whatsapp-business://send?' + (phone ? 'phone=' + phone + '&' : '') + 'text=' + text;
+    var left = false, onHide = function () { if (document.hidden) left = true; };
+    document.addEventListener('visibilitychange', onHide);
+    try { if (navigator.clipboard) navigator.clipboard.writeText(sendText(field)).catch(function () {}); } catch (e) {}
+    window.open('whatsapp-smb://send?' + (phone ? 'phone=' + phone + '&' : '') + 'text=' + text, '_blank');
+    // Telegram может сначала спросить «Открыть ссылку?», поэтому ждём подольше.
     setTimeout(function () {
-      window.removeEventListener('blur', onHide); document.removeEventListener('visibilitychange', onHide);
-      if (!left) toast('WhatsApp Business не открылся: текст скопирован, вставь его в чат');
-    }, 2000);
-    try { if (navigator.clipboard) navigator.clipboard.writeText(sendText(field)); } catch (e) {}
+      document.removeEventListener('visibilitychange', onHide);
+      if (!left) toast('Если WhatsApp Business не открылся: текст скопирован, вставьте его в чат', 5000);
+    }, 6000);
     return;
   }
   openLink((S.booking.whatsapp || 'https://wa.me/') + '?text=' + text);
 }
 function sendTelegram(field) {
   haptic();
-  var link = 'https://t.me/share/url?url=' + encodeURIComponent(S.booking[field]);
+  var link = 'https://t.me/share/url?url=' + encodeURIComponent(sendText(field));
   if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else openLink(link);
 }
 // Как изменится бронь — показываем сразу, не дожидаясь Google; потом подставляем то, что вернула таблица.
