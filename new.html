@@ -803,6 +803,7 @@ function renderToday() {
       '<div class="stat tap" onclick="listSheet(\'living\')"><b>' + t.living + ' из ' + t.apartments + '</b><span>занято сегодня ›</span></div>' +
       '<div class="stat tap" onclick="listSheet(\'deposits\')"><b>' + fmtK(t.depositsHeld) + '</b><span>депозиты, ₸ ›</span></div>' +
       '<div class="stat tap" onclick="show(\'cleaning\')"><b>' + (t.cleaningsLeft === null ? '—' : t.cleaningsLeft) + '</b><span>уборок в пакете ›</span></div></div></div>';
+    if (canHome()) html += '<div class="card" id="homeAdd"><div class="row" style="border-top:0;padding:0"><div class="grow tap" onclick="addHome()"><div class="t">📲 Иконка на экран</div><div class="s">открывать без чата</div></div><button class="btn small" onclick="addHome()">Добавить</button><button class="btn small sec" aria-label="Скрыть" onclick="hideHome()">' + I('x', 16) + '</button></div></div>';
     html += '<div class="panels">' +
       tile('guests', 'user', 'Гости', t.guestWait ? money(t.guestWait) : 'всё оплачено', t.guestWait ? 'ждём, ' + t.guestWaitN + ' ' + plural(t.guestWaitN, 'бронь', 'брони', 'броней') : '', t.guestWait ? 'warn' : 'good') +
       tile('owners', 'key', 'Хозяева', t.ownerDue ? money(t.ownerDue) : 'долгов нет', t.ownerDue ? 'отдать сейчас' : t.ownerNext ? 'следующая ' + dm(t.ownerNext.due) : '', t.ownerDue ? 'bad' : 'good') +
@@ -833,6 +834,15 @@ function renderToday() {
     setMain(html);
   }).catch(function (e) { setMain('<div class="err">⚠️ ' + esc(e.message) + '</div>'); });
 }
+// ---------- Иконка на экране телефона ----------
+// В меню ⋯ на iPhone Telegram показывает «Добавить на экран» не всем приложениям, поэтому просим его сами:
+// он откроет в браузере страницу t.me с подсказкой. Узнать, поставлена ли иконка, на iPhone нельзя — карточку убирают крестиком.
+function canHome() {
+  return !!(window.TelegramWebviewProxy && TelegramWebviewProxy.postEvent) && /iPhone|iPad|Macintosh|Android/i.test(navigator.userAgent) && !store.get('homeHidden');
+}
+function addHome() { haptic(); TelegramWebviewProxy.postEvent('web_app_add_to_home_screen', '{}'); }
+function hideHome() { store.set('homeHidden', '1'); var el = $('homeAdd'); if (el) el.remove(); }
+
 function tile(tab, icon, title, big, sub, cls) {
   return '<button class="ptile" onclick="show(\'' + tab + '\')"><span class="ph">' + I(icon, 18) + title + '</span><b class="' + cls + '">' + big + '</b><span class="ps">' + sub + '</span></button>';
 }
