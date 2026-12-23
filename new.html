@@ -544,7 +544,7 @@ function ownerPatch(apt, month, day) {
   function same(o) { return o.apt === apt && o.month === month; }
   return function (screen, t) {
     if (screen === 'home' && day) {
-      each(t.ownerList, function (o) { if (same(o)) t.ownerDue -= o.amount; });
+      each(t.ownerList, function (o) { if (same(o)) t.ownerDue -= ownerRest(o); });
       t.ownerList = without(t.ownerList, same);
       if (t.ownerNext && same(t.ownerNext)) t.ownerNext = null;
     }
@@ -554,7 +554,16 @@ function ownerPatch(apt, month, day) {
     ['due', 'next', 'paid'].forEach(function (k) { t[k] = without(t[k], same); });
     o.paid = day; if (!day) o.mark = null;
     if (day) t.paid.unshift(o); else t[o.daysLeft <= 0 ? 'due' : 'next'].push(o);
-    t.dueSum = t.due.reduce(function (s, x) { return s + x.amount; }, 0);
+    t.dueSum = t.due.reduce(function (s, x) { return s + ownerRest(x); }, 0);
+  };
+}
+// Отдали часть: срок остаётся в списке, меняется только остаток. sum — сколько отдали всего.
+function ownerPartPatch(apt, month, sum) {
+  function upd(o) { if (o && o.apt === apt && o.month === month && !o.paid) { o.part = sum; o.rest = o.amount - sum; o.mark = null; } }
+  function total(l) { return l.reduce(function (s, x) { return s + ownerRest(x); }, 0); }
+  return function (screen, t) {
+    if (screen === 'home') { each(t.ownerList, upd); upd(t.ownerNext); t.ownerDue = total(t.ownerList); }
+    if (screen === 'ownersPanel') { each(t.due, upd); each(t.next, upd); t.dueSum = total(t.due); }
   };
 }
 function taskPatch(id, done) {
@@ -881,16 +890,49 @@ function renderGuests() {
 }
 
 // ---------- Хозяева ----------
+function ownerRest(o) { return o.rest === undefined ? o.amount : o.rest; }
 function ownerRow(o) {
   var when = o.paid ? '<span class="good">оплачено ' + dm(o.paid) + '</span>' : o.daysLeft < 0 ? '<span class="bad">просрочено на ' + (-o.daysLeft) + ' дн.</span>' : o.daysLeft === 0 ? '<span class="warn">сегодня</span>' : 'через ' + o.daysLeft + ' дн.';
   var a = '\'' + o.apt + '\', \'' + o.month + '\'';
-  return '<div class="row wrap">' + av(o.apt) + '<div class="grow"><div class="t">' + money(o.amount) + '</div><div class="s">' + esc(o.label) + ', за ' + MONTHS[+o.month.slice(5) - 1] + '<br>срок ' + dm(o.due) + ', ' + when +
+  return '<div class="row wrap">' + av(o.apt) + '<div class="grow"><div class="t">' + (o.paid ? money(o.amount) : money(ownerRest(o)) + (o.part ? ' <span class="s">осталось</span>' : '')) + '</div><div class="s">' + esc(o.label) + ', за ' + MONTHS[+o.month.slice(5) - 1] +
+    (o.part && !o.paid ? '<br><span class="good">отдали ' + money(o.part) + '</span> из ' + money(o.amount) : '') + '<br>срок ' + dm(o.due) + ', ' + when +
     (o.mark ? '<br>отметил ' + esc(o.mark.who) + ', ' + esc(o.mark.at) : '') + '</div></div><div class="rb">' +
     (o.paid ? '<button class="btn small sec" onclick="ownerUndo(' + a + ')">Отменить</button>' :
-      '<button class="btn small" onclick="ownerSet(' + a + ')">Оплатили</button><button class="btn small sec" onclick="ownerEarlier(' + a + ', \'' + o.due + '\')">Раньше</button>') + '</div></div>';
+      '<button class="btn small" onclick="ownerSet(' + a + ')">Оплатили</button><button class="btn small sec" onclick="ownerPartForm(' + a + ')">Частично</button><button class="btn small sec" onclick="ownerEarlier(' + a + ', \'' + o.due + '\')">Раньше</button>') + '</div></div>';
+}
+// Срок хозяина из того, что уже есть на телефоне: панель «Хозяева» или «Что горит» на главной.
+function knownOwner(apt, month) {
+  var p = view(ckey('ownersPanel', {})) || {}, h = view(ckey('home', {})) || {};
+  var list = S.tab === 'today' ? (h.ownerList || []).concat(p.due || [], p.next || []) : (p.due || []).concat(p.next || [], h.ownerList || []);
+  return list.filter(function (o) { return o.apt === apt && o.month === month; })[0];
+}
+// Частичная оплата хозяину: вписываем, сколько отдали сейчас, остаток остаётся в «Отдать хозяевам».
+function ownerPartForm(apt, month) {
+  haptic();
+  var o = knownOwner(apt, month);
+  if (!o) return;
+  var was = o.part || 0;
+  openSheet('<h3>Часть оплаты хозяину</h3><div style="color:var(--hint)">' + esc(o.label) + ', за ' + MONTHS[+month.slice(5) - 1] + '. Аренда <b>' + money(o.amount) + '</b>' + (was ? ', уже отдали ' + money(was) : '') + '.</div>' +
+    '<label>Отдали сейчас, ₸</label><input id="oAdd" type="number" inputmode="numeric" placeholder="сколько отдали">' +
+    '<label>Когда</label><input id="oPartDay" type="date" max="' + S.init.today + '" value="' + S.init.today + '">' +
+    '<div class="s" id="oHint" style="margin:8px 2px 0"></div>' +
+    '<div class="btns"><button class="btn" id="oSave">' + I('check', 18) + 'Записать</button>' + (was ? '<button class="btn red" id="oZero">Снять ' + money(was) + '</button>' : '') + '</div>');
+  function add() { return Math.round(Number($('oAdd').value) || 0); }
+  function hint() {
+    var n = add(), left = o.amount - was - n;
+    $('oHint').innerHTML = left < 0 ? '<span class="bad">Больше остатка на ' + money(-left) + '.</span>' : left === 0 ? 'Аренда за месяц оплачена полностью.' : 'Останется отдать ' + money(left) + '.';
+    $('oSave').disabled = n <= 0 || left < 0;
+  }
+  function send(sum, text) {
+    var day = $('oPartDay').value || S.init.today;
+    bg('ownerPart', { apt: apt, month: month, sum: sum, was: was, date: day }, text, { cacheKey: ckey('ownersPanel', {}), patch: sum === o.amount ? ownerPatch(apt, month, day) : ownerPartPatch(apt, month, sum) });
+  }
+  $('oAdd').oninput = hint; hint();
+  $('oSave').onclick = function () { this.disabled = true; var sum = was + add(); send(sum, sum === o.amount ? 'Оплачено полностью' : 'Записал, осталось ' + money(o.amount - sum)); };
+  if ($('oZero')) $('oZero').onclick = function () { confirmAsk('Снять частичную оплату ' + apt + ', ' + money(was) + '?').then(function (ok) { if (ok) send(0, 'Частичная оплата снята'); }); };
 }
 function ownerSend(args, text) { return bg('ownerSet', args, text, { cacheKey: ckey('ownersPanel', {}), patch: ownerPatch(args.apt, args.month, args.undo ? null : args.date || S.init.today) }); }
-function ownerSet(apt, month) { confirmAsk('Хозяину ' + apt + ' заплатили сегодня?').then(function (ok) { if (ok) ownerSend({ apt: apt, month: month }, 'Оплата отмечена'); }); }
+function ownerSet(apt, month) { var o = knownOwner(apt, month); confirmAsk(o && o.part ? 'Хозяину ' + apt + ' отдали остаток ' + money(ownerRest(o)) + ' сегодня?' : 'Хозяину ' + apt + ' заплатили сегодня?').then(function (ok) { if (ok) ownerSend({ apt: apt, month: month }, 'Оплата отмечена'); }); }
 function ownerUndo(apt, month) { confirmAsk('Снять отметку об оплате ' + apt + '?').then(function (ok) { if (ok) ownerSend({ apt: apt, month: month, undo: true }, 'Отметка снята'); }); }
 function ownerEarlier(apt, month, due) {
   var y = iso(addDays(d(S.init.today), -1));
