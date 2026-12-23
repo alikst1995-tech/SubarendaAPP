@@ -1647,12 +1647,13 @@ function renderMoney() {
   if (S.moneyTab === 'cash') load('cash', {}, function (c) {
     put('<div class="card"><h2>Остаток по журналу</h2><div class="big ' + (c.total < 0 ? 'bad' : '') + '">' + money(c.total) + '</div><div class="row"><div class="grow">Пришло</div><b class="good">' + money(c.income) + '</b></div><div class="row"><div class="grow">Ушло</div><b>' + money(-c.outcome) + '</b></div>' +
       '<div class="s">Считается с первой записи в новой версии. Прошлые деньги сюда не входят.</div><div class="btns"><button class="btn" onclick="cashForm(\'put\')">Внёс</button><button class="btn sec" onclick="cashForm(\'take\')">Взял</button></div></div>' +
+      (c.tax || []).map(taxHtml).join('') +
       section('Партнёры', c.people, function (x) { return '<div class="row"><div class="grow t">' + esc(x.who) + '</div><b>' + (x.took > 0 ? 'взял ' : 'внёс ') + money(Math.abs(x.took)) + '</b></div>'; }) +
       section('Операции', c.items, function (x) { return '<div class="row"><div class="grow"><div class="t">' + esc(x.act) + (x.apt ? ', ' + esc(x.apt) : '') + '</div><div class="s">' + esc(x.who) + ', ' + esc(x.at) + (x.note ? ', ' + esc(x.note) : '') + '</div></div><b class="' + (x.amount > 0 ? 'good' : '') + '">' + (x.amount > 0 ? '+' : '') + money(x.amount) + '</b></div>'; }, 'Записей пока нет. Отметь оплату гостя или хозяина, и она появится здесь.'));
   }).catch(fail);
   if (S.moneyTab === 'report') load('report', { month: S.month }, function (r) {
     put('<div class="kpis"><div class="kpi"><b>' + money(r.revenue).replace(' ₸', '') + '</b><span>получено</span></div><div class="kpi"><b class="' + (r.profit < 0 ? 'bad' : 'good') + '">' + money(r.profit).replace(' ₸', '') + '</b><span>прибыль</span></div><div class="kpi"><b>' + Math.round(r.occupancy * 100) + '%</b><span>заполняемость</span></div></div>' +
-      coverHtml(r) + '<div class="card"><h2>Итого</h2>' + [['Выручка (получено)', r.revenue]].concat(r.expected ? [['Ещё ждём от гостей, не в прибыли', r.expected]] : []).concat([['Аренда', -r.rent], ['Клининг', -r.cleaning], ['Прочие расходы', -r.other]]).map(function (x) {
+      coverHtml(r) + '<div class="card"><h2>Итого</h2>' + [['Выручка (получено)', r.revenue]].concat(r.expected ? [['Ещё ждём от гостей, не в прибыли', r.expected]] : []).concat([['Аренда', -r.rent], ['Клининг', -r.cleaning], ['Прочие расходы', -r.other]]).concat(r.taxPct ? [['Налог ИП ' + pctText(r.taxPct) + ' с полученного', -r.tax]] : []).map(function (x) {
         return '<div class="row"><div class="grow">' + x[0] + '</div><b>' + money(x[1]) + '</b></div>';
       }).join('') + '<div class="row"><div class="grow"><b>Чистая прибыль</b></div><b class="' + (r.profit < 0 ? 'bad' : 'good') + '">' + money(r.profit) + '</b></div>' +
       '<div class="row"><div class="grow">Ночей</div>' + r.nights + ' из ' + r.available + '</div><div class="row"><div class="grow">Средняя цена</div>' + money(r.avgPrice) + '</div>' +
@@ -1669,7 +1670,7 @@ function aptProfitHtml(r) {
     return '<div class="row tap" onclick="S.aptOpen[\'' + a.apt + '\'] = !S.aptOpen[\'' + a.apt + '\']; renderMoney()">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label) + '</div><div class="s">' + a.nights + ' ноч. · ' + Math.round(a.occupancy * 100) + '% · получено ' + money(a.revenue) + (a.waiting ? ', ждём ' + money(a.waiting) : '') + '</div><div class="bar"><i style="width:' + Math.min(100, Math.round(a.occupancy * 100)) + '%"></i></div></div><b class="' + (a.profit < 0 ? 'bad' : 'good') + '">' + (a.profit > 0 ? '+' : '') + money(a.profit) + '</b></div>' +
       (open ? '<div style="padding:0 4px 8px 50px">' + line('Получено от гостей', a.revenue) + (a.waiting ? line('Ещё ждём (не в прибыли)', a.waiting) : '') + line('Аренда хозяину', -a.rent) +
         line('Уборки: ' + a.cleanings + (r.cleanPrice ? ' × ' + money(r.cleanPrice) : ''), -a.cleaning) +
-        a.expenses.map(function (e) { return line(esc(e.category) + ', ' + dm(e.date) + (e.comment ? ', ' + esc(e.comment) : ''), -e.amount); }).join('') + '</div>' : '');
+        a.expenses.map(function (e) { return line(esc(e.category) + ', ' + dm(e.date) + (e.comment ? ', ' + esc(e.comment) : ''), -e.amount); }).join('') + (r.taxPct ? line('Налог ИП ' + pctText(r.taxPct), -a.tax) : '') + '</div>' : '');
   }).join('') +
     '<div class="s" style="margin-top:8px">Нажми на квартиру, чтобы увидеть расчёт. Уборки считаются по отметкам «Убрано» × цена уборки из последнего пакета' + (r.cleanPrice ? ' (' + money(r.cleanPrice) + ')' : '') + '. ' +
     (r.shared ? 'Расходы без квартиры (' + money(r.shared) + ') сюда не входят, они есть в «Итого».' : 'Чтобы расход попал в квартиру, выбери её при записи расхода.') + '</div></div>';
@@ -1679,6 +1680,51 @@ function coverHtml(r) {
   var pct = r.rent ? Math.round(r.revenue / r.rent * 100) : 0;
   return '<div class="card"><h2>Аренда закрыта на ' + pct + '%</h2><div class="bar" style="height:12px;border-radius:6px"><i style="width:' + Math.min(100, pct) + '%"></i></div><div class="s" style="margin-top:8px">' +
     (r.revenue < r.rent ? 'До аренды не хватает ' + money(r.rent - r.revenue) + (r.avgPrice ? ', это ещё ' + Math.ceil((r.rent - r.revenue) / r.avgPrice) + ' ноч. по средней цене' : '') : 'Брони уже покрыли аренду') + '</div></div>';
+}
+// Налог ИП за полугодие: сколько набежало, до какого числа сдать декларацию и заплатить.
+function pctText(n) { return String(n).replace('.', ',') + '%'; }
+function dmy(isoStr) { return dm(isoStr) + '.' + isoStr.slice(0, 4); }
+function taxName(t) { return t.key.slice(5) + '-е полугодие ' + t.key.slice(0, 4); }
+function taxHtml(t) {
+  var row = function (a, b) { return '<div class="row"><div class="grow">' + a + '</div><b>' + b + '</b></div>'; };
+  var left = t.daysLeft < 0 ? '<span class="bad">просрочено на ' + (-t.daysLeft) + ' дн.</span>' : 'через ' + t.daysLeft + ' дн.';
+  return '<div class="card"><h2>Налог ИП, ' + taxName(t) + '</h2><div class="big">' + money(t.paid || t.amount) + '</div>' +
+    (t.paid ? '<div class="s"><span class="good">Оплачено</span>' + (t.mark ? ', отметил ' + esc(t.mark.who) + ', ' + esc(t.mark.at) : '') + '</div>' :
+      '<div class="s">' + (t.ended ? 'Полугодие закончилось, пора платить' : 'Набежало на сегодня, сумма ещё растёт') + '</div>') +
+    row('Получено от гостей', money(t.income)) + row('Ставка', pctText(t.pct)) +
+    (t.paid ? '' : row('Сдать форму 910', 'до ' + dmy(t.fileBy)) + row('Заплатить', 'до ' + dmy(t.payBy)) + '<div class="s">Срок оплаты ' + left + '</div>') +
+    '<div class="s">Без депозитов. Расходы налог не уменьшают.' + (t.since ? ' Брони в таблице есть только с ' + dmy(t.since) + ', доход до этого дня сюда не вошёл.' : '') + ' Пенсионные, соцотчисления и медстраховка сюда не входят.</div>' +
+    (t.paid ? '<div class="btns"><button class="btn sec" onclick="taxUndo(\'' + t.key + '\')">Снять отметку</button></div>' :
+      t.ended ? '<div class="btns"><button class="btn" onclick="taxForm(\'' + t.key + '\')">Оплатил</button></div>' : '') + '</div>';
+}
+function knownTax(key) { return ((view(ckey('cash', {})) || {}).tax || []).filter(function (t) { return t.key === key; })[0]; }
+function taxSend(t, sum, text) {
+  var was = t.paid;
+  bg('taxPay', { half: t.key, sum: sum, was: was }, text, { cacheKey: ckey('cash', {}), patch: function (screen, c) {
+    if (screen !== 'cash') return;
+    each(c.tax, function (x) {
+      if (x.key !== t.key || x.paid === sum) return;
+      c.total += x.paid - sum;
+      if (sum > x.paid) c.outcome += x.paid - sum; else c.income += x.paid - sum;
+      x.paid = sum; x.mark = null;
+    });
+  } });
+}
+function taxForm(key) {
+  haptic();
+  var t = knownTax(key);
+  if (!t) return;
+  openSheet('<h3>Налог ИП оплачен</h3><div style="color:var(--hint)">' + taxName(t) + '. Если заплатил другую сумму, исправь.</div><label>Сумма, ₸</label><input id="tSum" type="number" inputmode="numeric" value="' + t.amount + '">' +
+    '<div class="btns"><button class="btn" id="tSave">' + I('check', 18) + 'Записать</button></div>');
+  $('tSave').onclick = function () {
+    var sum = Math.round(Number($('tSum').value) || 0);
+    if (sum <= 0) { toast('Укажи сумму'); return; }
+    taxSend(t, sum, 'Налог записан');
+  };
+}
+function taxUndo(key) {
+  var t = knownTax(key);
+  if (t) confirmAsk('Снять отметку об оплате налога, ' + money(t.paid) + '?').then(function (ok) { if (ok) taxSend(t, 0, 'Отметка снята'); });
 }
 function cashForm(kind) {
   openSheet('<h3>' + (kind === 'put' ? 'Внёс в кассу' : 'Взял из кассы') + '</h3><label>Сумма, ₸</label><input id="kAmt" type="number" inputmode="numeric"><label>' + (kind === 'put' ? 'Комментарий' : 'На что') + '</label><input id="kNote"><div class="btns"><button class="btn" id="kSave">Записать</button></div>');
