@@ -314,7 +314,7 @@ html.future .swipe-go { position: absolute; top: 0; bottom: 0; left: 100%; width
 
 <script>
 'use strict';
-window.BOOT = { api: 'https://script.google.com/macros/s/AKfycbxVFndwkDlCwVBbH3OdO2nhpBSkEJ_Q7k-nu0U818v8tHzvH3WZt60SJIAO14ul06OZFQ/exec', theme: 'future', waBiz: true, booked: true };
+window.BOOT = { api: 'https://script.google.com/macros/s/AKfycbxVFndwkDlCwVBbH3OdO2nhpBSkEJ_Q7k-nu0U818v8tHzvH3WZt60SJIAO14ul06OZFQ/exec', theme: 'future', waBiz: true, booked: true, bot: 'SubarendaAli_bot' };
 // Экран отдаёт сам бот (Apps Script) внутри рамки Google, поэтому функций Telegram тут нет, а вход берём из адреса страницы.
 var tg = null, INIT_DATA = '';
 var qs = new URLSearchParams('');
@@ -837,10 +837,15 @@ function renderToday() {
 // ---------- Иконка на экране телефона ----------
 // В меню ⋯ на iPhone Telegram показывает «Добавить на экран» не всем приложениям, поэтому просим его сами:
 // он откроет в браузере страницу t.me с подсказкой. Узнать, поставлена ли иконка, на iPhone нельзя — карточку убирают крестиком.
+// Если связи с Telegram нет, открываем ту же страницу сами (BOOT.bot — имя бота).
 function canHome() {
-  return !!(window.TelegramWebviewProxy && TelegramWebviewProxy.postEvent) && /iPhone|iPad|Macintosh|Android/i.test(navigator.userAgent) && !store.get('homeHidden');
+  return (!!window.TelegramWebviewProxy || !!(window.BOOT && BOOT.bot)) && /iPhone|iPad|Macintosh|Android/i.test(navigator.userAgent) && !store.get('homeHidden');
 }
-function addHome() { haptic(); TelegramWebviewProxy.postEvent('web_app_add_to_home_screen', '{}'); }
+function addHome() {
+  haptic();
+  if (window.TelegramWebviewProxy) TelegramWebviewProxy.postEvent('web_app_add_to_home_screen', '{}');
+  else window.open((/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'x-safari-https' : 'https') + '://t.me/' + BOOT.bot + '?startapp&addToHomeScreen', '_blank');
+}
 function hideHome() { store.set('homeHidden', '1'); var el = $('homeAdd'); if (el) el.remove(); }
 
 function tile(tab, icon, title, big, sub, cls) {
