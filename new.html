@@ -59,6 +59,9 @@ main { padding: 4px 16px 16px; }
 .row .grow { flex: 1; min-width: 0; }
 .row .t { font-weight: 700; }
 .row .s { color: var(--hint); font-size: 13px; }
+.links { display: flex; gap: 8px; margin-top: 8px; }
+.links button { border: 0; border-radius: 999px; min-height: 36px; padding: 6px 14px; font: 700 13px Manrope, sans-serif; background: var(--soft); color: var(--text); }
+.links button.none { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--hint); font-weight: 600; }
 .av { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; letter-spacing: -.02em; }
 .tap { cursor: pointer; }
 .empty { color: var(--hint); font-size: 14px; padding: 6px 0 2px; }
@@ -637,7 +640,7 @@ function qSave() { store.set(QKEY, JSON.stringify(QUEUE.map(function (q) { retur
 var ACT_NAMES = { payPart: 'оплата', settle: 'доплата', deposit: 'депозит', changeNights: 'дата выезда', extendPrice: 'продление', lateCheckout: 'поздний выезд', midClean: 'уборка при проживании',
   editBooking: 'изменения брони', contract: 'отметка о договоре', openEntry: 'открытие входа', cleaned: 'уборка', uncleaned: 'отмена уборки', planClean: 'план уборки', deleteExpense: 'удаление расхода',
   ownerSet: 'оплата хозяину', ownerPart: 'часть оплаты хозяину', taxPay: 'налог', cleaningBalance: 'остаток уборок', addTask: 'задача', editTask: 'задача', toggleTask: 'отметка в задаче', deleteTask: 'удаление задачи',
-  finishRepair: 'ремонт', need: 'список покупок', saveCard: 'карточка квартиры', cleanerRemove: 'доступ уборщицы' };
+  finishRepair: 'ремонт', need: 'список покупок', saveCard: 'карточка квартиры', saveLink: 'ссылка на объявление', cleanerRemove: 'доступ уборщицы' };
 function actName(action, args, apt) {
   var n = action === 'setStatus' ? { pay: 'оплата', cancel: 'отмена брони', restore: 'возврат брони' }[args.status] : ACT_NAMES[action] || 'изменение';
   var sum = Number(args.paid || args.sum || args.amount) || 0;
@@ -2479,16 +2482,54 @@ function renderMore() {
   load('cards', {}, function (c) {
     S.cards = c;
     var h = '<div class="btns" style="margin-top:4px"><button class="btn" onclick="show(\'tasks\')">' + I('tasks', 18) + 'Задачи</button><button class="btn sec" onclick="show(\'calendar\')">' + I('cal', 18) + 'Шахматка</button></div><div class="card"><h2>Квартиры и коды</h2>' + c.apartments.map(function (a, i) {
-      return '<div class="row tap" onclick="cardForm(' + i + ')">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label) + '</div><div class="s">аренда ' + money(a.rent) + ', оплата ' + a.payDay + '-го' + (a.hasCard ? '' : ' · <span class="warn">нет карточки</span>') + '</div></div><span style="color:var(--hint)">' + I('right', 18) + '</span></div>';
+      return '<div class="row tap" onclick="cardForm(' + i + ')">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label) + '</div><div class="s">аренда ' + money(a.rent) + ', оплата ' + a.payDay + '-го' + (a.hasCard ? '' : ' · <span class="warn">нет карточки</span>') + '</div>' + linkBtns(i) + '</div><span style="color:var(--hint)">' + I('right', 18) + '</span></div>';
     }).join('') + '<div class="row tap" onclick="cardForm(-1)"><div class="grow"><div class="t">Правила для гостей</div><div class="s">добавляются в каждую инструкцию</div></div><span style="color:var(--hint)">' + I('right', 18) + '</span></div></div>' +
       section('Кто смотрел коды', c.views, function (v) { return '<div class="row"><div class="grow"><div class="t">' + esc(v.who) + '</div><div class="s">квартира ' + esc(v.apt) + '</div></div><span class="s">' + esc(v.at) + '</span></div>'; }, 'Пока никто') + '<div class="card"><h2>Таблица</h2><div class="s">Все данные хранятся в Google Таблице. Квартиры, аренда и дни оплаты меняются там, на листе «Объекты».</div><div class="btns"><button class="btn sec" onclick="openLink(S.init.sheetUrl)">' + I('table', 18) + 'Открыть таблицу</button></div></div>';
     setMain(h);
   }).catch(fail);
 }
+// Ссылки на объявления: есть — открываем одним нажатием, нет — «+» просит вставить. Меняются в окне квартиры.
+var LINKS = { krisha: { name: 'Крыша', site: 'krisha.kz' }, booking: { name: 'Booking', site: 'booking.com' } };
+function linkBtns(i) {
+  var a = S.cards.apartments[i];
+  if (!a.links) return ''; // прошлый ответ бота, ещё без ссылок
+  return '<div class="links">' + Object.keys(LINKS).map(function (k) {
+    return '<button class="' + (a.links[k] ? '' : 'none') + '" onclick="event.stopPropagation();linkTap(' + i + ',\'' + k + '\')">' + (a.links[k] ? '' : '+ ') + LINKS[k].name + '</button>';
+  }).join('') + '</div>';
+}
+function linkTap(i, k) {
+  var url = S.cards.apartments[i].links[k];
+  haptic();
+  if (!url) return linkForm(i, k);
+  // Ссылка на поиск Booking по номеру объекта: без дат он карточку не показывает, ставим ближайшую ночь.
+  if (/booking\.com\/searchresults/.test(url) && !/checkin=/.test(url)) {
+    var from = addDays(new Date(), 1);
+    url += '&checkin=' + iso(from) + '&checkout=' + iso(addDays(from, 1)) + '&group_adults=2&no_rooms=1&group_children=0';
+  }
+  openLink(url);
+}
+function linkForm(i, k) {
+  var a = S.cards.apartments[i], was = a.links[k] || '';
+  openSheet('<h3>' + LINKS[k].name + ', ' + esc(a.label) + '</h3><div class="s">Открой объявление на ' + LINKS[k].site + ', нажми «Поделиться», скопируй ссылку и вставь сюда.</div><label>Ссылка</label><textarea id="lUrl" rows="3" autocapitalize="off" autocorrect="off" placeholder="https://' + LINKS[k].site + '/…">' + esc(was) + '</textarea>' +
+    '<div class="btns"><button class="btn" id="lSave">Сохранить</button>' + (was ? '<button class="btn sec" id="lDel">Убрать</button>' : '') + '</div>');
+  function save(url) {
+    bg('saveLink', { apt: a.apt, kind: k, url: url }, url ? 'Ссылка сохранена' : 'Ссылка убрана', { cacheKey: ckey('cards', {}), patch: function (screen, c) {
+      if (screen === 'cards') c.apartments.forEach(function (x) { if (x.apt === a.apt && x.links) x.links[k] = url; });
+    } });
+  }
+  $('lSave').onclick = function () {
+    var m = /(https?:\/\/)?([\w-]+\.)*(krisha\.kz|booking\.com)\/\S+/i.exec($('lUrl').value);
+    if (!m || m[3].toLowerCase() !== LINKS[k].site) return toast('Нужна ссылка на ' + LINKS[k].site, 3500);
+    save(m[1] ? m[0] : 'https://' + m[0]);
+  };
+  if (was) $('lDel').onclick = function () { save(''); };
+}
 function cardForm(i) {
   if (i < 0) return cardEdit(i, { apt: 'Правила для гостей', label: 'Правила для гостей', card: S.cards.rules });
   var a = S.cards.apartments[i];
-  openSheet('<h3>' + esc(a.label) + '</h3><div class="info"><div class="ln">' + I('money', 18) + '<div class="v">аренда ' + money(a.rent) + ', платим ' + a.payDay + '-го</div></div><div class="ln">' + I('lock', 18) + '<div class="v">Коды и Wi-Fi скрыты. Открыть может любой партнёр, бот запишет, кто и когда.</div></div></div><div class="btns"><button class="btn" id="cOpen">Показать коды</button></div>');
+  openSheet('<h3>' + esc(a.label) + '</h3><div class="info"><div class="ln">' + I('money', 18) + '<div class="v">аренда ' + money(a.rent) + ', платим ' + a.payDay + '-го</div></div><div class="ln">' + I('lock', 18) + '<div class="v">Коды и Wi-Fi скрыты. Открыть может любой партнёр, бот запишет, кто и когда.</div></div></div><div class="btns"><button class="btn" id="cOpen">Показать коды</button></div>' + (a.links ? '<label style="margin-top:18px">Объявления</label>' + Object.keys(LINKS).map(function (k) {
+    return '<div class="row"><div class="grow"><div class="t">' + LINKS[k].name + '</div><div class="s">' + (a.links[k] ? 'ссылка есть' : 'ссылки пока нет') + '</div></div>' + (a.links[k] ? '<button class="btn small" onclick="linkTap(' + i + ',\'' + k + '\')">Открыть</button>' : '') + '<button class="btn small sec" onclick="linkForm(' + i + ',\'' + k + '\')">' + (a.links[k] ? 'Изменить' : 'Добавить') + '</button></div>';
+  }).join('') : ''));
   $('cOpen').onclick = function () { this.disabled = true; api('cardOpen', { apt: a.apt }).then(function (r) { cardEdit(i, { apt: a.apt, label: a.label, card: r.card }); show(S.tab, true); }).catch(fail); };
 }
 function cardEdit(i, a) {
