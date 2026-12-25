@@ -1243,7 +1243,7 @@ function kaspiLines(sum, word, b) {
 function kaspiHead(b) { return (/^\d+$/.test(b.label) ? 'квартира ' : '') + b.label + ', ' + dm(b.checkIn) + '–' + dm(b.checkOut); }
 function kaspiText(b) {
   var p = kaspiParts(b), dep = S.kaspiPart === 'dep', sum = dep ? p.dep : p.stay;
-  return 'Здравствуйте! ' + (dep ? 'Депозит' : 'Оплата проживания') + ': ' + kaspiHead(b) + '. К оплате ' + money(sum).replace(/\u00a0/g, ' ') + (dep ? ', вернём после выезда' : '') + '.\n\n' + kaspiLines(sum, dep ? 'депозит' : 'проживание', b);
+  return (dep ? 'Депозит' : 'Оплата проживания') + ': ' + kaspiHead(b) + '. К оплате ' + money(sum).replace(/\u00a0/g, ' ') + (dep ? ', вернём после выезда' : '') + '.\n\n' + kaspiLines(sum, dep ? 'депозит' : 'проживание', b);
 }
 function kaspi(id) {
   haptic();
@@ -2641,7 +2641,7 @@ function linkBtns(i) {
 // Телефона нет: чат с гостем выбирают в самом WhatsApp или Telegram.
 function adPick(i) {
   S.openId = null;
-  S.booking = { adText: 'Здравствуйте! Фото и описание квартиры по ссылке:\n' + S.cards.apartments[i].links.krisha + '\n\nЕсли появятся вопросы, пишите, с радостью ответим.' };
+  S.booking = { adText: 'Фото и описание квартиры по ссылке:\n' + S.cards.apartments[i].links.krisha + '\n\nЕсли появятся вопросы, пишите, с радостью ответим.' };
 }
 function linkTap(i, k) {
   var url = S.cards.apartments[i].links[k];
