@@ -1242,8 +1242,10 @@ function kaspiLines(sum, word, b) {
 }
 function kaspiHead(b) { return (/^\d+$/.test(b.label) ? 'квартира ' : '') + b.label + ', ' + dm(b.checkIn) + '–' + dm(b.checkOut); }
 function kaspiText(b) {
-  var p = kaspiParts(b), dep = S.kaspiPart === 'dep', sum = dep ? p.dep : p.stay;
-  return (dep ? 'Депозит' : 'Оплата проживания') + ': ' + kaspiHead(b) + '. К оплате ' + money(sum).replace(/\u00a0/g, ' ') + (dep ? ', вернём после выезда' : '') + '.\n\n' + kaspiLines(sum, dep ? 'депозит' : 'проживание', b);
+  // За проживание — только ссылка, без суммы и квартиры (Ali, 25.12.2026). Сумма видна ему на кнопке сверху.
+  if (S.kaspiPart !== 'dep') return S.payLink + '\n\nОткройте ссылку и введите сумму.';
+  var sum = kaspiParts(b).dep;
+  return 'Депозит: ' + kaspiHead(b) + '. К оплате ' + money(sum).replace(/\u00a0/g, ' ') + ', вернём после выезда.\n\n' + kaspiLines(sum, 'депозит', b);
 }
 function kaspi(id) {
   haptic();
