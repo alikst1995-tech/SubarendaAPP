@@ -60,7 +60,7 @@ main { padding: 4px 16px 16px; }
 .row .t { font-weight: 700; }
 .row .s { color: var(--hint); font-size: 13px; }
 .links { display: flex; gap: 8px; margin-top: 8px; }
-.links button { border: 0; border-radius: 999px; min-height: 36px; padding: 6px 14px; font: 700 13px Manrope, sans-serif; background: var(--soft); color: var(--text); }
+.links button { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 999px; min-height: 36px; padding: 6px 14px; font: 700 13px Manrope, sans-serif; background: var(--soft); color: var(--text); }
 .links button.none { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--hint); font-weight: 600; }
 .av { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; letter-spacing: -.02em; }
 .tap { cursor: pointer; }
@@ -2628,14 +2628,20 @@ function renderMore() {
     setMain(h);
   }).catch(fail);
 }
-// Ссылки на объявления: есть — открываем одним нажатием, нет — «+» просит вставить. Меняются в окне квартиры.
+// Ссылки на объявления: нет — «+» просит вставить. Есть — «Крыша» сразу уходит гостю в WhatsApp, Booking открывается.
+// Посмотреть объявление на Крыше самому, отправить в Telegram, поменять ссылку — в окне квартиры.
 var LINKS = { krisha: { name: 'Крыша', site: 'krisha.kz' }, booking: { name: 'Booking', site: 'booking.com' } };
 function linkBtns(i) {
   var a = S.cards.apartments[i];
   if (!a.links) return ''; // прошлый ответ бота, ещё без ссылок
   return '<div class="links">' + Object.keys(LINKS).map(function (k) {
-    return '<button class="' + (a.links[k] ? '' : 'none') + '" onclick="event.stopPropagation();linkTap(' + i + ',\'' + k + '\')">' + (a.links[k] ? '' : '+ ') + LINKS[k].name + '</button>';
+    return '<button class="' + (a.links[k] ? '' : 'none') + '" onclick="event.stopPropagation();' + (k === 'krisha' && a.links[k] ? 'adPick(' + i + ');sendWhatsApp(\'adText\')' : 'linkTap(' + i + ',\'' + k + '\')') + '">' + (!a.links[k] ? '+ ' : k === 'krisha' ? I('chat', 15) : '') + LINKS[k].name + '</button>';
   }).join('') + '</div>';
+}
+// Телефона нет: чат с гостем выбирают в самом WhatsApp или Telegram.
+function adPick(i) {
+  S.openId = null;
+  S.booking = { adText: 'Здравствуйте! Фото и описание квартиры по ссылке:\n' + S.cards.apartments[i].links.krisha + '\n\nЕсли появятся вопросы, пишите, с радостью ответим.' };
 }
 function linkTap(i, k) {
   var url = S.cards.apartments[i].links[k];
@@ -2669,7 +2675,8 @@ function cardForm(i) {
   var a = S.cards.apartments[i];
   openSheet('<h3>' + esc(a.label) + '</h3><div class="info"><div class="ln">' + I('money', 18) + '<div class="v">аренда ' + money(a.rent) + ', платим ' + a.payDay + '-го</div></div><div class="ln">' + I('lock', 18) + '<div class="v">Коды и Wi-Fi скрыты. Открыть может любой партнёр, бот запишет, кто и когда.</div></div></div><div class="btns"><button class="btn" id="cOpen">Показать коды</button></div>' + (a.links ? '<label style="margin-top:18px">Объявления</label>' + Object.keys(LINKS).map(function (k) {
     return '<div class="row"><div class="grow"><div class="t">' + LINKS[k].name + '</div><div class="s">' + (a.links[k] ? 'ссылка есть' : 'ссылки пока нет') + '</div></div>' + (a.links[k] ? '<button class="btn small" onclick="linkTap(' + i + ',\'' + k + '\')">Открыть</button>' : '') + '<button class="btn small sec" onclick="linkForm(' + i + ',\'' + k + '\')">' + (a.links[k] ? 'Изменить' : 'Добавить') + '</button></div>';
-  }).join('') : ''));
+  }).join('') + (a.links.krisha ? '<label style="margin-top:18px">Отправить гостю ссылку на Крышу</label>' + sendButtons('adText') : '') : ''));
+  if (a.links && a.links.krisha) adPick(i);
   $('cOpen').onclick = function () { this.disabled = true; api('cardOpen', { apt: a.apt }).then(function (r) { cardEdit(i, { apt: a.apt, label: a.label, card: r.card }); show(S.tab, true); }).catch(fail); };
 }
 function cardEdit(i, a) {
