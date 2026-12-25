@@ -492,7 +492,10 @@ function statusBadge(st) {
   if (st === 'Отменено') return '<span class="badge b-cancel">отменена</span>';
   return '<span class="badge b-booked">ждёт оплаты</span>';
 }
-function badge(b) { return b.status === 'Оплачено' && (b.balance > 0 || noDeposit(b)) ? 'part' : b.status; }
+function badge(b) { return onlyDeposit(b) ? 'Бронь' : b.status === 'Оплачено' && (b.balance > 0 || noDeposit(b)) ? 'part' : b.status; }
+// Депозит уже у нас, а за проживание ещё не платили.
+function onlyDeposit(b) { return b.status === 'Оплачено' && b.balance > 0 && !b.paid; }
+function waitsDeposit(b) { return b.deposit > 0 && (b.status === 'Бронь' || noDeposit(b)); }
 // Заплатил только часть, депозит ещё не отдал.
 function noDeposit(b) { return b.status === 'Оплачено' && b.deposit > 0 && b.depositBack === 'Не получен'; }
 // Свой вопрос вместо системного: в системном Telegram показывает адрес страницы.
@@ -1217,7 +1220,7 @@ function steps(c) {
 }
 function guestRow(b) {
   return '<div class="row wrap">' + av(b.apt) + '<div class="grow tap" onclick="openBooking(' + b.id + ')"><div class="t">' + who(b) + '</div><div class="s">' + where(b) + dm(b.checkIn) + ' → ' + dm(b.checkOut) + ', #' + b.id +
-    (b.checkin.due ? ', <span class="warn">ждём ' + money(b.checkin.due) + '</span>' : '') + (b.paidUntil ? ', оплачено до ' + dm(b.paidUntil) : '') + '</div>' + steps(b.checkin) + '</div>' +
+    (b.checkin.due ? ', <span class="warn">ждём ' + money(b.checkin.due) + '</span>' : '') + (b.paidUntil > b.checkIn ? ', оплачено до ' + dm(b.paidUntil) : onlyDeposit(b) && b.depositHeld ? ', депозит получен' : '') + '</div>' + steps(b.checkin) + '</div>' +
     (b.checkin.due ? '<div class="rb"><button class="btn small" onclick="openPay(' + b.id + ')">Оплатил</button><button class="btn small sec" onclick="remind(' + b.id + ')">Напомнить</button></div>' : '') + '</div>';
 }
 function remind(id) {
@@ -1439,7 +1442,7 @@ function nextStep(b) {
   if (!b.price) return { kind: 'price', t: 'Укажите цену', s: 'Без неё бронь не попадает в выручку', b: ['<button class="btn" onclick="bookingForm(S.booking)">Указать цену</button>'] };
   if (b.balance === 0 && noDeposit(b)) return { kind: 'pay', t: 'Ждём депозит ' + money(b.deposit), s: 'проживание оплачено', b: ['<button class="btn" onclick="act(\'settle\', {id:' + b.id + '}, \'Депозит получен\')">Получил</button>', '<button class="btn sec" onclick="remind(' + b.id + ')">Напомнить</button>'] };
   if (b.status === 'Бронь' || b.balance > 0) return { kind: 'pay', t: 'Ждём оплату ' + money(b.status === 'Бронь' ? b.total + b.deposit : b.balance + (noDeposit(b) ? b.deposit : 0)),
-    s: b.paidUntil ? (b.paidUntil > b.checkIn ? 'оплачено до ' + dmw(b.paidUntil) : 'получили ' + money(b.paid)) + (noDeposit(b) ? ', депозит не получен' : '') : b.status === 'Бронь' && b.deposit ? 'из них депозит ' + money(b.deposit) : 'доплата по брони', b: payButtons(b).concat('<button class="btn sec" onclick="remind(' + b.id + ')">Напомнить</button>') };
+    s: onlyDeposit(b) ? (b.depositHeld ? 'за проживание, депозит уже получен' : 'за проживание') : b.paidUntil ? (b.paidUntil > b.checkIn ? 'оплачено до ' + dmw(b.paidUntil) : 'получили ' + money(b.paid)) + (noDeposit(b) ? ', депозит не получен' : '') : b.status === 'Бронь' && b.deposit ? 'из них депозит ' + money(b.deposit) : 'доплата по брони', b: payButtons(b).concat(waitsDeposit(b) ? '<button class="btn sec" onclick="depositGot(' + b.id + ', true)">Депозит оплачен</button>' : [], '<button class="btn sec" onclick="remind(' + b.id + ')">Напомнить</button>') };
   if (b.balance < 0) return { kind: 'pay', t: 'Вернуть гостю ' + money(-b.balance), s: 'гость заплатил больше суммы брони', b: payButtons(b) };
   // Продлили отдельной бронью — гость живёт дальше, депозит возвращать рано.
   if (b.depositHeld && b.checkOut <= today && !(b.chain || []).some(function (x) { return x.checkIn >= b.checkOut; })) return { kind: 'deposit', t: 'Вернуть депозит ' + money(b.deposit), s: 'выезд ' + dmw(b.checkOut), b: [
@@ -1454,7 +1457,7 @@ function nextStep(b) {
 function stepHtml(x) { return '<div class="next"><div class="nt">' + x.t + '</div><div class="ns">' + x.s + '</div><div class="btns">' + x.b.join('') + '</div></div>'; }
 function payButtons(b) {
   if (b.status !== 'Оплачено') return ['<button class="btn" onclick="setStatus(' + b.id + ', \'pay\')">Оплатили всё</button>', '<button class="btn sec" onclick="payForm()">Часть</button>'];
-  if (b.balance > 0) return ['<button class="btn" onclick="act(\'settle\', {id:' + b.id + '}, \'Записал\')">Доплатили всё</button>', '<button class="btn sec" onclick="payForm()">Ещё часть</button>'];
+  if (b.balance > 0) return ['<button class="btn" onclick="act(\'settle\', {id:' + b.id + '}, \'Записал\')">' + (b.paid ? 'Доплатили всё' : 'Оплатили всё') + '</button>', '<button class="btn sec" onclick="payForm()">' + (b.paid ? 'Ещё часть' : 'Часть') + '</button>'];
   if (b.balance < 0) return ['<button class="btn" onclick="act(\'settle\', {id:' + b.id + '}, \'Записал\')">Разницу вернул</button>'];
   return [];
 }
@@ -1468,9 +1471,9 @@ function bookingSheet(b) {
     ln('cal', '<b>' + dmw(b.checkIn) + ' → ' + dmw(b.checkOut) + '</b> · ' + b.nights + ' сут.') +
     ln('clock', 'заезд ' + b.checkInTime + ', выезд ' + b.checkOutTime) +
     ln('money', b.price ? money(b.price) + ' × ' + b.nights + (b.extra ? ' + ' + money(b.extra) + ' поздний выезд' : '') + ' = <b>' + money(b.total) + '</b>' : '<span class="warn">цена не указана</span>') +
-    (b.deposit ? ln('lock', 'депозит ' + money(b.deposit) + (b.depositBack ? ' · ' + esc(b.depositBack.toLowerCase()) + (/^(Возвр|Удерж)/.test(b.depositBack) && b.status === 'Оплачено' ? ' · <a onclick="act(\'deposit\', {id:' + b.id + ', undo:true}, \'Отметка о депозите снята\')">исправить</a>' : '') : b.depositHeld ? ' · на руках' : '')) : '') +
+    (b.deposit ? ln('lock', 'депозит ' + money(b.deposit) + (b.depositBack ? ' · ' + esc(b.depositBack.toLowerCase()) + (/^(Возвр|Удерж)/.test(b.depositBack) && b.status === 'Оплачено' ? ' · <a onclick="act(\'deposit\', {id:' + b.id + ', undo:true}, \'Отметка о депозите снята\')">исправить</a>' : '') : b.depositHeld ? ' · ' + (b.balance > 0 ? 'получен · <a onclick="depositGot(' + b.id + ', false)">снять отметку</a>' : 'на руках') : '')) : '') +
     (b.phone ? ln('phone', '<a href="tel:' + esc(b.phone.replace(/\s/g, '')) + '">' + esc(b.phone) + '</a>' + (b.visits ? ' · ' + (b.visits + 1) + '-й раз' : '') + ' · <a onclick="openChat()">написать</a>') : '') +
-    (b.balance > 0 ? ln('wallet', '<span class="warn">оплачено ' + money(b.paid) + ' из ' + money(b.total) + ', осталось ' + money(b.balance) + '</span>' + (b.paidUntil > b.checkIn ? '<br>хватает до <b>' + dmw(b.paidUntil) + '</b> (' + paidNights(b) + ' из ' + b.nights + ' сут.)' : '')) : '') +
+    (b.balance > 0 && b.paid ? ln('wallet', '<span class="warn">оплачено ' + money(b.paid) + ' из ' + money(b.total) + ', осталось ' + money(b.balance) + '</span>' + (b.paidUntil > b.checkIn ? '<br>хватает до <b>' + dmw(b.paidUntil) + '</b> (' + paidNights(b) + ' из ' + b.nights + ' сут.)' : '')) : '') +
     (b.balance < 0 ? ln('wallet', '<span class="warn">вернуть гостю ' + money(-b.balance) + '</span>') : '') +
     (b.midCleans.length ? ln('spark', 'уборка при проживании: ' + b.midCleans.map(dm).join(', ')) : '') +
     (b.comment ? ln('edit', esc(b.comment)) : '') + (b.kept ? ln('wallet', 'удержано при отмене ' + money(b.kept)) : '') +
@@ -1679,7 +1682,11 @@ var PATCH = {
     if (a.status === 'restore' && a.money && !b.kept) { b.status = 'Оплачено'; b.paidSet = true; }
   },
   extendPrice: function (b) { b.extending = true; },
-  deposit: function (b, a) { if (a.undo) { b.depositBack = ''; return; } b.depositHeld = false; b.depositBack = a.returned ? 'Возвращён ' + dm(S.init.today) : 'Удержан'; },
+  deposit: function (b, a) {
+    if (a.got === true) { if (b.status === 'Бронь') { b.status = 'Оплачено'; b.paid = 0; b.paidSet = true; } depositCame(b); return; }
+    if (a.got === false) { if (b.paid) b.depositBack = 'Не получен'; else { b.status = 'Бронь'; b.paidSet = false; } return; }
+    if (a.undo) { b.depositBack = ''; return; } b.depositHeld = false; b.depositBack = a.returned ? 'Возвращён ' + dm(S.init.today) : 'Удержан';
+  },
   changeNights: function (b, a) { b.checkOut = a.to; },
   settle: function (b) { b.paid = b.total; b.paidSet = true; depositCame(b); },
   payPart: function (b, a) {
@@ -1721,11 +1728,12 @@ function payForm() {
   var b = S.booking;
   var now = b.status === 'Оплачено' ? (b.paidSet ? b.paid : b.total) : 0;
   // Про депозит спрашиваем, а не угадываем: иначе после выезда «вернём» деньги, которых не было.
-  var askDep = b.deposit > 0 && (!now || noDeposit(b)), dep = null;
+  var askDep = waitsDeposit(b), dep = null;
   var steps = b.price ? [1, 2, 3, 5, 7].filter(function (n) { return n < b.nights; }) : [];
   openSheet('<h3>Оплата брони #' + b.id + '</h3><div style="color:var(--hint)">' + esc(b.label) + ', ' + dm(b.checkIn) + ' → ' + dm(b.checkOut) + ', ' + b.nights + ' сут. Всего к оплате <b>' + money(b.total) + '</b>' +
-    (b.deposit ? ' + депозит ' + money(b.deposit) + '' : '') + '.</div>' +
-    '<div class="btns"><button class="btn" id="pAll">' + I('check', 18) + (now ? 'Доплатили всё, ' : 'Оплатили всё, ') + money(b.total - now + (b.deposit && (!now || noDeposit(b)) ? b.deposit : 0)) + '</button></div>' +
+    (b.deposit ? ' + депозит ' + money(b.deposit) + (askDep ? '' : ' (уже получен)') : '') + '.</div>' +
+    '<div class="btns"><button class="btn" id="pAll">' + I('check', 18) + (now ? 'Доплатили всё, ' : 'Оплатили всё, ') + money(b.total - now + (askDep ? b.deposit : 0)) + '</button>' +
+    (askDep && b.price ? '<button class="btn sec" id="pDepOnly">Пришёл только депозит, ' + money(b.deposit) + '</button>' : '') + '</div>' +
     (steps.length ? '<label>Добавить сутки</label><div class="btns" style="margin-top:0" id="pQuick">' + steps.map(function (n) {
       return '<button class="btn small sec" data-n="' + n + '">+' + n + ' ' + plural(n, 'сутки', 'суток', 'суток') + '</button>';
     }).join('') + '</div>' : '') +
@@ -1734,23 +1742,25 @@ function payForm() {
     (askDep ? '<label>Депозит ' + money(b.deposit) + ' получен?</label><div class="picks" id="pDep"><button class="pick" data-v="1">Да, сверх этой суммы</button><button class="pick" data-v="">Ещё нет</button></div>' : '') +
     '<div class="s" id="pHint" style="margin:8px 2px 0"></div>' +
     '<div class="btns"><button class="btn sec" id="pSave" disabled>Записать часть</button>' +
-    (now ? '<button class="btn red" id="pZero">Снять оплату</button>' : '') +
+    (b.status === 'Оплачено' ? '<button class="btn red" id="pZero">Снять оплату</button>' : '') +
     '<button class="btn sec" onclick="bookingSheet(S.booking)">Назад</button></div>');
   function hint() {
-    var p = Math.round(Number($('pSum').value) || 0), h;
-    if (p <= 0) h = 'Оплаты нет.';
-    else if (p >= b.total) h = p > b.total ? 'Больше суммы брони на ' + money(p - b.total) + '.' : 'Оплачено полностью.';
+    // Остаток — вместе с депозитом, пока не отмечено, что он пришёл.
+    var p = Math.round(Number($('pSum').value) || 0), h, wait = askDep && !dep ? b.deposit : 0;
+    if (p <= 0) h = askDep || !b.deposit ? 'Оплаты нет.' : 'Пока получен только депозит.';
+    else if (p >= b.total) h = p > b.total ? 'Больше суммы брони на ' + money(p - b.total) + '.' : wait ? 'Проживание оплачено. Осталось ' + money(wait) + ', это депозит.' : 'Оплачено полностью.';
     else {
       var n = b.price ? Math.floor(p / b.price) : 0;
-      h = 'Осталось ' + money(b.total - p) + '.' + (b.price && n ? ' Это ' + n + ' ' + plural(n, 'сутки', 'суток', 'суток') + ' из ' + b.nights + (n ? ', хватает до ' + dmw(iso(addDays(d(b.checkIn), n))) : '') + '.' : '');
+      h = 'Осталось <b>' + money(b.total - p + wait) + '</b>' + (wait ? ', из них депозит ' + money(wait) : '') + '.' + (b.price && n ? ' Это ' + n + ' ' + plural(n, 'сутки', 'суток', 'суток') + ' из ' + b.nights + (n ? ', хватает до ' + dmw(iso(addDays(d(b.checkIn), n))) : '') + '.' : '');
     }
     if (askDep && p > now && p === b.total + b.deposit) h = 'Это вся сумма вместе с депозитом.';
     $('pHint').innerHTML = h;
     $('pSave').disabled = p <= 0 || p === now;
   }
   if (askDep) document.querySelectorAll('#pDep button').forEach(function (q) {
-    q.onclick = function () { haptic(); dep = !!q.dataset.v; document.querySelectorAll('#pDep button').forEach(function (x) { x.classList.toggle('on', x === q); }); };
+    q.onclick = function () { haptic(); dep = !!q.dataset.v; document.querySelectorAll('#pDep button').forEach(function (x) { x.classList.toggle('on', x === q); }); hint(); };
   });
+  if ($('pDepOnly')) $('pDepOnly').onclick = function () { this.disabled = true; depositGot(b.id, true); };
   // «Доплатили сейчас» прибавляется к тому, что уже было; «Всего» можно поправить руками.
   $('pAdd').oninput = function () { $('pSum').value = now + Math.max(0, Math.round(Number($('pAdd').value) || 0)) || ''; hint(); };
   $('pSum').oninput = function () { $('pAdd').value = ''; hint(); };
@@ -1771,7 +1781,7 @@ function payForm() {
     this.disabled = true; save(p, 'Оплата записана', askDep ? dep : undefined);
   };
   $('pAll').onclick = function () { this.disabled = true; save(b.total, 'Оплачено полностью', b.deposit ? true : undefined); };
-  if ($('pZero')) $('pZero').onclick = function () { confirmAsk('Снять отметку об оплате брони #' + b.id + '?').then(function (ok) { if (ok) save(0, 'Оплата снята'); }); };
+  if ($('pZero')) $('pZero').onclick = function () { confirmAsk('Снять отметку об оплате брони #' + b.id + '?' + (b.depositHeld ? ' Депозит тоже станет неполученным.' : '')).then(function (ok) { if (ok) save(0, 'Оплата снята'); }); };
 }
 // «Оплатил» из списков: сразу форма оплаты, бронь уже есть в списке.
 function openPay(id) {
@@ -1816,7 +1826,7 @@ function act(action, args, okText) {
 }
 // Отмена, когда гость уже платил: сколько вернули, столько и запишем, остальное остаётся доходом.
 function cancelForm(b, got) {
-  openSheet('<h3>Отменить бронь #' + b.id + '</h3><div style="color:var(--hint)">' + who(b) + ', ' + esc(b.apt) + ', ' + dm(b.checkIn) + ' → ' + dm(b.checkOut) + '. Гость отдал <b>' + money(got) + '</b>' + (b.depositHeld ? ' вместе с депозитом' : '') + '.</div>' +
+  openSheet('<h3>Отменить бронь #' + b.id + '</h3><div style="color:var(--hint)">' + who(b) + ', ' + esc(b.apt) + ', ' + dm(b.checkIn) + ' → ' + dm(b.checkOut) + '. Гость отдал <b>' + money(got) + '</b>' + (b.depositHeld ? (onlyDeposit(b) ? ', это депозит' : ' вместе с депозитом') : '') + '.</div>' +
     '<label>Сколько вернули гостю, ₸</label><div class="picks" id="cPick"><button class="pick" data-n="' + got + '">Всё, ' + money(got) + '</button><button class="pick" data-n="0">Ничего</button></div>' +
     '<input id="cBack" type="number" inputmode="numeric" placeholder="или своя сумма" style="margin-top:8px"><div class="s" id="cHint" style="margin:8px 2px 0"></div>' +
     '<div class="btns"><button class="btn red" id="cSave" disabled>Отменить бронь</button><button class="btn sec" onclick="bookingSheet(S.booking)">Назад</button></div>');
@@ -1836,7 +1846,7 @@ function setStatus(id, st) {
     var got = (b.paidSet ? b.paid : b.total) + (b.deposit && (!b.depositBack || b.depositBack === 'Удержан') ? b.deposit : 0);
     if (got > 0) { S.booking = b; cancelForm(b, got); return; }
   }
-  if (st === 'restore' && b && b.paid > 0) {
+  if (st === 'restore' && b && (b.paid > 0 || b.paidSet && b.deposit && !b.depositBack)) {
     var have = b.kept || b.paid + (b.deposit && !b.depositBack ? b.deposit : 0);
     confirmAsk('Бронь #' + id + ' вернётся. Деньги гостя, ' + money(have) + ', сейчас у вас?', true).then(function (yes) { if (yes !== null) act('setStatus', { id: id, status: 'restore', money: yes }, 'Бронь возвращена'); });
     return;
@@ -1844,6 +1854,7 @@ function setStatus(id, st) {
   var ask = { pay: 'Отметить бронь #' + id + ' оплаченной?', cancel: 'Отменить бронь #' + id + '?', restore: 'Вернуть бронь #' + id + '?' }[st];
   confirmAsk(ask).then(function (ok) { if (ok) act('setStatus', { id: id, status: st }, { pay: 'Оплата записана', cancel: 'Бронь отменена', restore: 'Бронь возвращена' }[st]); });
 }
+function depositGot(id, got) { act('deposit', { id: id, got: got }, got ? 'Депозит получен' : 'Отметка снята'); }
 function depositMark(id, returned) {
   confirmAsk(returned ? 'Депозит вернул гостю?' : 'Депозит удержан?').then(function (ok) {
     if (!ok) return;
@@ -1917,7 +1928,7 @@ function bookingForm(b, apt, checkIn) {
     '<label>Имя гостя</label><input id="fGuest" autocomplete="off" placeholder="Например, Айгерим" value="' + esc(b ? b.guest || '' : '') + '">' +
     '<label>Телефон гостя</label><input id="fPhone" type="tel" inputmode="tel" placeholder="8 700 123 45 67" value="' + esc(b ? b.phone : '') + '"><div id="fKnown"></div>' +
     (b && b.comment === undefined ? '' : '<label>Заметка</label><input id="fCom" autocomplete="off" placeholder="Например, нужна детская кроватка" value="' + esc(b ? b.comment : '') + '">') +
-    (b ? '' : '<label>Источник</label><input id="fSrc" value="' + esc(st.source) + '"><label class="check"><input type="checkbox" id="fPaid"> Уже оплачено</label>') +
+    (b ? '' : '<label>Источник</label><input id="fSrc" value="' + esc(st.source) + '"><label class="check"><input type="checkbox" id="fDepGot"' + (S.init.depositFirst ? ' checked' : '') + '> Депозит получен</label><label class="check"><input type="checkbox" id="fPaid"> Проживание оплачено</label>') +
     '<div class="sum" id="fSum"></div>' +
     '<div class="btns"><button class="btn" id="fSave">' + (b ? 'Сохранить' : 'Записать бронь') + '</button></div>');
   function sum() {
@@ -1975,6 +1986,8 @@ function bookingForm(b, apt, checkIn) {
   ['fIn', 'fOut', 'fPrice'].forEach(function (id) { $(id).oninput = function () { if ($('fIn').value && $('fOut').value) sum(); }; });
   $('fIn').onchange = function () { if (!this.value) return; if ($('fOut').value <= $('fIn').value) $('fOut').value = iso(addDays(d($('fIn').value), 1)); sum(); recheck(); };
   $('fOut').onchange = function () { if (this.value) { sum(); recheck(); } };
+  // Оплатили проживание — обычно вместе с депозитом; если нет, галочку можно снять.
+  if (!b) $('fPaid').onchange = function () { if (this.checked) $('fDepGot').checked = true; };
   sum(); recheck();
   $('fSave').onclick = function () {
     var args = { checkIn: $('fIn').value, checkOut: $('fOut').value, price: $('fPrice').value, deposit: $('fDep').value,
@@ -1992,7 +2005,7 @@ function bookingForm(b, apt, checkIn) {
     }
     if (clash) args.force = true;
     if (b) { args.id = b.id; act('editBooking', args, 'Бронь изменена'); return; }
-    args.apt = $('fApt').value; args.source = $('fSrc').value; args.paid = $('fPaid').checked;
+    args.apt = $('fApt').value; args.source = $('fSrc').value; args.paid = $('fPaid').checked; args.depositPaid = $('fDepGot').checked;
     // Новая бронь: окно закрывается сразу. Если даты заняты — форма откроется снова с тем же текстом.
     bg('createBooking', args, '', { name: 'бронь ' + args.apt + ', ' + dm(args.checkIn) + '–' + dm(args.checkOut) + (args.guest ? ', ' + args.guest : ''), done: function (nb) {
       if (!nb) { toast('Бронь записана'); return; }
@@ -2001,7 +2014,7 @@ function bookingForm(b, apt, checkIn) {
     }, undo: function () {
       bookingForm(null, args.apt, args.checkIn);
       $('fOut').value = args.checkOut; $('fPrice').value = args.price; $('fDep').value = args.deposit; $('fPhone').value = args.phone; $('fGuest').value = args.guest;
-      $('fInT').value = args.checkInTime; $('fOutT').value = args.checkOutTime; $('fSrc').value = args.source; $('fPaid').checked = args.paid; if ($('fCom')) $('fCom').value = args.comment || '';
+      $('fInT').value = args.checkInTime; $('fOutT').value = args.checkOutTime; $('fSrc').value = args.source; $('fPaid').checked = args.paid; $('fDepGot').checked = args.depositPaid; if ($('fCom')) $('fCom').value = args.comment || '';
       $('fPrice').oninput();
     } });
   };
