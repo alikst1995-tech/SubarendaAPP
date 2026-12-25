@@ -1272,7 +1272,7 @@ function kaspiSend(field, b) {
 // «Новая бронь» → «Ссылка для оплаты»: брони ещё нет, поэтому в тексте только депозит. Открывается внутри формы, введённое остаётся.
 function depositAsk() {
   var sum = money(S.booking.askSum).replace(/\u00a0/g, ' ');
-  return 'Здравствуйте! Чтобы забронировать квартиру, внесите, пожалуйста, депозит ' + sum + '. Вернём его после выезда.\n\n' + kaspiLines(S.booking.askSum, 'депозит', { apt: '' });
+  return 'Чтобы забронировать квартиру, внесите, пожалуйста, депозит ' + sum + '. Вернём его после выезда.\n\n' + kaspiLines(S.booking.askSum, 'депозит', { apt: '' });
 }
 function askToggle() {
   haptic();
