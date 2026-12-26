@@ -90,7 +90,7 @@ textarea { min-height: 140px; resize: vertical; }
 input, textarea { caret-color: var(--accent); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .check { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--text); font-size: 15px; text-transform: none; letter-spacing: 0; font-weight: 600; }
-.check input { width: 20px; height: 20px; -webkit-appearance: auto; appearance: auto; accent-color: var(--accent); }
+.check input { flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 0; background: none; -webkit-appearance: auto; appearance: auto; accent-color: var(--accent); }
 .sum { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 /* Шахматка */
 .cal-wrap { overflow: auto; background: var(--card); border-radius: var(--r); margin: 10px 0; box-shadow: var(--shadow); max-height: 70vh; }
@@ -1290,14 +1290,16 @@ function askDraw() {
 }
 // Пока Ali в WhatsApp, телефон может выгрузить приложение: начатую бронь держим в памяти телефона.
 var FORM = { apt: 'fApt', checkIn: 'fIn', checkOut: 'fOut', price: 'fPrice', deposit: 'fDep', phone: 'fPhone', guest: 'fGuest', checkInTime: 'fInT', checkOutTime: 'fOutT', source: 'fSrc', comment: 'fCom' };
-function formRead() { var r = { at: Date.now(), receipt: S.receipt, paid: $('fPaid').checked, depositPaid: $('fDepGot').checked }; Object.keys(FORM).forEach(function (k) { r[k] = $(FORM[k]).value; }); return r; }
+function formRead() { var r = { at: Date.now(), receipt: S.receipt, depHand: S.depHand, paid: $('fPaid').checked, depositPaid: $('fDepGot').checked }; Object.keys(FORM).forEach(function (k) { r[k] = $(FORM[k]).value; }); return r; }
 function formFill(r) {
   Object.keys(FORM).forEach(function (k) { if (r[k] !== undefined) $(FORM[k]).value = r[k]; });
   $('fPaid').checked = !!r.paid; $('fDepGot').checked = !!r.depositPaid;
-  S.receipt = r.receipt || null; receiptDraw();
+  S.receipt = r.receipt || null; S.depHand = r.depHand === undefined ? null : r.depHand; receiptDraw();
   $('fPrice').oninput();
 }
-// Скриншот оплаты: без него новую бронь с депозитом не записать (правило Ali, RECEIPT_FIRST в Config.gs).
+// Депозит новой брони: подходящий скриншот ставит отметку сам, либо Ali отмечает «Депозит получен» рукой (26.12.2026). Без отметки
+// бронь не записать (RECEIPT_FIRST в Config.gs). Когда появятся менеджеры, рукой отмечать им будет нельзя.
+// S.depHand: null — решает скриншот, true/false — отметили или сняли рукой.
 // Читается только то, что написано на картинке: пришли ли деньги в Kaspi, приложение не знает и так не пишет.
 function receiptDep() { return Math.round(Number($('fDep').value) || 0); }
 function receiptProblem(r) {
@@ -1310,6 +1312,7 @@ function receiptProblem(r) {
 }
 function receiptOk() {
   if (!S.init.receiptFirst || !receiptDep()) return true;
+  if (S.depHand !== null) return S.depHand;
   var r = S.receipt;
   return !!r && (!receiptProblem(r) || r.okFor === receiptDep());
 }
@@ -1317,15 +1320,15 @@ function receiptDraw() {
   if (!$('fRcBox')) return;
   var r = S.receipt, dep = receiptDep(), bad = r && receiptProblem(r);
   $('fRcBox').style.display = dep ? '' : 'none';
-  $('fDepGot').checked = !!dep && !!r && receiptOk();
-  $('fRcNote').innerHTML = !r ? '<div class="s" style="margin:6px 2px 0">Без скриншота бронь не запишется.</div>' :
+  $('fDepGot').checked = !!dep && receiptOk();
+  $('fRcNote').innerHTML = !r ? '<div class="s" style="margin:6px 2px 0">Скриншота нет? Отметь ниже «Депозит получен».</div>' :
     '<div class="note' + (bad && !receiptOk() ? ' bad' : '') + '">' + (bad ? esc(bad) + (receiptOk() ? '. Ты подтвердил сам.' : '.') : 'На скриншоте ' + money(r.amount) + (r.date ? ', ' + dm(r.date) : '') + (r.to ? ', получатель ' + esc(r.to) : '') + '. Сходится с депозитом.') + '</div>' +
-    (bad && !receiptOk() ? '<div class="btns"><button class="btn small sec" onclick="S.receipt.okFor = receiptDep(); receiptDraw()">Всё верно, принять</button></div>' : '');
+    (bad && !receiptOk() ? '<div class="btns"><button class="btn small sec" onclick="S.receipt.okFor = receiptDep(); S.depHand = null; receiptDraw()">Всё верно, принять</button></div>' : '');
 }
 function receiptRead() {
   var f = this.files[0], me = $('fRcNote');
   if (!f) return;
-  S.receipt = null; receiptDraw();
+  S.receipt = null; if (!S.depHand) S.depHand = null; receiptDraw();
   me.innerHTML = '<div class="note wait">Читаю скриншот…</div>';
   fileData(f).then(function (data) { return api('readReceipt', { file: data }, true); }).catch(function (e) { return { amount: 0, err: e && e.message || 'нет связи' }; }).then(function (r) {
     if ($('fRcNote') !== me) return; // форму уже закрыли
@@ -2047,7 +2050,7 @@ function bookingForm(b, apt, checkIn) {
     '<label>Имя гостя</label><input id="fGuest" autocomplete="off" placeholder="Например, Айгерим" value="' + esc(b ? b.guest || '' : '') + '">' +
     '<label>Телефон гостя</label><input id="fPhone" type="tel" inputmode="tel" placeholder="8 700 123 45 67" value="' + esc(b ? b.phone : '') + '"><div id="fKnown"></div>' +
     (b && b.comment === undefined ? '' : '<label>Заметка</label><input id="fCom" autocomplete="off" placeholder="Например, нужна детская кроватка" value="' + esc(b ? b.comment : '') + '">') +
-    (b ? '' : '<label>Источник</label><input id="fSrc" value="' + esc(st.source) + '"><label class="check"><input type="checkbox" id="fDepGot"' + (S.init.receiptFirst ? ' disabled' : S.init.depositFirst ? ' checked' : '') + '> Депозит получен</label><label class="check"><input type="checkbox" id="fPaid"> Проживание оплачено</label>') +
+    (b ? '' : '<label>Источник</label><input id="fSrc" value="' + esc(st.source) + '"><label class="check"><input type="checkbox" id="fDepGot"' + (!S.init.receiptFirst && S.init.depositFirst ? ' checked' : '') + '> Депозит получен</label><label class="check"><input type="checkbox" id="fPaid"> Проживание оплачено</label>') +
     '<div class="sum" id="fSum"></div>' +
     '<div class="btns"><button class="btn" id="fSave">' + (b ? 'Сохранить' : 'Записать бронь') + '</button></div>');
   function sum() {
@@ -2107,7 +2110,8 @@ function bookingForm(b, apt, checkIn) {
   $('fOut').onchange = function () { if (this.value) { sum(); recheck(); } };
   // Оплатили проживание — обычно вместе с депозитом; если нет, галочку можно снять.
   if (!b) {
-    S.receipt = null;
+    S.receipt = null; S.depHand = null;
+    if (S.init.receiptFirst) $('fDepGot').onchange = function () { S.depHand = this.checked; receiptDraw(); };
     $('fPaid').onchange = function () { if (this.checked && !S.init.receiptFirst) $('fDepGot').checked = true; };
     $('fDep').oninput = function () { if ($('fAsk').innerHTML) askDraw(); receiptDraw(); };
     if ($('fRc')) $('fRc').onchange = receiptRead;
@@ -2123,7 +2127,7 @@ function bookingForm(b, apt, checkIn) {
     if (args.checkOut <= args.checkIn) { toast('Выезд должен быть позже заезда'); return; }
     if ($('fCom')) args.comment = $('fCom').value.trim();
     var clash = document.querySelector('#fBusy .bad');
-    if (!b && !receiptOk()) { toast(S.receipt ? 'Проверь скриншот оплаты: сумма не сошлась' : 'Сначала загрузи скриншот оплаты депозита', 3500); $('fRcBox').scrollIntoView({ block: 'center' }); return; }
+    if (!b && !receiptOk()) { toast(S.receipt ? 'Проверь скриншот или отметь «Депозит получен»' : 'Загрузи скриншот оплаты или отметь «Депозит получен»', 3500); $('fRcBox').scrollIntoView({ block: 'center' }); return; }
     if (clash && !args.force && this.dataset.force !== '1') {
       var btn = this;
       confirmAsk(clash.textContent + '. Всё равно записать?').then(function (ok) { if (ok) { btn.dataset.force = '1'; btn.onclick(); btn.dataset.force = ''; } });
@@ -2143,7 +2147,7 @@ function bookingForm(b, apt, checkIn) {
       bookingForm(null, args.apt, args.checkIn);
       $('fOut').value = args.checkOut; $('fPrice').value = args.price; $('fDep').value = args.deposit; $('fPhone').value = args.phone; $('fGuest').value = args.guest;
       $('fInT').value = args.checkInTime; $('fOutT').value = args.checkOutTime; $('fSrc').value = args.source; $('fPaid').checked = args.paid; $('fDepGot').checked = args.depositPaid; if ($('fCom')) $('fCom').value = args.comment || '';
-      S.receipt = args.receipt || null; receiptDraw();
+      S.receipt = args.receipt || null; S.depHand = args.depositPaid ? true : null; receiptDraw();
       $('fPrice').oninput();
     } });
   };
