@@ -187,9 +187,9 @@ nav button { font-size: 10px; }
 var tg = window.Telegram && Telegram.WebApp;
 var qs = new URLSearchParams(location.search);
 // Адрес API (веб-приложение Apps Script бота) приходит в ссылке: ?api=https://script.google.com/.../exec
-var API = qs.get('api') || localStorage.getItem('api') || '';
-if (qs.get('api')) localStorage.setItem('api', API);
-var OTHER = qs.get('other'), OTHER_NAME = qs.get('otherName');
+var API = [qs.get('api'), localStorage.getItem('api')].filter(function (u) { return /^https:\/\/script\.google\.com\/macros\/s\/(AKfycbxVFndwkDlC|AKfycbyFL87lSVup|AKfycbyPjt_YP48d|AKfycbxUZsHB90GH)[\w-]+\/exec$/.test(u || ''); })[0] || ''; // только свои боты, чужой адрес не берём
+if (API) localStorage.setItem('api', API); else localStorage.removeItem('api');
+var OTHER = /^https:\/\/t\.me\//.test(qs.get('other') || '') ? qs.get('other') : '', OTHER_NAME = qs.get('otherName');
 var S = { tab: 'today', init: null, calFrom: null, month: null, moneyTab: 'expenses', cleanDay: null };
 var $ = function (id) { return document.getElementById(id); };
 var MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];

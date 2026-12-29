@@ -395,7 +395,9 @@ var store = { get: function (k) { try { return localStorage.getItem(k); } catch 
 var API = window.BOOT && BOOT.api || new URLSearchParams(location.search).get('api') || '';
 // Ссылка могла прийти закодированной лишний раз (например, из настроек Main App): раскодируем до https://…
 for (var di = 0; di < 3 && API && !/^https?:\/\//.test(API); di++) { try { API = decodeURIComponent(API); } catch (e) { break; } }
-if (!/^https:\/\/script\.google\.com\//.test(API)) API = '';
+// Только свои боты (начало deploymentId из tenants/<клиент>/tenant.json; новому клиенту добавить сюда): чужой адрес в ссылке
+// подсунул бы странице свои данные и код.
+if (!/^https:\/\/script\.google\.com\/macros\/s\/(AKfycbxVFndwkDlC|AKfycbyFL87lSVup|AKfycbyPjt_YP48d|AKfycbxUZsHB90GH)[\w-]+\/exec$/.test(API)) API = '';
 // Запомнили адрес при прошлом запуске — пригодится, если иконку на экране «Домой» открыли без него.
 try { if (API) localStorage.setItem('api2', API); else API = localStorage.getItem('api2') || ''; } catch (e) {}
 var S = { tab: 'today', init: null, calFrom: null, month: null, moneyTab: 'cash', guestTab: 'now', cleanDay: null };

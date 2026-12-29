@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <title>Квартиры посуточно в Астане</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap">
 <style>
@@ -135,7 +136,7 @@ function vLoad() { return '<div class="page" style="padding-top:128px"><div clas
 function vOff() { return '<div class="page stack" style="padding-top:96px"><h2>Онлайн-бронь сейчас закрыта</h2><p>Напишите нам в WhatsApp, подберём квартиру на ваши даты.</p></div>'; }
 function vHome() {
   var n = S.a && S.b ? gap(S.a, S.b) : 0;
-  return '<div class="hero"><div class="wrap"><h1>Квартира на ваши даты</h1><p>Выберите дни, оплатите через Kaspi и получите адрес и код прямо здесь.</p></div>' + sky() + '</div>' +
+  return '<div class="hero"><div class="wrap"><h1>Квартира на ваши даты</h1><p>Выберите дни и оплатите через Kaspi. В день заезда здесь появятся адрес и код.</p></div>' + sky() + '</div>' +
     '<div class="wrap"><div class="glass"><div class="two"><button class="when' + (!S.b && !S.a ? ' on' : '') + '" id="wa"><span>Заезд с ' + esc(I.checkIn) + '</span><b>' + (S.a ? dmw(S.a) : 'Выберите день') + '</b></button><button class="when' + (S.a && !S.b ? ' on' : '') + '" id="wb"><span>Выезд до ' + esc(I.checkOut) + '</span><b>' + (S.b ? dmw(S.b) : S.a ? 'Выберите день' : 'Потом выезд') + '</b></button></div>' + calendar() + '</div>' +
     '<section style="padding-top:48px" id="list"><h2>' + (n ? 'На ' + nights(n) + ', ' + dm(S.a) + ' – ' + dm(S.b) : 'Наши квартиры') + '</h2><div class="apts">' + aptCards() + '</div></section>' +
     '<footer class="s">Депозит ' + money(I.deposit) + ' возвращаем после выезда. Заезд с ' + esc(I.checkIn) + ', выезд до ' + esc(I.checkOut) + '.</footer></div>';
@@ -174,15 +175,17 @@ function vForm() {
 }
 function head(t, p) { return '<div><h2>' + t + '</h2>' + (p ? '<p style="margin-top:8px">' + p + '</p>' : '') + '</div>'; }
 function mine() { return '<p class="s">Заявка #' + R.id + ': ' + esc(R.title) + ', ' + dm(R.checkIn) + ' – ' + dm(R.checkOut) + '</p>'; }
+// Ссылка на оплату ведёт только на Kaspi, что бы ни пришло.
+function kaspi(u) { return /^https:\/\/([\w-]+\.)*kaspi\.kz\//i.test(u) ? u : ''; }
 function payPart(late) {
-  return '<div><div class="step"><b>1</b><div class="stack"><h3>Оплатите в Kaspi</h3><div class="sum"><span>' + money(R.sum) + '</span><button id="copy">Скопировать</button></div><p class="s">' + money(R.total) + ' за проживание и ' + money(R.deposit) + ' депозит. Сумму введите сами.</p><a class="btn sun" href="' + esc(R.payLink) + '" target="_blank" rel="noopener">Открыть Kaspi</a></div></div>' +
-    '<div class="step"><b>2</b><div class="stack"><h3>Пришлите чек и документ</h3>' + fileBox('receipt', 'Чек из Kaspi') + fileBox('doc', 'Удостоверение') + '<div class="err" id="err" role="alert"></div><button class="btn" id="send">Отправить на проверку</button></div></div></div>' + (late ? '' : '<button class="btn sec" id="drop">Отменить заявку</button>') + mine();
+  return '<div>' + (late ? '' : '<div class="step"><b>1</b><div class="stack"><h3>Оплатите в Kaspi</h3><div class="sum"><span>' + money(R.sum) + '</span><button id="copy">Скопировать</button></div><p class="s">' + money(R.total) + ' за проживание и ' + money(R.deposit) + ' депозит. Сумму введите сами.</p><a class="btn sun" href="' + esc(kaspi(R.payLink)) + '" target="_blank" rel="noopener">Открыть Kaspi</a></div></div>') +
+    '<div class="step"><b>' + (late ? 1 : 2) + '</b><div class="stack"><h3>Пришлите чек и документ</h3>' + fileBox('receipt', 'Чек из Kaspi') + fileBox('doc', 'Удостоверение') + '<div class="err" id="err" role="alert"></div><button class="btn" id="send">Отправить на проверку</button></div></div></div>' + (late ? '' : '<button class="btn sec" id="drop">Отменить заявку</button>') + mine();
 }
 function fileBox(id, t) { var f = S[id]; return '<label class="file' + (f ? ' on' : '') + '"><span>' + t + '</span><input type="file" id="' + id + '" accept="image/*,application/pdf"><span id="' + id + 'N">' + (f ? '✓ ' + esc(f.name) : 'выбрать файл') + '</span></label>'; }
 function vPay() { return '<div class="page stack">' + head('Даты за вами') + '<div class="timer"><b id="left">30:00</b><span>осталось, чтобы оплатить и прислать чек</span></div>' + payPart(false) + '</div>'; }
-function vGone() { return '<div class="page stack">' + head('Время вышло', 'Мы больше не держим эти даты.') + '<button class="btn" id="again">Выбрать даты заново</button><div>' + head('Уже оплатили?', 'Пришлите чек, мы проверим. Если даты успели занять, вернём деньги полностью.') + '</div>' + payPart(true) + '</div>'; }
-function vCheck() { return '<div class="page stack"><div class="wait"></div>' + head('Проверяем оплату', 'Как только хозяин подтвердит, здесь появятся адрес и код. Страницу можно закрыть и открыть снова.') + bill({ price: R.price, n: gap(R.checkIn, R.checkOut), total: R.total, deposit: R.deposit }) + mine() + '</div>'; }
-function vOk() { return '<div class="page stack">' + head('Бронь подтверждена', esc(R.title) + ', ' + dmw(R.checkIn) + ' – ' + dmw(R.checkOut)) + '<div class="guide" id="guide">' + esc(R.guide) + '</div><button class="btn" id="copyG">Скопировать</button><p class="s">Никому не передавайте эту ссылку: по ней видны адрес и код.</p>' + mine() + '</div>'; }
+function vGone() { return '<div class="page stack">' + head('Время вышло', 'Мы больше не держим эти даты. Пожалуйста, не платите по этой заявке.') + '<button class="btn" id="again">Выбрать даты заново</button><div>' + head('Уже оплатили?', 'Пришлите чек, мы проверим. Если даты успели занять, вернём деньги полностью.') + '</div>' + payPart(true) + '</div>'; }
+function vCheck() { return '<div class="page stack"><div class="wait"></div>' + head('Проверяем оплату', 'Ответ хозяина появится здесь, а адрес и код — в день заезда. Страницу можно закрыть и открыть снова.') + bill({ price: R.price, n: gap(R.checkIn, R.checkOut), total: R.total, deposit: R.deposit }) + mine() + '</div>'; }
+function vOk() { return '<div class="page stack">' + head('Бронь подтверждена', esc(R.title) + ', ' + dmw(R.checkIn) + ' – ' + dmw(R.checkOut)) + (R.guide ? '<div class="guide" id="guide">' + esc(R.guide) + '</div><button class="btn" id="copyG">Скопировать</button>' : '<div class="guide" id="soon">' + esc(R.wait) + '</div>') + '<p class="s">Сохраните эту страницу и никому не передавайте ссылку: по ней видны адрес и код.</p>' + mine() + '</div>'; }
 function vNo() { return '<div class="page stack">' + head('Не получилось подтвердить', 'Хозяин не смог подтвердить бронь. Если деньги пришли, их вернут полностью.') + mine() + '<button class="btn" id="again">Выбрать другие даты</button></div>'; }
 function vClosed() { return '<div class="page stack">' + head('Бронь отменена', 'Если это ошибка, напишите нам в WhatsApp.') + mine() + '<button class="btn" id="again">Выбрать даты заново</button></div>'; }
 function vPast() { return '<div class="page stack">' + head('Спасибо, что жили у нас', 'Будем рады видеть вас снова.') + '<button class="btn" id="again">Выбрать новые даты</button></div>'; }
@@ -197,7 +200,7 @@ function show(r) {
 }
 function restart() { mem.set(''); try { history.replaceState(null, '', location.pathname); } catch (e) {} R = null; S = { view: 'load', name: S.name, phone: S.phone, agree: S.agree }; draw(); start(true); }
 function poll() {
-  var t = setInterval(function () { if (!document.hidden) api('status', { token: R.token }).then(function (r) { if (r.state !== S.view) show(r); }).catch(function () {}); }, 20000);
+  var t = setInterval(function () { if (!document.hidden) api('status', { token: R.token }).then(function (r) { if (r.state !== S.view || r.guide !== R.guide || r.wait !== R.wait) show(r); }).catch(function () {}); }, 20000);
   TIMERS.push(t);
 }
 function copy(text, b) { if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { b.textContent = 'Скопировано'; }, function () {}); }
@@ -213,7 +216,7 @@ function shrink(f) {
 }
 function payAfter() {
   ['receipt', 'doc'].forEach(function (id) { $(id).onchange = function () { S[id] = this.files[0] || null; var n = $(id + 'N'); n.textContent = S[id] ? '✓ ' + S[id].name : 'выбрать файл'; n.parentNode.classList.toggle('on', !!S[id]); }; });
-  $('copy').onclick = function () { copy(String(R.sum), this); };
+  if ($('copy')) $('copy').onclick = function () { copy(String(R.sum), this); };
   if ($('drop')) $('drop').onclick = function () { api('cancel', { token: R.token }).catch(function () {}).then(restart); };
   $('send').onclick = function () {
     var b = this;
@@ -257,13 +260,14 @@ var AFTER = {
     tick(); TIMERS.push(setInterval(tick, 1000));
   },
   gone: payAfter, check: poll,
-  ok: function () { $('copyG').onclick = function () { copy(R.guide, this); }; },
+  ok: function () { if ($('copyG')) $('copyG').onclick = function () { copy(R.guide, this); }; poll(); },
   no: function () { $('again').onclick = restart; }, closed: function () { $('again').onclick = restart; }, past: function () { $('again').onclick = restart; }
 };
 function start(clean) {
   var m = /^#t=([0-9a-f]{32})$/.exec(location.hash), t = clean ? '' : m ? m[1] : mem.get();
   (t ? api('status', { token: t }) : Promise.reject(new Error('')))
-    .then(show, function (e) { if (/связи/.test(e.message)) throw e; if (t) mem.set(''); return api('info').then(function (i) { I = i; go(i.on ? 'home' : 'off'); }); })
+    .then(show, function (e) { if (t && !/не найдена/.test(e.message)) throw e; if (t) mem.set(''); // сбой связи или сервера: код заявки не теряем
+      return api('info').then(function (i) { I = i; go(i.on ? 'home' : 'off'); }); })
     .catch(function (e) { $('app').innerHTML = '<div class="page stack" style="padding-top:96px"><h2>Страница не открылась</h2><p>' + esc(e.message) + '</p><button class="btn" onclick="location.reload()">Попробовать ещё раз</button></div>'; });
 }
 draw(); start();
