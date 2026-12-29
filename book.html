@@ -9,12 +9,12 @@
 <title>Квартиры посуточно в Астане</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap">
 <style>
-/* Отступы кратны 8, размеры шрифта: 14, 16, 20, 28, 40. */
+/* Отступы кратны 8, размеры шрифта: 14, 16, 20, 28, 32, 40. */
 :root { color-scheme: light; --ink: #15183a; --soft: #5d6285; --line: #dfe2f0; --pale: #f1f3fb; --sun: #ff9f43; --night: #1b1d4d; --bad: #c22f3d; --ok: #0d7a4f; }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: #fff; color: var(--ink); font: 16px/24px Onest, -apple-system, system-ui, Roboto, sans-serif; }
 h1, h2, h3, p { margin: 0; }
-h1 { font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-size: 32px; line-height: 36px; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
 h2 { font-size: 28px; line-height: 32px; font-weight: 800; letter-spacing: -.02em; }
 h3 { font-size: 20px; line-height: 24px; font-weight: 700; }
 small, .s { font-size: 14px; line-height: 20px; color: var(--soft); }
@@ -24,7 +24,7 @@ small, .s { font-size: 14px; line-height: 20px; color: var(--soft); }
 .hero .wrap { position: relative; }
 .hero p { margin-top: 16px; max-width: 32em; font-size: 16px; color: #e3e3fb; }
 .glass { position: relative; margin-top: -136px; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 24px; box-shadow: 0 16px 48px rgba(27,29,77,.24); padding: 16px; }
-@media (min-width: 720px) { .hero { padding-top: 88px; } h1 { font-size: 56px; line-height: 60px; } .glass { padding: 24px; max-width: 480px; } }
+@media (min-width: 720px) { .hero { padding-top: 88px; } h1 { font-size: 56px; line-height: 60px; max-width: 14em; } .glass { padding: 24px; max-width: 480px; } }
 button, input { font: inherit; color: inherit; }
 .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 8px 24px; border: 0; border-radius: 16px; background: var(--night); color: #fff; font-weight: 700; text-decoration: none; text-align: center; cursor: pointer; }
 .btn.sun { background: var(--sun); color: #2a1500; }
@@ -50,7 +50,25 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .apt .body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .apt .cost { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: auto; padding-top: 8px; }
 .apt .cost b { font-size: 20px; line-height: 24px; display: block; white-space: nowrap; } .apt .cost .btn { width: auto; min-height: 48px; padding: 8px 24px; }
-.apt.off { opacity: .56; }
+.apt.off .pics, .apt.off h3 { opacity: .56; }
+.shots { position: relative; background: var(--night); }
+.shots .pics img { cursor: zoom-in; }
+.shots .bar { position: absolute; inset: auto 0 0 0; padding: 40px 8px 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: linear-gradient(transparent, rgba(12,13,40,.64)); pointer-events: none; }
+.dots { display: flex; gap: 6px; } .dots i { width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: .48; } .dots i.on { opacity: 1; transform: scale(1.4); }
+.all { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 16px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; pointer-events: auto; } .all svg, .view svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Фото во весь экран */
+.view { position: fixed; inset: 0; z-index: 9; background: #0c0d22; color: #fff; touch-action: pan-x; overscroll-behavior: contain; user-select: none; -webkit-user-select: none; }
+.view .roll { display: flex; height: 100%; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-x; } .view .roll::-webkit-scrollbar { display: none; }
+.view .roll div { flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; padding: calc(64px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom)); touch-action: pan-x; }
+.view img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-touch-callout: none; }
+.view .num { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: 16px; line-height: 48px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.view button { position: absolute; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; cursor: pointer; }
+.view .x { top: calc(8px + env(safe-area-inset-top)); right: 8px; }
+.view .prev, .view .next { display: none; top: 50%; margin-top: -24px; } .view .prev { left: 16px; } .view .next { right: 16px; } .view button:disabled { opacity: .24; cursor: default; }
+@media (hover: hover) and (pointer: fine) { .view .prev, .view .next { display: grid; } .view .roll div { padding-left: 80px; padding-right: 80px; } }
+html.still { overflow: hidden; }
+.how { display: grid; gap: 24px; margin: 24px 0 0; padding: 0; list-style: none; } .how li { display: grid; grid-template-columns: 32px 1fr; gap: 16px; } .how b { width: 32px; height: 32px; border-radius: 50%; background: var(--sun); color: #2a1500; text-align: center; line-height: 32px; } .how p { margin-top: 4px; }
+@media (min-width: 720px) { .how { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .pics { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; aspect-ratio: 4 / 3; background: var(--night); scrollbar-width: none; }
 .pics img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; } .pics svg { width: 100%; height: 100%; }
 label { display: block; font-weight: 500; }
@@ -79,7 +97,7 @@ footer { padding: 48px 0 64px; }
 <div id="app"></div>
 <script>
 'use strict';
-window.BOOT = { api: 'https://script.google.com/macros/s/AKfycbxVFndwkDlCwVBbH3OdO2nhpBSkEJ_Q7k-nu0U818v8tHzvH3WZt60SJIAO14ul06OZFQ/exec' };
+window.BOOT = { api: 'https://script.google.com/macros/s/AKfycbxVFndwkDlCwVBbH3OdO2nhpBSkEJ_Q7k-nu0U818v8tHzvH3WZt60SJIAO14ul06OZFQ/exec', name: 'Day Apart', title: 'Добро пожаловать в апартаменты Day Apart', text: 'Квартиры посуточно в ЖК Highvill. Выберите даты, посмотрите фото и забронируйте онлайн.' };
 var API = window.BOOT.api, I = null, S = { view: 'load' }, R = null, TIMERS = [];
 var MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'], MONTH = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'], WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 function $(id) { return document.getElementById(id); }
@@ -90,6 +108,7 @@ function add(s, n) { var t = d(s); t.setDate(t.getDate() + n); return iso(t); }
 function gap(a, b) { return Math.round((d(b) - d(a)) / 864e5); }
 function dm(s) { var t = d(s); return t.getDate() + ' ' + MON[t.getMonth()]; }
 function dmw(s) { return dm(s) + ', ' + WD[d(s).getDay()]; }
+function range(a, b) { return (a.slice(0, 7) === b.slice(0, 7) ? d(a).getDate() + '–' : dm(a) + ' – ') + dm(b); }
 function money(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0₸'; }
 function nights(n) { var a = n % 10, b = n % 100; return n + ' ' + (a === 1 && b !== 11 ? 'ночь' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'ночи' : 'ночей'); }
 var mem = { get: function () { try { return localStorage.getItem('request'); } catch (e) { return null; } }, set: function (v) { try { if (v) localStorage.setItem('request', v); else localStorage.removeItem('request'); } catch (e) {} } };
@@ -136,9 +155,9 @@ function vLoad() { return '<div class="page" style="padding-top:128px"><div clas
 function vOff() { return '<div class="page stack" style="padding-top:96px"><h2>Онлайн-бронь сейчас закрыта</h2><p>Напишите нам в WhatsApp, подберём квартиру на ваши даты.</p></div>'; }
 function vHome() {
   var n = S.a && S.b ? gap(S.a, S.b) : 0;
-  return '<div class="hero"><div class="wrap"><h1>Квартира на ваши даты</h1><p>Выберите дни и оплатите через Kaspi. В день заезда здесь появятся адрес и код.</p></div>' + sky() + '</div>' +
-    '<div class="wrap"><div class="glass"><div class="two"><button class="when' + (!S.b && !S.a ? ' on' : '') + '" id="wa"><span>Заезд с ' + esc(I.checkIn) + '</span><b>' + (S.a ? dmw(S.a) : 'Выберите день') + '</b></button><button class="when' + (S.a && !S.b ? ' on' : '') + '" id="wb"><span>Выезд до ' + esc(I.checkOut) + '</span><b>' + (S.b ? dmw(S.b) : S.a ? 'Выберите день' : 'Потом выезд') + '</b></button></div>' + calendar() + '</div>' +
-    '<section style="padding-top:48px" id="list"><h2>' + (n ? 'На ' + nights(n) + ', ' + dm(S.a) + ' – ' + dm(S.b) : 'Наши квартиры') + '</h2><div class="apts">' + aptCards() + '</div></section>' +
+  return '<div class="hero"><div class="wrap"><h1>' + esc(window.BOOT.title || 'Квартира на ваши даты') + '</h1><p>' + esc(window.BOOT.text || 'Выберите даты, посмотрите фото и забронируйте онлайн.') + '</p></div>' + sky() + '</div>' +
+    '<div class="wrap"><div class="glass"><div class="two"><button class="when' + (!S.b && !S.a ? ' on' : '') + '" id="wa"><span>Заезд с ' + esc(I.checkIn) + '</span><b>' + (S.a ? dmw(S.a) : 'Выберите день') + '</b></button><button class="when' + (S.a && !S.b ? ' on' : '') + '" id="wb"><span>Выезд до ' + esc(I.checkOut) + '</span><b>' + (S.b ? dmw(S.b) : S.a ? 'Выберите день' : 'Сначала заезд') + '</b></button></div>' + calendar() + '</div>' +
+    '<section style="padding-top:48px" id="list"><h2>' + (n ? range(S.a, S.b) + ', ' + nights(n) : 'Наши квартиры') + '</h2><div class="apts">' + aptCards() + '</div></section>' + how() +
     '<footer class="s">Депозит ' + money(I.deposit) + ' возвращаем после выезда. Заезд с ' + esc(I.checkIn) + ', выезд до ' + esc(I.checkOut) + '.</footer></div>';
 }
 function calendar() {
@@ -154,14 +173,67 @@ function calendar() {
   return '<div class="cal"><div class="top"><button id="mp" aria-label="Прошлый месяц"' + (S.m <= I.today.slice(0, 7) ? ' disabled' : '') + '>‹</button><span>' + MONTH[m] + ' ' + y + '</span><button id="mn" aria-label="Следующий месяц"' + (S.m >= last.slice(0, 7) ? ' disabled' : '') + '>›</button></div><div class="grid">' + h + '</div></div>';
 }
 var WDS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
-function pics(a, i) { return '<div class="pics">' + (a.photos.length ? a.photos.map(function (u, n) { return '<img src="' + esc(u) + '" alt="' + esc(a.title) + ', фото ' + (n + 1) + '"' + (n ? ' loading="lazy"' : '') + '>'; }).join('') : room(i)) + '</div>'; }
+function how() {
+  return '<section style="padding-top:48px"><h2>Как забронировать</h2><ol class="how">' + [['Выберите даты и квартиру', 'Цену за все ночи видно сразу.'], ['Оплатите через Kaspi', 'Держим даты за вами 30 минут. Чек и удостоверение отправьте на этой же странице.'], ['Получите адрес и код', 'Проверим оплату, и в день заезда они появятся здесь.']].map(function (x, n) { return '<li><b>' + (n + 1) + '</b><div><h3>' + x[0] + '</h3><p class="s">' + x[1] + '</p></div></li>'; }).join('') + '</ol></section>';
+}
+function pics(a, i) {
+  var n = a.photos.length; if (!n) return '<div class="pics">' + room(i) + '</div>';
+  return '<div class="shots" data-shots="' + i + '"><div class="pics">' + a.photos.map(function (u, k) { return '<img ' + (k ? 'data-src' : 'loading="lazy" src') + '="' + esc(u) + '" alt="' + (k ? '' : esc(a.title) + ', фото 1') + '">'; }).join('') + '</div><div class="bar"><span class="dots" aria-hidden="true">' + (n > 1 ? a.photos.map(function (u, k) { return '<i' + (k ? '' : ' class="on"') + '></i>'; }).join('') : '') + '</span>' +
+    '<button class="all" aria-label="Открыть фото во весь экран, всего ' + n + '"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2h4v4M14 2l-5 5M6 14H2v-4M2 14l5-5"/></svg>' + n + ' фото</button></div></div>';
+}
+// ---------- Фото во весь экран ----------
+// Листает сам браузер (прокрутка с остановкой на каждом снимке). «Назад» телефона закрывает просмотр: для него добавлена запись в историю.
+var VIEW = null;
+function openShots(a, at, box) {
+  if (VIEW) return;
+  var n = a.photos.length, el = document.createElement('div'), from = document.activeElement, now = -1;
+  el.className = 'view'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Фото: ' + a.title);
+  function ic(p) { return '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="' + p + '"/></svg>'; }
+  el.innerHTML = '<div class="roll">' + a.photos.map(function (u, k) { return '<div><img alt="' + esc(a.title) + ', фото ' + (k + 1) + '" draggable="false"></div>'; }).join('') + '</div><span class="num" aria-live="polite"></span><button class="x" aria-label="Закрыть фото">' + ic('M6 6l12 12M18 6L6 18') + '</button>' +
+    (n > 1 ? '<button class="prev" aria-label="Предыдущее фото">' + ic('M15 5l-7 7 7 7') + '</button><button class="next" aria-label="Следующее фото">' + ic('M9 5l7 7-7 7') + '</button>' : '');
+  document.body.appendChild(el);
+  var roll = el.firstChild, img = el.querySelectorAll('img'), prev = el.querySelector('.prev'), next = el.querySelector('.next');
+  function mark(k) {
+    if (k === now) return; now = k;
+    // Грузим только этот снимок и соседние.
+    [k, k + 1, k - 1].forEach(function (q) { if (img[q] && !img[q].src) img[q].src = a.photos[q]; });
+    el.querySelector('.num').textContent = (k + 1) + ' из ' + n; if (prev) { prev.disabled = !k; next.disabled = k === n - 1; }
+  }
+  function to(k, fast) { k = Math.max(0, Math.min(n - 1, k)); roll.scrollTo({ left: k * roll.clientWidth, behavior: fast || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); if (fast) mark(k); }
+  function size() { to(now, true); }
+  function key(e) {
+    if (e.key === 'Escape') shut(); else if (e.key === 'ArrowLeft') to(now - 1); else if (e.key === 'ArrowRight') to(now + 1);
+    else if (e.key === 'Tab') { var b = [].filter.call(el.querySelectorAll('button'), function (x) { return !x.disabled && x.offsetParent; }), i = b.indexOf(document.activeElement); b[(i + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus(); } else return;
+    e.preventDefault();
+  }
+  // Смахнуть вниз: движение вбок забирает прокрутка, вниз остаётся нам.
+  var y0 = null, x0 = 0, dy = 0;
+  el.onpointerdown = function (e) { if (e.pointerType !== 'mouse' && e.isPrimary && !e.target.closest('button')) { y0 = e.clientY; x0 = e.clientX; dy = 0; el.style.transition = ''; } };
+  el.onpointermove = function (e) { if (y0 === null || !e.isPrimary) return; var y = e.clientY - y0; if (!dy && y < Math.abs(e.clientX - x0) + 8) return; dy = Math.max(1, y); el.style.transform = 'translateY(' + dy + 'px)'; el.style.opacity = Math.max(.4, 1 - dy / 600); };
+  function back() { y0 = null; dy = 0; el.style.transition = 'transform .16s, opacity .16s'; el.style.transform = el.style.opacity = ''; }
+  el.onpointerup = function () { if (y0 === null) return; if (dy > 96) { y0 = null; shut(); } else back(); };
+  el.onpointercancel = back;
+  roll.onscroll = function () { mark(Math.max(0, Math.min(n - 1, Math.round(roll.scrollLeft / roll.clientWidth)))); };
+  el.querySelector('.x').onclick = shut; if (prev) { prev.onclick = function () { to(now - 1); }; next.onclick = function () { to(now + 1); }; }
+  // Если браузер не дал записать историю или промолчал на «назад», закрываем сами.
+  function shut() { if (!VIEW || VIEW.going) return; VIEW.going = true; if (!pushed) return VIEW.close(); history.back(); var v = VIEW; setTimeout(function () { if (VIEW === v) v.close(); }, 400); }
+  VIEW = { close: function () {
+    VIEW = null; removeEventListener('keydown', key); removeEventListener('resize', size); el.remove(); $('app').inert = false; document.documentElement.classList.remove('still');
+    if (box.isConnected) { var p = box.querySelector('.pics'); p.scrollTo({ left: now * p.clientWidth, behavior: 'instant' }); }
+    if (from && from.isConnected) from.focus({ preventScroll: true });
+  } };
+  var pushed = false; try { history.pushState({ shots: 1 }, ''); pushed = true; } catch (e) {}
+  $('app').inert = true; document.documentElement.classList.add('still');
+  addEventListener('keydown', key); addEventListener('resize', size); to(at, true); el.querySelector('.x').focus({ preventScroll: true });
+}
+addEventListener('popstate', function () { if (VIEW) VIEW.close(); });
 function aptCards() {
   var dates = S.a && S.b, list = I.apts.map(function (a, i) { return { a: a, i: i, q: dates ? quote(a, S.a, S.b) : null, from: Math.min.apply(null, a.days.filter(Boolean).concat(Infinity)) }; });
   if (dates) list.sort(function (x, y) { return !x.q - !y.q || (x.q ? x.q.total - y.q.total : 0); });
   if (!list.length) return '<p>Свободных квартир сейчас нет.</p>';
   return list.map(function (x) {
     return '<article class="apt' + (dates && !x.q ? ' off' : '') + '">' + pics(x.a, x.i) + '<div class="body"><h3>' + esc(x.a.title) + '</h3>' + (x.a.text ? '<p class="s">' + esc(x.a.text) + '</p>' : '') + '<div class="cost">' +
-      (dates ? x.q ? '<div><b>' + money(x.q.total) + '</b><span class="s">' + money(x.q.price) + ' за сутки</span></div><button class="btn" data-k="' + esc(x.a.k) + '">Выбрать</button>' : '<span class="s">На эти даты занята</span>' :
+      (dates ? x.q ? '<div><b>' + money(x.q.total) + '</b><span class="s">' + 'за ' + nights(x.q.n) + (x.q.n > 1 ? ', по ' + money(x.q.price) : '') + '</span></div><button class="btn" data-k="' + esc(x.a.k) + '">Выбрать</button>' : '<span class="s">На эти даты занята</span>' :
         x.from < Infinity ? '<div><b>от ' + money(x.from) + '</b><span class="s">за сутки</span></div><button class="btn sec" data-pick>Выбрать даты</button>' : '<span class="s">Пока занята</span>') + '</div></div></article>';
   }).join('');
 }
@@ -237,6 +309,14 @@ var AFTER = {
       if (ready) S.b = x; else { S.a = x; S.b = null; if (!freeDay(x)) S.a = null; }
       draw(); var f = document.querySelector('[data-d="' + x + '"]'); if (f) f.focus({ preventScroll: true }); if (ready) $('list').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }; });
+    document.querySelectorAll('[data-shots]').forEach(function (b) {
+      var p = b.firstChild, dots = b.querySelectorAll('.dots i'), at = function () { return Math.round(p.scrollLeft / p.clientWidth); };
+      // Следующее фото грузим, когда карточка на экране или её листают, остальные ждут.
+      function more(k) { [k, k + 1].forEach(function (q) { var i = p.children[q]; if (i && i.dataset.src) { i.src = i.dataset.src; i.alt = 'Фото ' + (q + 1); delete i.dataset.src; } }); }
+      var see = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { see.disconnect(); more(0); } }, { threshold: .5 }); see.observe(b);
+      p.onscroll = function () { var n = at(); more(n); dots.forEach(function (x, k) { x.className = k === n ? 'on' : ''; }); };
+      p.onclick = b.querySelector('.all').onclick = function () { openShots(I.apts[+b.dataset.shots], at(), b); };
+    });
     document.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { S.apt = I.apts.filter(function (a) { return a.k === b.dataset.k; })[0]; go('form'); }; });
     document.querySelectorAll('[data-pick]').forEach(function (b) { b.onclick = function () { document.querySelector('.glass').scrollIntoView({ block: 'center' }); }; });
   },
@@ -270,6 +350,7 @@ function start(clean) {
       return api('info').then(function (i) { I = i; go(i.on ? 'home' : 'off'); }); })
     .catch(function (e) { $('app').innerHTML = '<div class="page stack" style="padding-top:96px"><h2>Страница не открылась</h2><p>' + esc(e.message) + '</p><button class="btn" onclick="location.reload()">Попробовать ещё раз</button></div>'; });
 }
+if (window.BOOT.title) document.title = window.BOOT.name + ': квартиры посуточно в Астане';
 draw(); start();
 </script>
 </body>
