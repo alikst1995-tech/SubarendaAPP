@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Учёт субаренды</title>
+<meta name="claude:search" content="Сайт приложения для посуточной аренды квартир. Описывает возможности, показывает живое демо кабинета хозяина и страницы гостя с выдуманными данными, цены 10 000 и 20 000 тенге в месяц и ответы на вопросы. Лендинг в ночных синих тонах с городом и телефоном.">
+<meta name="description" content="Приложение для посуточной аренды: бронь за 30 секунд, оплаты, уборки, прибыль и налог ИП. Работает в Telegram. Посмотрите демо без регистрации.">
+<meta property="og:title" content="Гость оформлен за 30 секунд">
+<meta property="og:description" content="Приложение для посуточной аренды. Посмотрите демо без регистрации.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Субаренда">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a1230">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0a1230;--blue:#3350e6;--lamp:#ffae42;--ink:#0b1537;--mute:#59627f;--mist:#eef1fb;--line:#d9deef}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:500 17px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+h1,h2,h3,p,ul,ol{margin:0}
+h1,h2{font-weight:800;line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(38px,5.4vw,64px)}
+h2{font-size:clamp(30px,3.8vw,46px)}
+h3{font-size:22px;font-weight:800;line-height:1.25}
+a{color:inherit}
+button,.b{font:inherit;font-weight:700;border:0;border-radius:16px;min-height:52px;padding:12px 24px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;text-align:center;line-height:1.25}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+.sun{background:var(--lamp);color:#231400}.dark{background:var(--night);color:#fff}.ghost{background:rgba(255,255,255,.13);color:#fff}.soft{background:#dfe5fc;color:#1c2f9e}
+.sun:hover{background:#ffbd63}.dark:hover{background:#1b2757}.ghost:hover{background:rgba(255,255,255,.22)}.soft:hover{background:#cfd8fb}
+.w{max-width:1200px;margin:auto;padding-inline:max(20px,env(safe-area-inset-left))}
+.band{padding-block:clamp(64px,8vw,112px)}
+.lead{font-size:clamp(17px,1.5vw,20px);max-width:34em}
+.mute{color:var(--mute)}
+
+.hero{position:relative;color:#fff;background:linear-gradient(#0a1230 0,#1d2162 48%,#5a3b82 74%,#c4667f 94%);overflow:hidden}
+.hero .w{position:relative;z-index:1}
+nav{display:flex;align-items:center;gap:28px;padding-block:18px}
+nav b{font-size:19px;font-weight:800;margin-right:auto;display:flex;gap:10px;align-items:center}
+nav a:not(.b){text-decoration:none;font-size:16px;padding:10px 0}nav a:not(.b):hover{text-decoration:underline}
+nav button{min-height:44px;padding:8px 18px;font-size:16px}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;padding-top:36px}
+.top .txt{padding-bottom:120px}
+.top .lead{margin:22px 0 30px;color:#e3e6ff}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.small{font-size:15px;margin-top:18px;color:#d5d9fb}
+.sky{position:absolute;inset:auto 0 0;width:100%;height:210px}
+.phone{display:block;padding:10px;border-radius:52px;background:#05081a;box-shadow:0 0 0 2px #39427a,0 40px 80px rgba(5,8,30,.45);width:min(340px,100%);margin:auto;min-height:0;position:relative;overflow:hidden}
+.phone img{display:block;width:100%;height:auto;border-radius:42px}
+.hero .phone{border-radius:52px 52px 0 0;padding-bottom:0;height:600px;align-self:end}
+.hero .phone img{border-radius:42px 42px 0 0}
+.tap{position:absolute;left:24px;right:24px;bottom:28px;background:var(--lamp);color:#231400;border-radius:16px;padding:15px;font-weight:800;box-shadow:0 12px 30px rgba(5,8,30,.5)}
+
+.ask{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.chat{background:var(--mist);border-radius:32px;padding:28px;display:grid;gap:10px}
+.chat span{background:#fff;border-radius:18px 18px 18px 5px;padding:11px 16px;justify-self:start}
+.chat span.me{justify-self:end;background:var(--blue);color:#fff;border-radius:18px 18px 5px 18px;margin-top:8px}
+.ask h2+p{margin-top:20px}
+
+.day{background:var(--mist)}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:44px}
+.f{background:#fff;border-radius:32px;padding:34px 34px 0;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.f button{align-self:start;margin:8px 0 22px}
+.f .shot{height:360px;margin-top:auto;border-radius:30px 30px 0 0;border:8px solid var(--night);border-bottom:0;overflow:hidden;width:min(330px,100%);align-self:center}
+.f .shot img{width:100%;height:auto;display:block}
+.f.big{grid-column:1/-1;background:var(--night);color:#fff;display:grid;grid-template-columns:1.1fr 1fr;gap:12px 48px;padding-top:44px}
+.f.big>div:first-child{align-self:center;display:grid;gap:16px;justify-items:start;padding-bottom:44px}
+.f.big .shot{border-color:#05081a;height:440px;justify-self:center}
+.f.big h3{font-size:clamp(28px,3vw,38px);line-height:1.12;letter-spacing:-.02em}
+.f.big p{color:#d5dbf7}
+
+.guest{color:#fff;background:linear-gradient(#1d2162,#5a3b82)}
+.guest .w{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+ol{list-style:none;padding:0;display:grid;gap:18px;counter-reset:n;margin:30px 0 34px}
+ol li{counter-increment:n;display:grid;grid-template-columns:38px 1fr;gap:16px;align-items:start}
+ol li:before{content:counter(n);background:var(--lamp);color:#231400;font-weight:800;border-radius:50%;width:38px;height:38px;display:grid;place-items:center}
+ol li span{padding-top:5px}
+
+.price{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px}
+.p{border:2px solid var(--line);border-radius:32px;padding:36px;display:flex;flex-direction:column;gap:6px}
+.p.m{background:var(--night);border-color:var(--night);color:#fff}
+.p strong{font-size:clamp(42px,5vw,60px);font-weight:800;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
+.p ul{list-style:none;padding:0;margin:20px 0 30px;display:grid;gap:12px}
+.p li{padding-left:32px;position:relative}
+.p li:before{content:"";position:absolute;left:4px;top:7px;width:14px;height:7px;border:solid var(--blue);border-width:0 0 3px 3px;transform:rotate(-45deg)}
+.p.m li:before{border-color:var(--lamp)}
+.p .b{margin-top:auto}
+
+.faq{background:var(--mist)}
+.faq .w{display:grid;grid-template-columns:1fr 1.7fr;gap:48px}
+details{border-bottom:1px solid #c9d0e8}
+summary{font-weight:700;font-size:19px;padding:20px 40px 20px 0;cursor:pointer;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:6px;top:14px;font-size:27px;color:var(--blue)}
+details[open] summary:after{content:"–"}
+details p{padding:0 40px 22px 0;color:#38415f}
+
+.start{display:grid;grid-template-columns:1.2fr 1fr;gap:56px;align-items:start}
+.start ol{margin-top:0}
+.end{background:var(--lamp);color:#231400}
+.end .w{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px;padding-block:52px}
+footer{background:var(--night);color:#c3cbee;font-size:15px}
+footer .w{padding-block:28px calc(28px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 28px}
+
+#demo{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 75% 20%,#3b3a8c,#0a1230 62%);color:#fff;display:none;grid-template-columns:minmax(0,1fr) auto;gap:20px 72px;padding:24px max(24px,calc(50vw - 520px));align-items:center;justify-content:center}
+#demo.on{display:grid}
+#demo .side{display:grid;gap:18px;align-content:center;max-width:430px;justify-self:end}
+#demo .seg{display:flex;background:rgba(255,255,255,.12);border-radius:16px;padding:4px}
+#demo .seg button{flex:1;background:none;color:#fff;min-height:44px;padding:8px 14px;border-radius:13px;font-size:16px}
+#demo .seg [aria-pressed=true]{background:#fff;color:var(--ink)}
+#chips{display:grid;gap:8px}
+#chips button{background:rgba(255,255,255,.1);color:#fff;justify-content:flex-start;text-align:left;min-height:48px;font-size:16px}
+#chips [aria-pressed=true]{background:var(--lamp);color:#231400}
+#frame{width:410px;height:min(864px,calc(100dvh - 48px));border-radius:52px;background:#05081a;padding:10px;box-shadow:0 0 0 2px #39427a,0 40px 80px rgba(0,0,0,.4);position:relative}
+#frame iframe{width:100%;height:100%;border:0;border-radius:42px;background:#eef0f6;display:block}
+#wait{position:absolute;inset:10px;border-radius:42px;background:#eef0f6;color:var(--ink);display:grid;place-items:center;font-weight:700}
+#x{position:absolute;right:20px;top:20px;width:48px;min-height:48px;padding:0;border-radius:50%;font-size:26px;z-index:2}
+#add{display:none}
+#how{position:fixed;inset:0;z-index:55;background:rgba(6,10,30,.65);display:none;place-items:end center;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+#how.on{display:grid}
+#how>div{background:#fff;color:var(--ink);border-radius:28px;padding:26px 22px;width:min(420px,100%);display:grid;gap:14px}
+#how ol{margin:4px 0}#how p{font-size:15px}
+#how svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app #x,.app #add{display:none!important}.app #demo .seg{margin-right:12px!important}
+#note{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 20px;border-radius:16px;width:max-content;max-width:calc(100vw - 32px);z-index:60;display:none;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+
+@media(max-width:860px){
+ nav a:not(.b){display:none}
+ .top,.ask,.guest .w,.faq .w,.start{grid-template-columns:minmax(0,1fr);gap:36px}
+ .top{padding-top:22px}.top .txt{padding-bottom:0}
+ .hero .phone{height:440px;width:min(320px,86%)}
+ .feat,.price{grid-template-columns:minmax(0,1fr);gap:14px}
+ .f{padding:28px 24px 0;border-radius:28px}.f.big{display:flex;padding-top:32px}.f.big>div:first-child{padding-bottom:12px;align-self:auto}
+ .f .shot,.f.big .shot{height:330px;align-self:center}
+ .p{padding:28px 24px;border-radius:28px}
+ .acts .b,.acts button{flex:1 1 100%}
+ #demo{padding:env(safe-area-inset-top) 0 0;gap:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:var(--night)}
+ #demo .side{max-width:none;justify-self:stretch;gap:8px;padding:8px 0 10px}
+ #add{display:flex;background:none;color:#ffd08c;min-height:36px;padding:4px 12px;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+ #demo .side h2,#demo .side p,#demo .side>.b{display:none}
+ #demo .seg{margin:0 68px 0 12px}#demo .seg button{min-height:40px;font-size:15px;padding:6px}
+ #x{top:calc(env(safe-area-inset-top) + 8px);right:10px}
+ #chips{display:flex;position:relative;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+ #chips button{flex:none;min-height:44px;padding:8px 16px;font-size:15px;border-radius:14px}
+ #frame{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none}#frame iframe,#wait{border-radius:0;inset:0}
+}
+@media(max-width:380px){nav b{font-size:17px}nav button{padding:8px 14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero">
+<svg class="sky" viewBox="0 0 1440 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true" id="sky"></svg>
+<div class="w">
+<nav><b><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="#ffae42"/><path d="M7 15.5 15 8l8 7.5V23h-5.5v-5h-5v5H7z" fill="#0a1230"/></svg>Учёт субаренды</b>
+<a href="#can">Возможности</a><a href="#price">Цены</a><a href="#faq">Вопросы</a><button class="ghost" data-demo="today">Демо</button></nav>
+<div class="top">
+<div class="txt"><h1>Гость оформлен за 30 секунд</h1>
+<p class="lead">Приложение для посуточной аренды. Цена, долги, уборки, прибыль и налог считаются сами, а вы видите всё с телефона.</p>
+<div class="acts"><button class="sun" data-demo="today">Открыть демо</button><a class="b ghost" href="#price">Цены от 10 000 ₸ в месяц</a></div>
+<p class="small">Демо без регистрации: гости выдуманные, нажимать можно всё.</p></div>
+<button class="phone" data-demo="today" aria-label="Открыть демо"><img src="img/today.jpg" alt="Главный экран приложения: занятые квартиры и дела на сегодня" width="390" height="844"><span class="tap">Нажмите, это работает</span></button>
+</div></div></header>
+
+<main>
+<section class="band"><div class="w ask">
+<div class="chat" aria-label="Пример переписки"><span>Здравствуйте, свободно на выходные?</span><span>Сколько за двое суток?</span><span>А фото есть?</span><span>Куда платить?</span><span>Какой адрес?</span><span class="me">Вот ссылка: там даты, фото, цена и оплата</span></div>
+<div><h2>Каждый гость спрашивает одно и то же</h2><p class="lead mute">Отправьте одну ссылку. Гость сам увидит свободные даты, фото и цену, заплатит через Kaspi, а в день заезда получит адрес и код.</p></div>
+</div></section>
+
+<section class="band day" id="can"><div class="w">
+<h2>Всё, что вы держали в голове и тетради</h2>
+<div class="feat">
+<article class="f big"><div><h3>Бронь за 30 секунд</h3><p class="lead">Выберите квартиру и даты. Цена подставится сама, занятая квартира закрыта, а готовое подтверждение останется отправить гостю в WhatsApp.</p><button class="sun" data-demo="booking">Оформить бронь в демо</button></div><div class="shot"><img src="img/booking.jpg" alt="Новая бронь: квартира, даты и цена" loading="lazy" width="390" height="844"></div></article>
+<article class="f"><h3>Прибыль и заполняемость</h3><p class="mute">Сколько получили, сколько осталось после аренды и расходов, какие квартиры простаивают.</p><button class="soft" data-demo="report">Показать отчёт</button><div class="shot"><img src="img/report.jpg" alt="Отчёт за месяц: получено, прибыль, заполняемость" loading="lazy" width="390" height="844"></div></article>
+<article class="f"><h3>Налог ИП 3%</h3><p class="mute">Сумма за полугодие копится сама. Рядом сроки: когда сдать форму 910 и когда заплатить.</p><button class="soft" data-demo="money">Показать налог</button><div class="shot"><img src="img/tax.jpg" alt="Налог ИП за полугодие и сроки" loading="lazy" width="390" height="844"></div></article>
+<article class="f"><h3>Шахматка по квартирам</h3><p class="mute">Кто живёт, кто выезжает, где ждём оплату и какие ночи пустые.</p><button class="soft" data-demo="board">Показать шахматку</button><div class="shot"><img src="img/board.jpg" alt="Шахматка: квартиры и даты" loading="lazy" width="390" height="844"></div></article>
+<article class="f"><h3>Уборки без звонков</h3><p class="mute">План на день собирается из выездов и заездов. Текст для уборщицы готов, отправить можно одной кнопкой.</p><button class="soft" data-demo="cleaning">Показать уборки</button><div class="shot"><img src="img/cleaning.jpg" alt="План уборок на сегодня" loading="lazy" width="390" height="844"></div></article>
+</div></div></section>
+
+<section class="band guest"><div class="w">
+<div><h2>Гость бронирует сам</h2><ol><li><span>Смотрит фото, выбирает даты и сразу видит цену.</span></li><li><span>Платит через Kaspi и прикрепляет чек.</span></li><li><span>Вы проверяете перевод и нажимаете «Подтвердить» в Telegram.</span></li><li><span>В день заезда гость видит адрес и код на той же странице.</span></li></ol>
+<button class="sun" data-demo="guest">Посмотреть глазами гостя</button></div>
+<button class="phone" data-demo="guest" aria-label="Открыть страницу гостя"><img src="img/guest.jpg" alt="Страница гостя: квартиры с фото и ценой" loading="lazy" width="390" height="844"></button>
+</div></section>
+
+<section class="band" id="price"><div class="w"><h2>Две цены, оплата раз в месяц</h2>
+<div class="price">
+<div class="p"><h3>Учёт</h3><strong>10 000 ₸</strong><span class="mute">в месяц</span><ul><li>Бронь за 30 секунд и готовый текст гостю</li><li>Шахматка, оплаты и долги</li><li>Своя цена на каждую дату</li><li>Календарь Booking и план уборок</li><li>Прибыль, заполняемость и налог ИП 3%</li></ul><a class="b dark" href="#start" data-want="Учёт, 10 000 ₸">Подключить «Учёт»</a></div>
+<div class="p m"><h3>Учёт и бронь по ссылке</h3><strong>20 000 ₸</strong><span>в месяц</span><ul><li>Всё из тарифа «Учёт»</li><li>Своя страница с фото квартир и ценами</li><li>Гость сам выбирает даты</li><li>Оплата через Kaspi, чек приходит вам</li><li>Адрес и код гость видит сам в день заезда</li></ul><a class="b sun" href="#start" data-want="Учёт и бронь по ссылке, 20 000 ₸">Подключить с бронью</a></div>
+</div></div></section>
+
+<section class="band faq" id="faq"><div class="w"><h2>Частые вопросы</h2><div>
+<details open><summary>Нужно что-то устанавливать?</summary><p>Нет. Приложение открывается прямо в Telegram, на телефоне и на компьютере.</p></details>
+<details><summary>Где хранятся мои данные?</summary><p>В вашей Google Таблице. Её можно открыть в любой момент и без приложения.</p></details>
+<details><summary>Приложение само отвечает гостям в WhatsApp?</summary><p>Нет. Оно готовит текст с датами, суммой и адресом, а отправляете вы одной кнопкой. Если дать гостю ссылку на бронь, большую часть ответов он найдёт там сам.</p></details>
+<details><summary>Как проверяется оплата?</summary><p>Гость прикрепляет чек Kaspi, он приходит вам в Telegram. Вы смотрите, что деньги поступили, и подтверждаете бронь.</p></details>
+<details><summary>Работает ли с Booking?</summary><p>Да, через календарь: занятые даты передаются между Booking и приложением. Сами брони площадка обновляет с задержкой, поэтому это не мгновенно.</p></details>
+<details><summary>Уборщица увидит мои деньги?</summary><p>Нет. Ей можно дать отдельный доступ: адрес, время, код на день уборки и чек-лист. Гостей, цен и долгов там нет.</p></details>
+</div></div></section>
+
+<section class="band" id="start"><div class="w start"><h2>Как начать</h2><ol><li><span>Посмотрите демо и напишите нам.</span></li><li><span>Пришлите список квартир, цены и фото.</span></li><li><span>Мы всё настроим и покажем, как пользоваться.</span></li></ol></div></section>
+<section class="end"><div class="w"><h2>Попробуйте прямо сейчас</h2><div class="acts"><button class="dark" data-demo="today">Открыть демо</button><a class="b" style="background:#fff" data-want="">Написать нам</a></div></div></section>
+</main>
+<footer><div class="w"><span>Учёт субаренды, Астана</span><span>Гости и суммы на экранах выдуманные.</span></div></footer>
+
+<div id="demo" role="dialog" aria-modal="true" aria-label="Демо приложения">
+<button id="x" class="ghost" aria-label="Закрыть демо">×</button>
+<div class="side"><h2>Нажимайте всё</h2><p>Гости выдуманные, никому ничего не отправится. Каждое открытие начинается заново.</p>
+<div class="seg"><button data-view="demo">Вы хозяин</button><button data-view="guest">Вы гость</button></div>
+<div id="chips"></div><a class="b sun" data-want="">Хочу себе такое</a><button id="add">Поставить на экран телефона</button></div>
+<div id="frame"><div id="wait">Открываю демо…</div></div>
+</div>
+<div id="how" role="dialog" aria-modal="true" aria-labelledby="howT"><div><h3 id="howT">Иконка на экране телефона</h3><ol id="steps"></ol><p class="mute" id="howP"></p><button class="dark" id="howX">Понятно</button></div></div>
+<div id="note" role="status"></div>
+
+<script>
+{
+// Номер WhatsApp для заявок, только цифры: 77001234567. Пока пусто, кнопки объясняют, что здесь будет.
+const PHONE = '';
+const $ = s => document.querySelector(s), all = s => document.querySelectorAll(s);
+const CHIPS = [['today', 'Дела на сегодня'], ['booking', 'Записать бронь'], ['board', 'Шахматка'], ['free', 'Свободные даты'], ['report', 'Прибыль'], ['money', 'Налог ИП'], ['prices', 'Цены по датам'], ['cleaning', 'Уборки']];
+const box = $('#demo'), frames = {};
+let view = '', ready = false, want = 'today', from = null, noteT = 0;
+$('#chips').innerHTML = CHIPS.map(c => `<button data-go="${c[0]}">${c[1]}</button>`).join('');
+const mark = () => { all('[data-go]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.go === want); if (b.dataset.go === want) $('#chips').scrollTo({ left: b.offsetLeft - 60, behavior: 'smooth' }); }); all('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view)); $('#chips').style.display = view === 'guest' ? 'none' : ''; };
+const send = () => { if (ready && frames.demo) frames.demo.contentWindow.postMessage({ go: want }, '*'); };
+function pick(v) {
+  view = v;
+  if (!frames[v]) {
+    const f = frames[v] = document.createElement('iframe');
+    f.title = v === 'demo' ? 'Кабинет хозяина' : 'Страница гостя'; f.src = v + '.html'; $('#wait').style.display = '';
+    f.onload = () => { if (view === v) $('#wait').style.display = 'none'; };
+    $('#frame').append(f);
+  }
+  for (const k in frames) frames[k].style.display = k === v ? '' : 'none';
+  mark();
+}
+function open(go) {
+  from = document.activeElement; box.classList.add('on'); document.body.classList.add('lock');
+  if (go === 'guest') pick('guest'); else { want = go; pick('demo'); send(); }
+  $('#x').focus({ preventScroll: true }); history.pushState({ demo: 1 }, '');
+}
+function shut() { if (!box.classList.contains('on')) return; box.classList.remove('on'); document.body.classList.remove('lock'); if (from) from.focus({ preventScroll: true }); }
+const leave = () => { if (history.state && history.state.demo) history.back(); shut(); };
+addEventListener('popstate', shut);
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#how').classList.contains('on')) closeHow(); else if (!APP) leave(); });
+addEventListener('message', e => { if (frames.demo && e.source === frames.demo.contentWindow && e.data && e.data.ready) { ready = true; if (want !== 'today') send(); } });
+$('#x').onclick = leave;
+all('[data-demo]').forEach(b => b.onclick = () => open(b.dataset.demo));
+all('[data-view]').forEach(b => b.onclick = () => pick(b.dataset.view));
+all('[data-go]').forEach(b => b.onclick = () => { want = b.dataset.go; mark(); send(); });
+all('[data-want]').forEach(a => {
+  const t = 'Здравствуйте! Хочу подключить приложение для посуточной аренды' + (a.dataset.want ? ': тариф «' + a.dataset.want + '»' : '') + '.';
+  a.href = PHONE ? 'https://wa.me/' + PHONE + '?text=' + encodeURIComponent(t) : '#start'; if (PHONE) { a.target = '_blank'; a.rel = 'noopener'; }
+  else a.onclick = e => { e.preventDefault(); $('#note').textContent = 'Здесь откроется WhatsApp для заявки. Номер ещё не вписан.'; $('#note').style.display = 'block'; clearTimeout(noteT); noteT = setTimeout(() => $('#note').style.display = 'none', 4000); };
+});
+// Иконка на экране «Домой». С неё сразу открывается демо, без входа и без строки браузера.
+const APP = navigator.standalone || matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).has('app');
+let install = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); install = e; });
+const closeHow = () => $('#how').classList.remove('on');
+$('#add').onclick = async () => {
+  if (install) { const p = install; install = null; p.prompt(); return; }
+  const ios = /iPhone|iPad/.test(navigator.userAgent);
+  $('#steps').innerHTML = (ios ? ['Нажмите «Поделиться» <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2"/></svg> в Safari. Если кнопки не видно, сначала «•••»', 'Выберите «На экран „Домой“»', 'Нажмите «Добавить»'] : ['Откройте меню браузера', 'Выберите «Добавить на главный экран»', 'Подтвердите']).map(t => `<li><span>${t}</span></li>`).join('');
+  $('#howP').textContent = 'Если сайт открылся внутри Telegram, WhatsApp или Instagram, сначала откройте его в ' + (ios ? 'Safari.' : 'Chrome.');
+  $('#how').classList.add('on'); $('#howX').focus();
+};
+$('#howX').onclick = closeHow; $('#how').onclick = e => { if (e.target === $('#how')) closeHow(); };
+// Ночной город: дома двух планов, часть окон горит.
+let s = 7, svg = ''; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+for (const [fill, lo, hi, lit] of [['#352c6b', 90, 190, .1], ['#0a1230', 40, 125, .3]]) for (let x = -10; x < 1440;) {
+  const w = 58 + r() * 70 | 0, h = lo + r() * (hi - lo) | 0; svg += `<rect x="${x}" y="${210 - h}" width="${w + 1}" height="${h}" fill="${fill}"/>`;
+  for (let a = x + 11; a < x + w - 12; a += 17) for (let b = 224 - h; b < 200; b += 21) if (r() < lit) svg += `<rect x="${a}" y="${b}" width="7" height="10" fill="#ffae42" opacity="${fill === '#0a1230' ? 1 : .55}"/>`;
+  x += w + (r() < .3 ? 14 : 0);
+}
+$('#sky').innerHTML = svg;
+if (APP) { document.documentElement.classList.add('app'); box.classList.add('on'); document.body.classList.add('lock'); pick('demo'); }
+}
+</script>
+</body>
+</html>
