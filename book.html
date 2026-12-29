@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Квартиры посуточно в Астане</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap">
+<style>
+/* Отступы кратны 8, размеры шрифта: 14, 16, 20, 28, 40. */
+:root { color-scheme: light; --ink: #15183a; --soft: #5d6285; --line: #dfe2f0; --pale: #f1f3fb; --sun: #ff9f43; --night: #1b1d4d; --bad: #c22f3d; --ok: #0d7a4f; }
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: #fff; color: var(--ink); font: 16px/24px Onest, -apple-system, system-ui, Roboto, sans-serif; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: 28px; line-height: 32px; font-weight: 800; letter-spacing: -.02em; }
+h3 { font-size: 20px; line-height: 24px; font-weight: 700; }
+small, .s { font-size: 14px; line-height: 20px; color: var(--soft); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+.hero { position: relative; color: #fff; background: linear-gradient(180deg, #12143a 0%, #2c2a6e 48%, #8a4a7d 78%, #ff9f43 100%); padding: 56px 0 176px; overflow: hidden; }
+.hero svg { position: absolute; inset: auto 0 0 0; width: 100%; height: 184px; display: block; }
+.hero .wrap { position: relative; }
+.hero p { margin-top: 16px; max-width: 32em; font-size: 16px; color: #e3e3fb; }
+.glass { position: relative; margin-top: -136px; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 24px; box-shadow: 0 16px 48px rgba(27,29,77,.24); padding: 16px; }
+@media (min-width: 720px) { .hero { padding-top: 88px; } h1 { font-size: 56px; line-height: 60px; } .glass { padding: 24px; max-width: 480px; } }
+button, input { font: inherit; color: inherit; }
+.btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 8px 24px; border: 0; border-radius: 16px; background: var(--night); color: #fff; font-weight: 700; text-decoration: none; text-align: center; cursor: pointer; }
+.btn.sun { background: var(--sun); color: #2a1500; }
+.btn.sec { background: var(--pale); color: var(--ink); }
+.btn:disabled { opacity: .5; cursor: default; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.stack > * + * { margin-top: 16px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.when { border: 0; background: var(--pale); border-radius: 16px; padding: 8px 16px; text-align: left; min-height: 64px; cursor: pointer; }
+.when b { display: block; font-size: 16px; } .when span { font-size: 14px; line-height: 20px; color: var(--soft); }
+.when.on { box-shadow: inset 0 0 0 2px var(--night); }
+.cal { margin-top: 16px; }
+.cal .top { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; text-align: center; font-weight: 700; }
+.cal .top button { height: 48px; border: 0; background: none; border-radius: 16px; font-size: 20px; cursor: pointer; } .cal .top button:disabled { opacity: .2; }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.grid i { font-style: normal; font-size: 14px; color: var(--soft); text-align: center; height: 24px; }
+.grid button { border: 0; background: none; height: 44px; padding: 0; cursor: pointer; font-variant-numeric: tabular-nums; }
+.grid button:disabled { color: #b7bbd3; text-decoration: line-through; cursor: default; }
+.grid .mid { background: #e6e7f7; } .grid .a, .grid .b { background: var(--night); color: #fff; font-weight: 700; text-decoration: none; } .grid .a { border-radius: 16px 0 0 16px; } .grid .b { border-radius: 0 16px 16px 0; } .grid .a.only { border-radius: 16px; }
+.apts { display: grid; gap: 24px; margin-top: 24px; }
+@media (min-width: 720px) { .apts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.apt { border-radius: 24px; background: var(--pale); overflow: hidden; display: flex; flex-direction: column; }
+.apt .body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.apt .cost { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: auto; padding-top: 8px; }
+.apt .cost b { font-size: 20px; line-height: 24px; display: block; white-space: nowrap; } .apt .cost .btn { width: auto; min-height: 48px; padding: 8px 24px; }
+.apt.off { opacity: .56; }
+.pics { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; aspect-ratio: 4 / 3; background: var(--night); scrollbar-width: none; }
+.pics img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; } .pics svg { width: 100%; height: 100%; }
+label { display: block; font-weight: 500; }
+input[type=text], input[type=tel] { display: block; width: 100%; height: 56px; margin-top: 8px; border: 2px solid var(--line); border-radius: 16px; padding: 0 16px; background: #fff; }
+input:focus { border-color: var(--night); outline: 0; }
+.agree { display: grid; grid-template-columns: 24px 1fr; gap: 16px; font-weight: 400; font-size: 14px; line-height: 20px; } .agree input { width: 24px; height: 24px; margin: 0; accent-color: var(--night); }
+.hp { position: absolute; left: -9999px; }
+.page { max-width: 560px; margin: 0 auto; padding: 24px 16px 64px; }
+.back { border: 0; background: none; padding: 8px 0; min-height: 48px; font-weight: 500; color: var(--soft); cursor: pointer; }
+.bill { background: var(--pale); border-radius: 24px; padding: 16px; }
+.bill div { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; } .bill .all { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 12px; font-size: 20px; font-weight: 800; }
+.bill span:last-child { white-space: nowrap; }
+.timer { background: var(--night); color: #fff; border-radius: 24px; padding: 24px 16px; text-align: center; } .timer b { display: block; font-size: 40px; line-height: 48px; font-weight: 800; font-variant-numeric: tabular-nums; } .timer span { color: #c9caf0; font-size: 14px; }
+.step { display: grid; grid-template-columns: 32px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); } .step > b { width: 32px; height: 32px; border-radius: 50%; background: var(--sun); color: #2a1500; text-align: center; line-height: 32px; }
+.sum { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--pale); border-radius: 16px; padding: 8px 8px 8px 16px; font-size: 20px; font-weight: 800; } .sum button { border: 0; background: #fff; border-radius: 8px; min-height: 40px; padding: 0 16px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.file { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 2px dashed #b7bbd3; border-radius: 16px; padding: 12px 16px; min-height: 56px; cursor: pointer; } .file.on { border: 2px solid var(--ok); } .file input { position: absolute; opacity: 0; width: 1px; height: 1px; } .file span:last-child { font-size: 14px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .file.on span:last-child { color: var(--ok); }
+.file:focus-within { outline: 3px solid var(--sun); }
+.guide { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--pale); border-radius: 24px; padding: 16px; }
+.err { background: #fdebed; color: var(--bad); border-radius: 16px; padding: 12px 16px; font-weight: 500; } .err:empty { display: none; }
+.wait { width: 48px; height: 48px; border: 4px solid var(--line); border-top-color: var(--night); border-radius: 50%; animation: r 1s linear infinite; } @keyframes r { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .wait { animation: none; } }
+footer { padding: 48px 0 64px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+window.BOOT = { api: 'https://script.google.com/macros/s/AKfycbxVFndwkDlCwVBbH3OdO2nhpBSkEJ_Q7k-nu0U818v8tHzvH3WZt60SJIAO14ul06OZFQ/exec' };
+var API = window.BOOT.api, I = null, S = { view: 'load' }, R = null, TIMERS = [];
+var MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'], MONTH = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'], WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function d(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function iso(t) { return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
+function add(s, n) { var t = d(s); t.setDate(t.getDate() + n); return iso(t); }
+function gap(a, b) { return Math.round((d(b) - d(a)) / 864e5); }
+function dm(s) { var t = d(s); return t.getDate() + ' ' + MON[t.getMonth()]; }
+function dmw(s) { return dm(s) + ', ' + WD[d(s).getDay()]; }
+function money(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0₸'; }
+function nights(n) { var a = n % 10, b = n % 100; return n + ' ' + (a === 1 && b !== 11 ? 'ночь' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'ночи' : 'ночей'); }
+var mem = { get: function () { try { return localStorage.getItem('request'); } catch (e) { return null; } }, set: function (v) { try { if (v) localStorage.setItem('request', v); else localStorage.removeItem('request'); } catch (e) {} } };
+
+function api(action, args) {
+  return fetch(API + (API.indexOf('?') < 0 ? '?' : '&') + 'book=1', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, args: args || {} }) })
+    .then(function (r) { return r.json(); }).catch(function () { throw new Error('Нет связи. Проверьте интернет и попробуйте ещё раз.'); })
+    .then(function (r) { if (!r.ok) throw new Error(r.error); return r.data; });
+}
+
+// ---------- Цена: те же правила, что quote_ в Prices.gs; последнее слово за сервером ----------
+function quote(a, from, to) {
+  var i = gap(I.today, from), n = gap(from, to), sum = 0;
+  if (i < 0 || n < 1 || n > I.maxNights) return null;
+  for (var k = i; k < i + n; k++) { if (!a.days[k]) return null; sum += a.days[k]; }
+  var price = Math.round(sum / n / 100) * 100;
+  return { price: price, n: n, total: price * n };
+}
+function freeDay(day) { var i = gap(I.today, day); return I.apts.some(function (a) { return a.days[i]; }); }
+// Дни, в которые можно выехать, если заехать from: хотя бы одна квартира свободна все ночи.
+function canOut(from, to) { return I.apts.some(function (a) { return quote(a, from, to); }); }
+
+// ---------- Экраны ----------
+function draw() {
+  TIMERS.forEach(clearInterval); TIMERS = [];
+  $('app').innerHTML = ({ load: vLoad, off: vOff, home: vHome, form: vForm, pay: vPay, check: vCheck, ok: vOk, no: vNo, gone: vGone, closed: vClosed, past: vPast })[S.view]();
+  if (AFTER[S.view]) AFTER[S.view]();
+}
+function go(view) { S.view = view; draw(); window.scrollTo(0, 0); }
+function sky() {
+  var x = 0, h = [72, 120, 88, 144, 64, 104, 152, 80, 128, 96, 136, 72, 112, 88, 148, 68, 124, 92], s = '', lit = '';
+  h.forEach(function (v, i) {
+    var w = 64 + i * 37 % 40; s += '<rect x="' + x + '" y="' + (184 - v) + '" width="' + w + '" height="' + v + '" fill="' + (i % 2 ? '#1b1d4d' : '#15163c') + '"/>';
+    for (var y = 184 - v + 12, r = 0; y < 176; y += 16, r++) for (var c = 10, q = 0; c < w - 12; c += 16, q++) if ((i * 7 + r * 5 + q * 3) % 4 === 0) lit += '<rect x="' + (x + c) + '" y="' + y + '" width="8" height="8" rx="1"/>';
+    x += w;
+  });
+  return '<svg viewBox="0 0 ' + x + ' 184" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + s + '<g fill="#ffc478">' + lit + '</g></svg>';
+}
+function room(i) {
+  var c = [['#2c2a6e', '#ff9f43'], ['#1f5f74', '#ffd08a'], ['#6b3568', '#ffb27a'], ['#23456f', '#f6c26b'], ['#3c3f8f', '#ff8f6b'], ['#205a55', '#ffcf7d']][i % 6];
+  return '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Рисунок комнаты, фото скоро появятся"><rect width="400" height="300" fill="' + c[0] + '"/><rect x="56" y="40" width="176" height="128" rx="8" fill="' + c[1] + '"/><path d="M56 128l40-32 32 24 48-48 56 48v40a8 8 0 0 1-8 8H64a8 8 0 0 1-8-8z" fill="#000" opacity=".24"/><rect x="140" y="40" width="8" height="128" fill="' + c[0] + '"/><rect y="232" width="400" height="68" fill="#000" opacity=".24"/><rect x="104" y="184" width="216" height="56" rx="16" fill="#fff" opacity=".92"/><rect x="88" y="208" width="248" height="48" rx="16" fill="#fff"/><path d="M344 88h40l-12-32h-16z" fill="' + c[1] + '"/><rect x="361" y="88" width="6" height="152" fill="#fff" opacity=".8"/></svg>';
+}
+function vLoad() { return '<div class="page" style="padding-top:128px"><div class="wait" style="margin:0 auto"></div></div>'; }
+function vOff() { return '<div class="page stack" style="padding-top:96px"><h2>Онлайн-бронь сейчас закрыта</h2><p>Напишите нам в WhatsApp, подберём квартиру на ваши даты.</p></div>'; }
+function vHome() {
+  var n = S.a && S.b ? gap(S.a, S.b) : 0;
+  return '<div class="hero"><div class="wrap"><h1>Квартира на ваши даты</h1><p>Выберите дни, оплатите через Kaspi и получите адрес и код прямо здесь.</p></div>' + sky() + '</div>' +
+    '<div class="wrap"><div class="glass"><div class="two"><button class="when' + (!S.b && !S.a ? ' on' : '') + '" id="wa"><span>Заезд с ' + esc(I.checkIn) + '</span><b>' + (S.a ? dmw(S.a) : 'Выберите день') + '</b></button><button class="when' + (S.a && !S.b ? ' on' : '') + '" id="wb"><span>Выезд до ' + esc(I.checkOut) + '</span><b>' + (S.b ? dmw(S.b) : S.a ? 'Выберите день' : 'Потом выезд') + '</b></button></div>' + calendar() + '</div>' +
+    '<section style="padding-top:48px" id="list"><h2>' + (n ? 'На ' + nights(n) + ', ' + dm(S.a) + ' – ' + dm(S.b) : 'Наши квартиры') + '</h2><div class="apts">' + aptCards() + '</div></section>' +
+    '<footer class="s">Депозит ' + money(I.deposit) + ' возвращаем после выезда. Заезд с ' + esc(I.checkIn) + ', выезд до ' + esc(I.checkOut) + '.</footer></div>';
+}
+function calendar() {
+  if (!S.m) S.m = (S.a || I.today).slice(0, 7);
+  var y = +S.m.slice(0, 4), m = +S.m.slice(5) - 1, first = new Date(y, m, 1), last = add(I.today, I.apts.length ? I.apts[0].days.length : 0), h = '';
+  WDS.forEach(function (w) { h += '<i>' + w + '</i>'; });
+  for (var e = (first.getDay() + 6) % 7; e > 0; e--) h += '<span></span>';
+  for (var t = new Date(y, m, 1); t.getMonth() === m; t.setDate(t.getDate() + 1)) {
+    var s = iso(t), picking = S.a && !S.b, ok = s >= I.today && s <= last && (picking && s > S.a ? canOut(S.a, s) || freeDay(s) : freeDay(s));
+    var c = s === S.a ? 'a' + (S.b ? '' : ' only') : s === S.b ? 'b' : S.b && s > S.a && s < S.b ? 'mid' : '';
+    h += '<button data-d="' + s + '" class="' + c + '"' + (ok || c ? '' : ' disabled') + ' aria-label="' + dm(s) + (ok ? '' : ', занято') + '"' + (c === 'a' || c === 'b' || c === 'a only' ? ' aria-pressed="true"' : '') + '>' + t.getDate() + '</button>';
+  }
+  return '<div class="cal"><div class="top"><button id="mp" aria-label="Прошлый месяц"' + (S.m <= I.today.slice(0, 7) ? ' disabled' : '') + '>‹</button><span>' + MONTH[m] + ' ' + y + '</span><button id="mn" aria-label="Следующий месяц"' + (S.m >= last.slice(0, 7) ? ' disabled' : '') + '>›</button></div><div class="grid">' + h + '</div></div>';
+}
+var WDS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+function pics(a, i) { return '<div class="pics">' + (a.photos.length ? a.photos.map(function (u, n) { return '<img src="' + esc(u) + '" alt="' + esc(a.title) + ', фото ' + (n + 1) + '"' + (n ? ' loading="lazy"' : '') + '>'; }).join('') : room(i)) + '</div>'; }
+function aptCards() {
+  var dates = S.a && S.b, list = I.apts.map(function (a, i) { return { a: a, i: i, q: dates ? quote(a, S.a, S.b) : null, from: Math.min.apply(null, a.days.filter(Boolean).concat(Infinity)) }; });
+  if (dates) list.sort(function (x, y) { return !x.q - !y.q || (x.q ? x.q.total - y.q.total : 0); });
+  if (!list.length) return '<p>Свободных квартир сейчас нет.</p>';
+  return list.map(function (x) {
+    return '<article class="apt' + (dates && !x.q ? ' off' : '') + '">' + pics(x.a, x.i) + '<div class="body"><h3>' + esc(x.a.title) + '</h3>' + (x.a.text ? '<p class="s">' + esc(x.a.text) + '</p>' : '') + '<div class="cost">' +
+      (dates ? x.q ? '<div><b>' + money(x.q.total) + '</b><span class="s">' + money(x.q.price) + ' за сутки</span></div><button class="btn" data-k="' + esc(x.a.k) + '">Выбрать</button>' : '<span class="s">На эти даты занята</span>' :
+        x.from < Infinity ? '<div><b>от ' + money(x.from) + '</b><span class="s">за сутки</span></div><button class="btn sec" data-pick>Выбрать даты</button>' : '<span class="s">Пока занята</span>') + '</div></div></article>';
+  }).join('');
+}
+function bill(q) { return '<div class="bill"><div><span>' + money(q.price) + ' × ' + nights(q.n) + '</span><span>' + money(q.total) + '</span></div><div><span>Депозит, вернём после выезда</span><span>' + money(q.deposit) + '</span></div><div class="all"><span>К оплате</span><span>' + money(q.total + q.deposit) + '</span></div></div>'; }
+function vForm() {
+  var a = S.apt, q = quote(a, S.a, S.b);
+  return '<div class="page stack"><button class="back" id="back">‹ Назад к квартирам</button><div><h2>' + esc(a.title) + '</h2><p style="margin-top:8px">' + dmw(S.a) + ' – ' + dmw(S.b) + '</p></div>' + bill({ price: q.price, n: q.n, total: q.total, deposit: I.deposit }) +
+    '<form id="f" class="stack" novalidate><label>Имя<input type="text" id="name" autocomplete="name" maxlength="60" value="' + esc(S.name) + '"></label><label>Телефон в WhatsApp<input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="8 700 123 45 67" value="' + esc(S.phone) + '"></label><label class="hp" aria-hidden="true">Сайт<input type="text" id="site" tabindex="-1" autocomplete="off"></label>' +
+    '<label class="agree"><input type="checkbox" id="agree"' + (S.agree ? ' checked' : '') + '><span>Согласен на обработку имени, телефона и документа для этой брони. Фото документа увидит только хозяин, через сутки мы его удалим.</span></label><div class="err" id="err" role="alert"></div>' +
+    '<button class="btn sun" id="sub">Занять даты на 30 минут</button><p class="s">За это время нужно оплатить через Kaspi и прислать чек. Без оплаты бронь снимется сама.</p></form></div>';
+}
+function head(t, p) { return '<div><h2>' + t + '</h2>' + (p ? '<p style="margin-top:8px">' + p + '</p>' : '') + '</div>'; }
+function mine() { return '<p class="s">Заявка #' + R.id + ': ' + esc(R.title) + ', ' + dm(R.checkIn) + ' – ' + dm(R.checkOut) + '</p>'; }
+function payPart(late) {
+  return '<div><div class="step"><b>1</b><div class="stack"><h3>Оплатите в Kaspi</h3><div class="sum"><span>' + money(R.sum) + '</span><button id="copy">Скопировать</button></div><p class="s">' + money(R.total) + ' за проживание и ' + money(R.deposit) + ' депозит. Сумму введите сами.</p><a class="btn sun" href="' + esc(R.payLink) + '" target="_blank" rel="noopener">Открыть Kaspi</a></div></div>' +
+    '<div class="step"><b>2</b><div class="stack"><h3>Пришлите чек и документ</h3>' + fileBox('receipt', 'Чек из Kaspi') + fileBox('doc', 'Удостоверение') + '<div class="err" id="err" role="alert"></div><button class="btn" id="send">Отправить на проверку</button></div></div></div>' + (late ? '' : '<button class="btn sec" id="drop">Отменить заявку</button>') + mine();
+}
+function fileBox(id, t) { var f = S[id]; return '<label class="file' + (f ? ' on' : '') + '"><span>' + t + '</span><input type="file" id="' + id + '" accept="image/*,application/pdf"><span id="' + id + 'N">' + (f ? '✓ ' + esc(f.name) : 'выбрать файл') + '</span></label>'; }
+function vPay() { return '<div class="page stack">' + head('Даты за вами') + '<div class="timer"><b id="left">30:00</b><span>осталось, чтобы оплатить и прислать чек</span></div>' + payPart(false) + '</div>'; }
+function vGone() { return '<div class="page stack">' + head('Время вышло', 'Мы больше не держим эти даты.') + '<button class="btn" id="again">Выбрать даты заново</button><div>' + head('Уже оплатили?', 'Пришлите чек, мы проверим. Если даты успели занять, вернём деньги полностью.') + '</div>' + payPart(true) + '</div>'; }
+function vCheck() { return '<div class="page stack"><div class="wait"></div>' + head('Проверяем оплату', 'Как только хозяин подтвердит, здесь появятся адрес и код. Страницу можно закрыть и открыть снова.') + bill({ price: R.price, n: gap(R.checkIn, R.checkOut), total: R.total, deposit: R.deposit }) + mine() + '</div>'; }
+function vOk() { return '<div class="page stack">' + head('Бронь подтверждена', esc(R.title) + ', ' + dmw(R.checkIn) + ' – ' + dmw(R.checkOut)) + '<div class="guide" id="guide">' + esc(R.guide) + '</div><button class="btn" id="copyG">Скопировать</button><p class="s">Никому не передавайте эту ссылку: по ней видны адрес и код.</p>' + mine() + '</div>'; }
+function vNo() { return '<div class="page stack">' + head('Не получилось подтвердить', 'Хозяин не смог подтвердить бронь. Если деньги пришли, их вернут полностью.') + mine() + '<button class="btn" id="again">Выбрать другие даты</button></div>'; }
+function vClosed() { return '<div class="page stack">' + head('Бронь отменена', 'Если это ошибка, напишите нам в WhatsApp.') + mine() + '<button class="btn" id="again">Выбрать даты заново</button></div>'; }
+function vPast() { return '<div class="page stack">' + head('Спасибо, что жили у нас', 'Будем рады видеть вас снова.') + '<button class="btn" id="again">Выбрать новые даты</button></div>'; }
+
+// ---------- Нажатия ----------
+function fail(e, btn) { var x = $('err'); if (x) { x.textContent = e.message; x.scrollIntoView({ block: 'nearest' }); } if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; } }
+function busy(btn, t) { btn.dataset.t = btn.textContent; btn.textContent = t; btn.disabled = true; if ($('err')) $('err').textContent = ''; }
+function show(r) {
+  R = r; mem.set(r.token);
+  if (location.hash !== '#t=' + r.token) try { history.replaceState(null, '', '#t=' + r.token); } catch (e) {}
+  go(r.state);
+}
+function restart() { mem.set(''); try { history.replaceState(null, '', location.pathname); } catch (e) {} R = null; S = { view: 'load', name: S.name, phone: S.phone, agree: S.agree }; draw(); start(true); }
+function poll() {
+  var t = setInterval(function () { if (!document.hidden) api('status', { token: R.token }).then(function (r) { if (r.state !== S.view) show(r); }).catch(function () {}); }, 20000);
+  TIMERS.push(t);
+}
+function copy(text, b) { if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { b.textContent = 'Скопировано'; }, function () {}); }
+// Фото с телефона весит много: уменьшаем до читаемого размера. PDF уходит как есть.
+function shrink(f) {
+  return new Promise(function (ok, no) {
+    function raw() { if (f.size > 6e6) return no(new Error('Файл больше 6 МБ. Пришлите фото или скриншот.')); var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { no(new Error('Не открылся файл ' + f.name)); }; r.readAsDataURL(f); }
+    if (!/^image\//.test(f.type)) return raw();
+    var u = URL.createObjectURL(f), i = new Image();
+    i.onload = function () { var k = Math.min(1, 1800 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .85)); };
+    i.onerror = raw; i.src = u;
+  });
+}
+function payAfter() {
+  ['receipt', 'doc'].forEach(function (id) { $(id).onchange = function () { S[id] = this.files[0] || null; var n = $(id + 'N'); n.textContent = S[id] ? '✓ ' + S[id].name : 'выбрать файл'; n.parentNode.classList.toggle('on', !!S[id]); }; });
+  $('copy').onclick = function () { copy(String(R.sum), this); };
+  if ($('drop')) $('drop').onclick = function () { api('cancel', { token: R.token }).catch(function () {}).then(restart); };
+  $('send').onclick = function () {
+    var b = this;
+    if (!S.receipt || !S.doc) return fail(new Error(!S.receipt ? 'Добавьте чек из Kaspi.' : 'Добавьте фото удостоверения.'));
+    busy(b, 'Отправляем…');
+    Promise.all([shrink(S.receipt), shrink(S.doc)]).then(function (x) { return api('send', { token: R.token, receipt: x[0], doc: x[1] }); }).then(function (r) { S.receipt = S.doc = null; show(r); }).catch(function (e) { fail(e, b); });
+  };
+  if ($('again')) $('again').onclick = restart;
+}
+var AFTER = {
+  home: function () {
+    $('wa').onclick = function () { S.a = S.b = null; draw(); };
+    $('wb').onclick = function () { S.b = null; draw(); };
+    $('mp').onclick = function () { S.m = iso(new Date(+S.m.slice(0, 4), +S.m.slice(5) - 2, 1)).slice(0, 7); draw(); };
+    $('mn').onclick = function () { S.m = iso(new Date(+S.m.slice(0, 4), +S.m.slice(5), 1)).slice(0, 7); draw(); };
+    document.querySelectorAll('.grid button').forEach(function (b) { b.onclick = function () {
+      var x = b.dataset.d, ready = S.a && !S.b && x > S.a && canOut(S.a, x);
+      if (ready) S.b = x; else { S.a = x; S.b = null; if (!freeDay(x)) S.a = null; }
+      draw(); var f = document.querySelector('[data-d="' + x + '"]'); if (f) f.focus({ preventScroll: true }); if (ready) $('list').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }; });
+    document.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { S.apt = I.apts.filter(function (a) { return a.k === b.dataset.k; })[0]; go('form'); }; });
+    document.querySelectorAll('[data-pick]').forEach(function (b) { b.onclick = function () { document.querySelector('.glass').scrollIntoView({ block: 'center' }); }; });
+  },
+  form: function () {
+    $('back').onclick = function () { go('home'); };
+    ['name', 'phone'].forEach(function (id) { $(id).oninput = function () { S[id] = this.value; }; });
+    $('agree').onchange = function () { S.agree = this.checked; };
+    $('f').onsubmit = function (e) {
+      e.preventDefault(); var b = $('sub');
+      if (b.disabled) return;
+      busy(b, 'Проверяем даты…');
+      // Один номер на одно нажатие «Занять даты»: повтор после обрыва связи вернёт ту же заявку.
+      var key = [S.apt.k, S.a, S.b].join(); if (S.ridFor !== key) { S.ridFor = key; S.rid = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+      api('hold', { rid: S.rid, k: S.apt.k, checkIn: S.a, checkOut: S.b, name: $('name').value, phone: $('phone').value, agree: $('agree').checked, site: $('site').value, total: quote(S.apt, S.a, S.b).total }).then(function (r) { if (r.on === false) return go('off'); show(r); }).catch(function (x) { fail(x, b); });
+    };
+  },
+  pay: function () {
+    payAfter();
+    var end = Date.now() + R.left * 1000, el = $('left');
+    function tick() { var s = Math.max(0, Math.round((end - Date.now()) / 1000)); el.textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); if (!s && !$('send').disabled) { R.state = 'gone'; go('gone'); } }
+    tick(); TIMERS.push(setInterval(tick, 1000));
+  },
+  gone: payAfter, check: poll,
+  ok: function () { $('copyG').onclick = function () { copy(R.guide, this); }; },
+  no: function () { $('again').onclick = restart; }, closed: function () { $('again').onclick = restart; }, past: function () { $('again').onclick = restart; }
+};
+function start(clean) {
+  var m = /^#t=([0-9a-f]{32})$/.exec(location.hash), t = clean ? '' : m ? m[1] : mem.get();
+  (t ? api('status', { token: t }) : Promise.reject(new Error('')))
+    .then(show, function (e) { if (/связи/.test(e.message)) throw e; if (t) mem.set(''); return api('info').then(function (i) { I = i; go(i.on ? 'home' : 'off'); }); })
+    .catch(function (e) { $('app').innerHTML = '<div class="page stack" style="padding-top:96px"><h2>Страница не открылась</h2><p>' + esc(e.message) + '</p><button class="btn" onclick="location.reload()">Попробовать ещё раз</button></div>'; });
+}
+draw(); start();
+</script>
+</body>
+</html>
