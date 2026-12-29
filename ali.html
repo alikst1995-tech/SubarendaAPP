@@ -1197,14 +1197,28 @@ function askPrices(done) {
   if (Date.now() - (AT[key] || 0) < 60000) return;
   api('prices', {}, true).then(function (r) { if ((STAMP[key] || 0) <= from) put(key, r, from); if (done) done(); }).catch(function () {}); // старый бот цен не знает
 }
+// Обычной цены нет, но ночи расписаны особыми датами (хотя бы две недели вперёд): самая частая цена будней и выходных и последняя ночь с ценой.
+function datesPrice(p, apt) {
+  var end = '', week = {}, wknd = {}, n = 0;
+  p.dates.forEach(function (x) { if (x.prices[apt] && x.to > end) end = x.to; });
+  for (var i = S.init.today, k = 0; i <= end && k < 400; i = iso(addDays(d(i), 1)), k++) {
+    var q = quote(apt, i, iso(addDays(d(i), 1))), wd = d(i).getDay(), g = wd === 5 || wd === 6 ? wknd : week;
+    if (q) { n++; g[q.price] = (g[q.price] || 0) + 1; }
+  }
+  function top(g) { return Number(Object.keys(g).sort(function (a, b) { return g[b] - g[a]; })[0]) || 0; }
+  return n < 14 ? null : { base: top(week), weekend: top(wknd), till: end };
+}
+function dayGen(i) { return d(i).getDate() + ' ' + MONTHS_GEN[d(i).getMonth()]; }
+function datesLine(x) { return money(x.base) + (x.weekend && x.weekend !== x.base ? ', пт и сб ' + money(x.weekend) : '') + '<br>до ' + dayGen(x.till) + ' включительно'; }
 function priceLine(a) { return a.saved ? money(a.base) + (a.weekend && a.weekend !== a.base ? ', пт и сб ' + money(a.weekend) : '') + (a.min ? '<br>минимум ' + money(a.min) : '') : '<span class="warn">цены нет</span>, могу предложить ' + (a.guess && a.guess.base ? money(a.guess.base) : '—'); }
 function renderPrices() {
   setMain(skeleton(3));
   load('prices', {}, function (p) {
-    var none = !p.apartments.some(function (a) { return a.saved; });
-    var h = '<div class="card"><h2>Цена за сутки</h2>' + (none ? '<div class="note wait">Своих цен пока нет, поэтому в новую бронь цена сама не ставится. Я посчитал предложение по прошлым броням, проверь его и сохрани.</div>' : '') +
-      p.apartments.map(function (a) { return '<div class="row tap" onclick="pricesForm()">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label || aptLabel(a.apt)) + '</div><div class="s">' + priceLine(a) + '</div></div><span style="color:var(--hint)">' + I('right', 18) + '</span></div>'; }).join('') +
-      '<div class="btns"><button class="btn" onclick="pricesForm()">' + (none ? 'Проверить и сохранить' : 'Изменить цены') + '</button></div></div>';
+    var by = {}, till = '', none = !p.apartments.some(function (a) { return a.saved; });
+    p.apartments.forEach(function (a) { var x = !a.saved && datesPrice(p, a.apt); if (x) { by[a.apt] = x; if (!till || x.till < till) till = x.till; } });
+    var h = '<div class="card"><h2>Цена за сутки</h2>' + (none && till ? '<div class="note">Цены стоят по датам и в новую бронь встают сами. Последняя ночь с ценой: ' + dayGen(till) + '. Праздники и отдельные дни смотри ниже.</div>' : none ? '<div class="note wait">Своих цен пока нет, поэтому в новую бронь цена сама не ставится. Я посчитал предложение по прошлым броням, проверь его и сохрани.</div>' : '') +
+      p.apartments.map(function (a) { var x = by[a.apt]; if (x) return '<div class="row">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label || aptLabel(a.apt)) + '</div><div class="s">' + datesLine(x) + '</div></div></div>'; return '<div class="row tap" onclick="pricesForm()">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label || aptLabel(a.apt)) + '</div><div class="s">' + priceLine(a) + '</div></div><span style="color:var(--hint)">' + I('right', 18) + '</span></div>'; }).join('') +
+      '<div class="btns"><button class="btn' + (till ? ' sec' : '') + '" onclick="pricesForm()">' + (till ? 'Поставить цены без срока' : none ? 'Проверить и сохранить' : 'Изменить цены') + '</button></div></div>';
     var soon = p.dates.filter(function (x) { return !x.past; });
     h += '<div class="card"><h2>Праздники и особые даты</h2>' + (soon.length ? soon.map(function (x) {
       var l = Object.keys(x.prices).map(function (k) { return x.prices[k]; }), lo = Math.min.apply(null, l), hi = Math.max.apply(null, l), i = p.dates.indexOf(x);
@@ -1217,7 +1231,8 @@ function pricesForm() {
   haptic();
   var p = pricesNow(), guessed = p.apartments.some(function (a) { return !a.saved && a.guess && a.guess.base; });
   function cell(a, f) { var g = !a.saved && a.guess && a.guess[f], v = a.saved ? a[f] : g || ''; return '<input id="p_' + f + '_' + esc(a.apt) + '" class="' + (g && !(a.guess.rule && f !== 'weekend') ? 'guess' : '') + '" type="number" inputmode="numeric" aria-label="' + { base: 'Обычная', weekend: 'Пятница и суббота', min: 'Минимум' }[f] + ', ' + esc(a.apt) + '" value="' + (v || '') + '">'; }
-  openSheet('<h3>Цена за сутки, ₸</h3>' + (guessed ? '<div class="s"><b class="warn">Оранжевые цифры</b> предложил я по броням за 90 дней. Поправь, если не так.' + (p.apartments.some(function (a) { return !a.saved && a.guess && a.guess.rule; }) ? ' Чёрные ты назвал сам.' : '') + '</div>' : '') +
+  var dated = p.apartments.some(function (a) { return !a.saved && datesPrice(p, a.apt); });
+  openSheet('<h3>Цена за сутки, ₸</h3>' + (dated ? '<div class="note wait">Эти цены действуют без срока, и после твоих дат тоже. В сами даты остаётся цена из «Особых дат».</div>' : '') + (guessed ? '<div class="s"><b class="warn">Оранжевые цифры</b> предложил я по броням за 90 дней. Поправь, если не так.' + (p.apartments.some(function (a) { return !a.saved && a.guess && a.guess.rule; }) ? ' Чёрные ты назвал сам.' : '') + '</div>' : '') +
     '<div class="ptab"><span></span><span>обычная</span><span>пт и сб</span><span>минимум</span>' + p.apartments.map(function (a) { return '<b>' + esc(a.apt) + '</b>' + cell(a, 'base') + cell(a, 'weekend') + cell(a, 'min'); }).join('') + '</div>' +
     '<div class="s" style="margin-top:10px">Пт и сб: ночи с пятницы на субботу и с субботы на воскресенье. Ниже минимума приложение предупредит, но записать даст.</div>' +
     '<div class="btns"><button class="btn" id="pvSave">Сохранить</button></div>');
