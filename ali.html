@@ -374,6 +374,12 @@ button.btn:disabled { opacity: .45; }
 .web .alt { display: block; text-align: center; margin-top: 16px; color: var(--hint); font-size: 14px; }
 html.weblogin header, html.weblogin nav { display: none !important; }
 html.standalone header { padding-top: calc(12px + env(safe-area-inset-top)); }
+/* С иконки экран идёт до самого низа: меню стоит сразу над полоской iPhone, а строки списка под ним растворяются */
+html.standalone { --nb: max(10px, calc(env(safe-area-inset-bottom) - 16px)); }
+html.standalone nav { bottom: var(--nb); }
+html.standalone body { padding-bottom: calc(86px + var(--nb)); }
+html.standalone .toast { bottom: calc(86px + var(--nb)); }
+html.standalone:not(.weblogin) body::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: calc(44px + var(--nb)); z-index: 9; pointer-events: none; background: linear-gradient(to top, var(--bg) 45%, transparent); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -637,12 +643,23 @@ function view(key) {
   return data;
 }
 
+// Чтение, у которого разок пропала связь (телефон уснул, ушли в WhatsApp, Google моргнул), молча повторяем один раз.
+function apiRead(action, args, quiet) {
+  var t = Date.now();
+  return api(action, args, quiet).catch(function (e) {
+    if (!e.net || !document.hidden && Date.now() - t > 20000) throw e;
+    return new Promise(function (ok) {
+      if (!document.hidden) return setTimeout(ok, 1500);
+      document.addEventListener('visibilitychange', function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); ok(); } });
+    }).then(function () { return api(action, args, quiet); });
+  });
+}
 var SHOWN = null; // что сейчас нарисовано: не перерисовываем, если ответ таблицы такой же
 function load(action, args, render) {
   var key = ckey(action, args), had = view(key), tab = S.tab, seq = (S.seq = (S.seq || 0) + 1), from = ++TICK;
   if (had) { SHOWN = JSON.stringify(had); try { render(had); } catch (e) { console.error(e); bug(e); } }
   if (had && S.noFetch) return Promise.resolve();
-  return api(action, args, !!had).then(function (data) {
+  return apiRead(action, args, !!had).then(function (data) {
     if ((STAMP[key] || 0) <= from) put(key, data, from); // пока ждали, мог прийти более свежий ответ
     if (S.tab !== tab || S.seq !== seq) return; // пока грузилось, ушли на другой экран
     var now = view(key), json = JSON.stringify(now);
@@ -722,7 +739,12 @@ function flush() {
   sending = true;
   send(q).then(function (ok) { sending = false; if (ok) flush(); });
 }
-setInterval(function () { if (!document.hidden) flush(); }, 15000);
+setInterval(function () {
+  if (document.hidden) return;
+  flush();
+  // Связь пропала и вернулась: экран обновляется сам, если человек ничего не вводит.
+  if (S.offline && S.init && S.init.role === 'partner' && !writing() && !sheetOpen() && !ASK && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) show(S.tab, true);
+}, 15000);
 window.addEventListener('online', flush);
 // После нового запуска: то, на что таблица так и не ответила. Старше 5 часов сама не шлём: номер нажатия она уже забыла.
 function restoreQueue() {
@@ -3110,7 +3132,7 @@ function start() {
 }
 // Вернулись в приложение (из WhatsApp, на следующее утро): данные обновляются сами, а новый день начинается с нового дня.
 document.addEventListener('visibilitychange', function () {
-  if (document.hidden || !S.init || S.init.role !== 'partner' || writing() || Date.now() - (S.lastOk || 0) < 60000 && todayIso() === S.init.today) return;
+  if (document.hidden || !S.init || S.init.role !== 'partner' || writing() || !S.offline && Date.now() - (S.lastOk || 0) < 60000 && todayIso() === S.init.today) return;
   var was = S.init.today;
   S.init.today = todayIso();
   if (S.init.today !== was && S.cleanDay === was) S.cleanDay = S.init.today;
