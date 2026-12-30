@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Субаренда</title>
+<title>Apart</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f0f1f4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Apart">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="apart/icon-180.png">
+<link rel="icon" href="apart/icon-192.png">
+<link rel="manifest" href="ali.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -350,6 +360,20 @@ button.btn:disabled { opacity: .45; }
 .chart .col i { display: block; } .chart .col i:first-child { border-radius: 4px 4px 0 0; }
 .c-got { background: #3d5afe; } .c-wait { background: #b9c3f5; }
 .live { color: var(--hint); font-size: 13px; }
+/* Вход с иконки на экране телефона */
+.web { max-width: 420px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 4px 24px; }
+.web img { display: block; width: 200px; height: auto; margin: 0 auto 24px; }
+.web h2 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 6px; text-align: center; }
+.web .lead { text-align: center; color: var(--hint); margin: 0 0 20px; }
+.web .num { text-align: center; font-size: 64px; line-height: 1; font-weight: 800; letter-spacing: -.03em; margin: 8px 0 4px; }
+.web ol { margin: 0; padding: 0; list-style: none; counter-reset: n; }
+.web li { counter-increment: n; position: relative; padding: 10px 0 10px 44px; min-height: 48px; font-size: 16px; }
+.web li::before { content: counter(n); position: absolute; left: 0; top: 8px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+.web li svg.i { vertical-align: -4px; }
+.web a.btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; margin-top: 16px; padding: 0 20px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 16px; font-weight: 700; text-decoration: none; }
+.web .alt { display: block; text-align: center; margin-top: 16px; color: var(--hint); font-size: 14px; }
+html.weblogin header, html.weblogin nav { display: none !important; }
+html.standalone header { padding-top: calc(12px + env(safe-area-inset-top)); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -358,7 +382,7 @@ button.btn:disabled { opacity: .45; }
 <div id="trial" style="display:none;background:var(--amber-soft);color:var(--amber);font-size:13px;font-weight:700;text-align:center;padding:7px 12px">Проба на копии таблицы. Можно нажимать всё</div>
 <header>
   <div class="logo" id="logo"></div>
-  <div class="htext"><h1 id="title">Субаренда</h1><div class="hsub" id="hsub"></div></div>
+  <div class="htext"><h1 id="title">Apart</h1><div class="hsub" id="hsub"></div></div>
   <button class="icon-btn" id="refreshBtn" aria-label="Обновить"></button>
 </header>
 <div id="strip" role="alert"></div>
@@ -377,10 +401,12 @@ button.btn:disabled { opacity: .45; }
 
 <script>
 'use strict';
-window.BOOT = { api: 'https://script.google.com/macros/s/AKfycbxVFndwkDlCwVBbH3OdO2nhpBSkEJ_Q7k-nu0U818v8tHzvH3WZt60SJIAO14ul06OZFQ/exec', theme: 'future', waBiz: true, booked: true, bot: 'SubarendaAli_bot' };
+window.BOOT = {"api":"https://script.google.com/macros/s/AKfycbxVFndwkDlCwVBbH3OdO2nhpBSkEJ_Q7k-nu0U818v8tHzvH3WZt60SJIAO14ul06OZFQ/exec","theme":"future","waBiz":true,"booked":true,"bot":"SubarendaAli_bot","app":"Apart","logo":"apart/logo.png"};
 // Экран отдаёт сам бот (Apps Script) внутри рамки Google, поэтому функций Telegram тут нет, а вход берём из адреса страницы.
 var tg = null, INIT_DATA = '';
 var qs = new URLSearchParams('');
+var WEB = false; // открыто не из Telegram, а с иконки на экране телефона или в браузере: вход по своему ключу (Login.gs)
+function appName() { return window.BOOT && BOOT.app || 'Учёт субаренды'; }
 // Команды самому Telegram (вибрация, кнопка «Назад», запрет случайного закрытия). Вне Telegram ничего не делают.
 function tgSend(name, data) { try { if (window.TelegramWebviewProxy) TelegramWebviewProxy.postEvent(name, JSON.stringify(data || {})); } catch (e) {} }
 if (window.TelegramWebviewProxy) (function () {
@@ -545,7 +571,7 @@ function api(action, args, quiet, rid) {
     });
   }).catch(function (e) { throw e.net ? e : noNet(); }).then(function (r) {
     S.tgDown = !!r.tgDown;
-    if (!r.ok) throw new Error(r.error || 'Ошибка');
+    if (!r.ok) { var no = new Error(r.error || 'Ошибка'); no.login = !!r.login; if (no.login && WEB && S.init) webOut(no.message); throw no; }
     fresh(true);
     return r.data;
   }).finally(function () {
@@ -681,6 +707,7 @@ function send(q) {
     if (q.ok) q.ok(data); else { toast('Записано: ' + q.name); show(S.tab, true); }
     return true;
   }, function (e) {
+    if (e.login) { q.wait = true; qSave(); return false; } // вход закончился: нажатие отправится после нового входа
     if (e.net) { if (!q.wait) { haptic('err'); $('toast').style.display = 'none'; } q.wait = true; fresh(false); strip(); return false; }
     qDrop(q);
     if (q.no) q.no(e); else refused(q.name, e);
@@ -689,7 +716,7 @@ function send(q) {
 }
 // Шлём по одному и по порядку; первое же «нет связи» останавливает очередь до следующей попытки.
 function flush() {
-  if (sending) return;
+  if (sending || !S.init) return;
   var q = QUEUE.filter(function (x) { return x.wait; })[0];
   if (!q) return;
   sending = true;
@@ -1067,7 +1094,7 @@ function renderToday() {
       tile('owners', 'key', 'Хозяева', t.ownerDue ? money(t.ownerDue) : 'долгов нет', t.ownerDue ? 'отдать сейчас' : t.ownerNext ? 'следующая ' + dm(t.ownerNext.due) : '', t.ownerDue ? 'bad' : 'good') +
       tile('cleaning', 'spark', 'Уборки', todo.length ? todo.length + ' не убрано' : t.cleanings.length ? 'всё убрано' : 'сегодня нет', '', todo.length ? 'warn' : 'good') +
       tile('money', 'wallet', 'Деньги', 'Касса', 'расходы и отчёт', '') + '</div>';
-    if (canHome()) html += '<div class="card" id="homeAdd"><div class="row" style="border-top:0;padding:0"><div class="grow tap" onclick="addHome()"><div class="t">📲 Иконка на экран</div><div class="s">открывать без чата</div></div><button class="btn small" onclick="addHome()">Добавить</button><button class="btn small sec" aria-label="Скрыть" onclick="hideHome()">' + I('x', 16) + '</button></div></div>';
+    if (canHome()) html += '<div class="card" id="homeAdd"><div class="row" style="border-top:0;padding:0"><div class="grow tap" onclick="addHome()"><div class="t">' + (webOn() ? '📲 ' + esc(appName()) + ' на экран телефона' : '📲 Иконка на экран') + '</div><div class="s">' + (webOn() ? 'открывать без Telegram' : 'открывать без чата') + '</div></div><button class="btn small" onclick="addHome()">Добавить</button><button class="btn small sec" aria-label="Скрыть" onclick="hideHome()">' + I('x', 16) + '</button></div></div>';
     html += section('Заезды сегодня', t.arrivals, function (b) { return bookingRow(b, ', с ' + b.checkInTime); }, 'нет');
     html += section('Выезды сегодня', t.departures, function (b) { return bookingRow(b, b.turnover ? ', <span class="bad">заезд в тот же день</span>' : ''); }, 'нет');
     html += section('Заезды завтра', t.tomorrow || [], function (b) { return bookingRow(b, ', с ' + b.checkInTime); }, 'нет');
@@ -1084,14 +1111,21 @@ function renderToday() {
 // он откроет в браузере страницу t.me с подсказкой. Узнать, поставлена ли иконка, на iPhone нельзя — карточку убирают крестиком.
 // Если связи с Telegram нет, открываем ту же страницу сами (BOOT.bot — имя бота).
 function canHome() {
+  if (WEB) return false;
+  if (webOn()) return /iPhone|iPad|Macintosh|Android/i.test(navigator.userAgent) && !store.get('appHidden');
   return (!!window.TelegramWebviewProxy || !!(window.BOOT && BOOT.bot)) && /iPhone|iPad|Macintosh|Android/i.test(navigator.userAgent) && !store.get('homeHidden');
 }
 function addHome() {
   haptic();
+  if (webOn()) {
+    var page = location.origin + location.pathname; // без данных входа Telegram
+    if (window.TelegramWebviewProxy) tgSend('web_app_open_link', { url: page, try_browser: /Android/i.test(navigator.userAgent) ? 'chrome' : 'safari' }); else window.open(page, '_blank');
+    return;
+  }
   if (window.TelegramWebviewProxy) TelegramWebviewProxy.postEvent('web_app_add_to_home_screen', '{}');
   else window.open((/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'x-safari-https' : 'https') + '://t.me/' + BOOT.bot + '?startapp&addToHomeScreen', '_blank');
 }
-function hideHome() { store.set('homeHidden', '1'); var el = $('homeAdd'); if (el) el.remove(); }
+function hideHome() { store.set(webOn() ? 'appHidden' : 'homeHidden', '1'); var el = $('homeAdd'); if (el) el.remove(); }
 
 // ---------- Квартиры одним взглядом ----------
 function aptWord(apt) { var l = aptLabel(apt); return l === apt ? '' : esc(l) + ', '; }
@@ -2001,7 +2035,9 @@ function sendWhatsApp(field) {
     var left = false, onHide = function () { if (document.hidden) left = true; };
     document.addEventListener('visibilitychange', onHide);
     try { if (text && navigator.clipboard) navigator.clipboard.writeText(sendText(field)).catch(function () {}); } catch (e) {}
-    window.open('whatsapp-smb://send?' + (phone ? 'phone=' + phone + '&' : '') + 'text=' + text, '_blank');
+    var smb = 'whatsapp-smb://send?' + (phone ? 'phone=' + phone + '&' : '') + 'text=' + text;
+    // С иконки наоборот: window.open показал бы пустое окно поверх приложения.
+    if (WEB) location.href = smb; else window.open(smb, '_blank');
     // Telegram может сначала спросить «Открыть ссылку?», поэтому ждём подольше.
     setTimeout(function () {
       document.removeEventListener('visibilitychange', onHide);
@@ -2014,6 +2050,7 @@ function sendWhatsApp(field) {
 function sendTelegram(field) {
   haptic(); askSending(field);
   var link = 'https://t.me/share/url?url=' + encodeURIComponent(sendText(field));
+  if (WEB && PHONE) { location.href = link.replace('https://t.me/share/url', 'tg://msg_url'); return; }
   if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else openLink(link);
 }
 // Как изменится бронь — показываем сразу, не дожидаясь Google; потом подставляем то, что вернула таблица.
@@ -2873,7 +2910,8 @@ function renderMore() {
     var h = '<div class="btns" style="margin-top:4px"><button class="btn" onclick="show(\'tasks\')">' + I('tasks', 18) + 'Задачи</button><button class="btn sec" onclick="show(\'calendar\')">' + I('cal', 18) + 'Шахматка</button></div><div class="btns"><button class="btn sec" onclick="show(\'prices\')">' + I('money', 18) + 'Цены по датам</button>' + (S.init.owner ? '<button class="btn sec" onclick="show(\'black\')">' + I('user', 18) + 'Чёрный список</button><button class="btn sec" onclick="show(\'book\')">' + I('send', 18) + 'Онлайн-бронь</button>' : '') + '</div><div class="card"><h2>Квартиры и коды</h2>' + c.apartments.map(function (a, i) {
       return '<div class="row tap" onclick="cardForm(' + i + ')">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label) + '</div><div class="s">аренда ' + money(a.rent) + ', оплата ' + a.payDay + '-го' + (a.hasCard ? '' : ' · <span class="warn">нет карточки</span>') + '</div>' + linkBtns(i) + '</div><span style="color:var(--hint)">' + I('right', 18) + '</span></div>';
     }).join('') + '<div class="row tap" onclick="cardForm(-1)"><div class="grow"><div class="t">Правила для гостей</div><div class="s">добавляются в каждую инструкцию</div></div><span style="color:var(--hint)">' + I('right', 18) + '</span></div></div>' +
-      section('Кто смотрел коды', c.views, function (v) { return '<div class="row"><div class="grow"><div class="t">' + esc(v.who) + '</div><div class="s">квартира ' + esc(v.apt) + '</div></div><span class="s">' + esc(v.at) + '</span></div>'; }, 'Пока никто') + '<div class="card"><h2>Таблица</h2><div class="s">Все данные хранятся в Google Таблице. Квартиры, аренда и дни оплаты меняются там, на листе «Объекты».' + (c.backup ? c.backup.date ? ' Копия делается каждое утро, последняя за ' + dm(c.backup.date) + '.' : ' Первая копия появится завтра утром.' : '') + '</div><div class="btns"><button class="btn sec" onclick="openLink(S.init.sheetUrl)">' + I('table', 18) + 'Открыть таблицу</button>' + (c.backup && c.backup.url ? '<button class="btn sec" onclick="openLink(S.cards.backup.url)">Открыть копию</button>' : '') + '</div></div>';
+      section('Кто смотрел коды', c.views, function (v) { return '<div class="row"><div class="grow"><div class="t">' + esc(v.who) + '</div><div class="s">квартира ' + esc(v.apt) + '</div></div><span class="s">' + esc(v.at) + '</span></div>'; }, 'Пока никто') + '<div class="card"><h2>Таблица</h2><div class="s">Все данные хранятся в Google Таблице. Квартиры, аренда и дни оплаты меняются там, на листе «Объекты».' + (c.backup ? c.backup.date ? ' Копия делается каждое утро, последняя за ' + dm(c.backup.date) + '.' : ' Первая копия появится завтра утром.' : '') + '</div><div class="btns"><button class="btn sec" onclick="openLink(S.init.sheetUrl)">' + I('table', 18) + 'Открыть таблицу</button>' + (c.backup && c.backup.url ? '<button class="btn sec" onclick="openLink(S.cards.backup.url)">Открыть копию</button>' : '') + '</div></div>' +
+      (webOn() ? '<div class="card"><h2>Вход без Telegram</h2><div class="s">' + (WEB ? 'Приложение открыто с этого устройства без Telegram.' : 'Если телефон потерялся, закрой вход: приложение с иконки перестанет открываться, пока снова не войдёшь.') + '</div><div class="btns">' + (WEB ? '<button class="btn sec" onclick="webExit(false)">Выйти</button>' : '') + '<button class="btn sec" onclick="webExit(true)">Закрыть вход везде</button></div></div>' : '');
     setMain(h);
   }).catch(fail);
 }
@@ -2940,10 +2978,99 @@ function cardEdit(i, a) {
   };
 }
 
+// ---------- Приложение без Telegram: установка на экран и вход ----------
+// Включается у того, у кого в BOOT есть app (название) и bot. На iPhone у иконки своя память, отдельная от Safari, поэтому
+// в Safari показываем только установку, а вход уже в самом приложении.
+var WEBKEY = 'sess:' + API, WEBNEW = 'sessNew:' + API;
+var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+var PHONE = IOS || /Android/i.test(navigator.userAgent);
+var STANDALONE = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+function webOn() { return !!(window.BOOT && BOOT.app && BOOT.bot); }
+function webHex(bytes) { return Array.from(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+function webNumber(code) { return parseInt(code.slice(0, 6), 16) % 90 + 10; }
+function webScreen(html) {
+  document.documentElement.classList.add('weblogin');
+  setMain('<div class="web">' + (BOOT.logo ? '<img src="' + esc(BOOT.logo) + '" alt="' + esc(appName()) + '">' : '') + html + '</div>');
+  window.scrollTo(0, 0);
+}
+// Ушли подтверждать — ждём полчаса, просто открыт экран — 10 минут.
+function webOld(x) { return Date.now() - x.at > (x.went ? 1800000 : 600000); }
+function webEntry(why) {
+  if (IOS && !STANDALONE) return webInstall();
+  why = why || store.get('webWhy') || ''; store.set('webWhy', '');
+  // Ушли в Telegram и вернулись — ключ и число те же, даже если iPhone перезапустил приложение.
+  var x = null;
+  try { x = JSON.parse(store.get(WEBNEW) || 'null'); } catch (e) {}
+  if (!x || webOld(x)) { x = { key: webHex(crypto.getRandomValues(new Uint8Array(32))), at: Date.now() }; store.set(WEBNEW, JSON.stringify(x)); }
+  crypto.subtle.digest('SHA-256', new TextEncoder().encode(x.key)).then(function (h) {
+    var code = webHex(new Uint8Array(h)).slice(0, 40), q = 'domain=' + BOOT.bot + '&start=in_' + code, web = 'https://t.me/' + BOOT.bot + '?start=in_' + code;
+    webScreen('<h2>Вход</h2><p class="lead">' + (why ? esc(why) + ' ' : '') + 'Один раз, дальше приложение открывается сразу.</p>' +
+      '<div class="card"><div class="s" style="text-align:center">Твоё число</div><div class="num">' + webNumber(code) + '</div>' +
+      '<ol><li>Нажми кнопку ниже, откроется бот в Telegram</li><li>Нажми там «Старт» (Start)</li><li>Выбери число ' + webNumber(code) + ' и вернись сюда</li></ol></div>' +
+      '<a class="btn" id="webGo" href="' + (PHONE ? 'tg://resolve?' + q : web) + '"' + (PHONE ? '' : ' target="_blank" rel="noopener"') + '>' + I('send', 18) + 'Войти через Telegram</a>' +
+      (PHONE ? '<a class="alt" href="' + web + '" target="_blank" rel="noopener">Telegram не открылся? Нажми сюда</a>' : '') + '<div class="alt" id="webWait" role="status"></div>');
+    webWait(x);
+  }).catch(function () { webScreen('<h2>Вход</h2><p class="lead">Этот браузер слишком старый. Обнови телефон или открой приложение из Telegram.</p>'); });
+}
+// Ждём подтверждения: спрашиваем бота, пока экран открыт, и сразу после возвращения из Telegram.
+var webAsk = null;
+function webWait(x) {
+  var busy = false;
+  if (webAsk) webAsk.stop();
+  function check() {
+    if (busy || document.hidden) return;
+    if (webOld(x)) { stop(); webEntry('Время вышло, число новое.'); return; }
+    if (!x.went) return;
+    busy = true;
+    var was = INIT_DATA; INIT_DATA = 'sess:' + x.key;
+    var ask = api('init', {}, true); INIT_DATA = was; // запрос уже собран
+    ask.then(function () {
+      stop();
+      webClean(); store.set(WEBNEW, ''); store.set(WEBKEY, x.key); INIT_DATA = 'sess:' + x.key;
+      document.documentElement.classList.remove('weblogin'); $('nav').style.display = '';
+      start();
+    }).catch(function (e) {
+      if (!$('webWait')) return;
+      $('webWait').textContent = e.net ? 'Нет связи, пробую ещё раз' : /Нет доступа/.test(e.message) ? e.message : 'Жду подтверждения в Telegram…';
+    }).finally(function () { busy = false; });
+  }
+  function go() { x.went = 1; store.set(WEBNEW, JSON.stringify(x)); }
+  function stop() { clearInterval(timer); document.removeEventListener('visibilitychange', check); webAsk = null; }
+  document.querySelectorAll('.web a').forEach(function (a) { a.addEventListener('click', go); });
+  var timer = setInterval(check, 3000);
+  document.addEventListener('visibilitychange', check);
+  webAsk = { stop: stop };
+  check();
+}
+function webInstall() {
+  webScreen('<h2>' + esc(appName()) + ' на экран телефона</h2><p class="lead">Будет открываться как обычное приложение, без Telegram.</p>' +
+    '<div class="card"><ol><li>Нажми «Поделиться» (Share) ' + I('share', 20) + ' в Safari. Не видно? Сначала нажми три точки внизу</li><li>Выбери «На экран „Домой“» (Add to Home Screen)</li><li>Нажми «Добавить» (Add) и открой ' + esc(appName()) + ' с экрана телефона</li></ol></div>' +
+    '<a class="alt" href="x-safari-' + esc(location.origin + location.pathname) + '">Открыто не в Safari? Нажми сюда</a>');
+}
+// Данные гостей не остаются на телефоне, где вышли.
+function webClean() {
+  clearTimeout(cacheTimer);
+  CACHE = {}; AT = {}; STAMP = {};
+  ['cache2:', 'cacheAt:', 'freshAt:', 'draft:'].forEach(function (k) { store.set(k + API, ''); });
+}
+function webOut(why) {
+  webClean(); store.set(WEBKEY, ''); store.set('webWhy', why || '');
+  store.set = function () {}; // запоздавший ответ таблицы ничего не вернёт
+  location.reload();
+}
+function webExit(all) {
+  confirmAsk(all ? 'Закрыть вход без Telegram на всех твоих устройствах?' : 'Выйти на этом устройстве?').then(function (ok) {
+    if (!ok) return;
+    if (writing()) return toast('Подожди пару секунд, запись ещё сохраняется');
+    api('logout', { all: all }).then(function () { if (WEB) webOut(); else toast('Вход закрыт'); }).catch(function (e) { if (!e.login) fail(e); });
+  });
+}
+
 // ---------- Запуск ----------
 function plural(n, one, few, many) { var m = n % 10, h = n % 100; return m === 1 && h !== 11 ? one : m >= 2 && m <= 4 && (h < 12 || h > 14) ? few : many; }
 function start() {
   if (!INIT_DATA) {
+    if (webOn()) { webEntry(); return; }
     setMain('<div class="err">Открой новую версию из Telegram: напиши боту /new и нажми «Открыть новую версию».</div>');
     $('nav').style.display = 'none';
     return;
@@ -2953,13 +3080,15 @@ function start() {
     S.init = init;
     $('trial').style.display = init.trial ? 'block' : 'none';
     if (init.role === 'cleaner') { $('title').textContent = 'Клининг'; $('hsub').textContent = init.user.name; $('nav').style.display = 'none'; return; }
-    $('title').textContent = 'Учёт субаренды';
+    $('title').textContent = appName();
     if (!$('hsub').textContent) $('hsub').textContent = init.apartments.length + ' ' + plural(init.apartments.length, 'квартира', 'квартиры', 'квартир');
   }
   // Открываем сразу с тем, что было на этом телефоне в прошлый раз, а бот тем временем проверяет вход и отдаёт свежее.
   var me = '';
   try { me = String(JSON.parse(new URLSearchParams(INIT_DATA).get('user')).id); } catch (e) {}
-  var old = CACHE[ckey('init', {})], fast = !!(old && me && old.role === 'partner' && String(old.user.id) === me);
+  var old = CACHE[ckey('init', {})];
+  if (WEB && old && old.user) me = String(old.user.id); // при входе и выходе старые данные стираются, чужих здесь нет
+  var fast = !!(old && me && old.role === 'partner' && String(old.user.id) === me);
   if (!fast) CACHE = {}; // другой человек или первый запуск — чужие данные не показываем
   if (fast) {
     old.today = todayIso();
@@ -2974,6 +3103,7 @@ function start() {
     if (init.role === 'partner') { restoreQueue(); setTimeout(warmUp, 1500); }
   }).catch(function (e) {
     if (fast && !/доступ|Открой/i.test(e.message)) { fail(e); return; } // нет связи — оставляем прошлые данные
+    if (WEB && e.login) { webOut(e.message); return; }
     CACHE = {}; saveCache(); S.init = null; closeSheet();
     $('nav').style.display = 'none'; setMain('<div class="err">⚠️ ' + esc(e.message) + '</div>');
   });
@@ -3022,6 +3152,15 @@ function boot(hash) {
   tgSend('web_app_set_background_color', { color: back });
   var p = new URLSearchParams(String(hash || '').replace(/^#/, ''));
   INIT_DATA = loginData(hash);
+  if (!INIT_DATA && webOn()) {
+    WEB = true;
+    if (STANDALONE) {
+      document.documentElement.classList.add('standalone');
+      document.querySelector('meta[name=viewport]').content += ', viewport-fit=cover';
+    }
+    var key = store.get(WEBKEY);
+    if (key) INIT_DATA = 'sess:' + key;
+  }
   try {
     var bg = JSON.parse(p.get('tgWebAppThemeParams') || '{}').bg_color;
     if (bg && !THEME) { DARK = parseInt(bg.slice(1, 3), 16) < 128; document.documentElement.dataset.theme = DARK ? 'dark' : 'light'; }
