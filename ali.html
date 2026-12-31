@@ -1993,6 +1993,15 @@ function toAds() {
   // (ads-auto.user.js) забирает их и само заполняет форму шаблона, адрес сразу очищает.
   var t = adsText(), h = btoa(unescape(encodeURIComponent(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   var url = 'https://www.ads.org.kz/templates#sb=' + h;
+  // Apart с экрана «Домой» открывает ссылки во встроенном окне, где расширения Safari не работают.
+  // Схема x-safari-https (iOS 17+) открывает ссылку в самом Safari; если не сработала — обычное окно.
+  if (STANDALONE && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    var moved = false, mark = function () { moved = true; };
+    document.addEventListener('visibilitychange', mark, { once: true });
+    location.href = 'x-safari-' + url;
+    setTimeout(function () { document.removeEventListener('visibilitychange', mark); if (!moved && !document.hidden) window.open(url, '_blank'); }, 1500);
+    return;
+  }
   if (tg && tg.openLink) tg.openLink(url, { try_browser: 'safari' }); else window.open(url, '_blank');
 }
 function openEntry(id) { confirmAsk('Открыть инструкцию без договора или оплаты? Бот запишет, кто это сделал.').then(function (ok) { if (ok) act('openEntry', { id: id }, 'Вход открыт'); }); }
