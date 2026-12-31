@@ -316,6 +316,7 @@ html.future .swipe-go { position: absolute; top: 0; bottom: 0; left: 100%; width
 .hot .av { width: 38px; height: 38px; font-size: 12px; }
 .hot { gap: 10px; }
 .hot .btn.small { padding: 10px 13px; }
+.subh { font-size: 13px; font-weight: 700; color: var(--hint); margin: 16px 0 2px; }
 .sq { border: 0; width: 38px; height: 38px; border-radius: 50%; background: var(--soft); color: var(--text); display: grid; place-items: center; padding: 0; flex: none; }
 .card h2 .fold svg { width: 16px; height: 16px; display: block; transition: transform .2s; }
 .card.folded h2 .fold svg { transform: rotate(-90deg); }
@@ -631,6 +632,7 @@ function put(key, data, from, op) {
   if (!data) return; // записано, но ответ слишком большой, чтобы его повторить: экран обновится следующим запросом
   if (/^home\{/.test(key) && data.guests) { var g = data.guests; delete data.guests; if ((STAMP['guests{}'] || 0) <= from) put('guests{}', g, from, op); }
   CACHE[key] = data; STAMP[key] = from; AT[key] = Date.now(); store.set('cacheAt:' + API, JSON.stringify(AT)); if (op) op.seen[key] = true; saveCache();
+  if (key === 'guests{}' && $('soonBox')) $('soonBox').innerHTML = soonHtml(); // бронь записали с другого телефона: главная её тоже покажет
 }
 function opAdd(patch) { var o = { patch: patch, seen: {}, start: ++TICK, end: 0 }; OPS.push(o); return o; }
 function opDone(o) { o.end = ++TICK; if (OPS.length > 40) OPS = OPS.filter(function (x, i) { return !x.end || i >= OPS.length - 40; }); }
@@ -1099,7 +1101,7 @@ function renderToday() {
     var board = '<div class="card"><h2>Квартиры сейчас</h2><div class="board">' + S.init.apartments.map(function (a) { return aptTile(a, t); }).join('') + '</div></div>';
     var hot = [];
     todo.forEach(function (c) { if (c.inTime) hot.push(hotRow(c.apt, 'Убрать до ' + c.inTime, aptWord(c.apt) + 'выезд до ' + c.outTime, 'aptSheet(\'' + c.apt + '\')', 'markCleaned(\'' + c.apt + '\', \'' + t.date + '\', false)', 'Убрано')); });
-    // Будущие неоплаченные брони горят только с дня заезда; до этого они видны в «Гостях».
+    // Будущие неоплаченные брони горят только с дня заезда; до этого они стоят ниже, в «Заедут позже».
     // Частично оплаченная — когда кончаются оплаченные сутки.
     t.wait.forEach(function (b) {
       if (b.paidUntil ? b.paidUntil > t.date : b.checkIn > t.date) return;
@@ -1113,9 +1115,9 @@ function renderToday() {
     t.ownerList.slice(0, 2).forEach(function (o) { hot.push(ownerHot(o)); });
     if (t.ownerList.length > 2) hot.push('<div class="row tap" onclick="show(\'owners\')"><div class="grow"><div class="t">Ещё сроки хозяевам: ' + (t.ownerList.length - 2) + '</div><div class="s">всего отдать ' + money(t.ownerDue) + '</div></div>' + I('right', 18) + '</div>');
     if (t.guestCheckN) hot.push('<div class="row tap" onclick="S.guestTab=\'pay\'; show(\'guests\')"><div class="grow"><div class="t">Сверить прошлые брони</div><div class="s">гости выехали, а оплата не отмечена: ' + t.guestCheckN + '</div></div>' + I('right', 18) + '</div>');
-    var red = '<div class="card"><h2><span class="dot ' + (hot.length ? 'red' : 'green') + '"></span>Что горит' + (hot.length ? '<span class="cnt">' + hot.length + '</span>' : '') + '</h2>' + (hot.length ? hot.join('') : '<div class="empty">Ничего срочного</div>') + '</div>';
-    // Срочное выше всего; если его нет, первыми идут квартиры.
-    html = html + (hot.length ? red + board : board + red);
+    var red = '<div class="card"><h2><span class="dot ' + (hot.length ? 'red' : 'green') + '"></span>Что горит' + (hot.length ? '<span class="cnt">' + hot.length + '</span>' : '') + '</h2>' + (hot.length ? hot.join('') : '<div class="empty">Ничего срочного</div>') + '<div id="soonBox">' + soonHtml() + '</div></div>';
+    // Срочное и будущие заезды выше всего; если ничего нет, первыми идут квартиры.
+    html = html + (hot.length || soonList().length ? red + board : board + red);
     html += '<div class="panels">' +
       tile('guests', 'user', 'Гости', t.guestWait ? money(t.guestWait) : 'всё оплачено', t.guestWait ? 'ждём, ' + t.guestWaitN + ' ' + plural(t.guestWaitN, 'бронь', 'брони', 'броней') : '', t.guestWait ? 'warn' : 'good') +
       tile('owners', 'key', 'Хозяева', t.ownerDue ? money(t.ownerDue) : 'долгов нет', t.ownerDue ? 'отдать сейчас' : t.ownerNext ? 'следующая ' + dm(t.ownerNext.due) : '', t.ownerDue ? 'bad' : 'good') +
@@ -1132,6 +1134,30 @@ function renderToday() {
     html += '<div class="btns" style="margin-top:8px"><button class="btn sec" onclick="taskForm(null, \'\', \'repair\')">🔧 Поломка</button><button class="btn sec" onclick="S.consumables = S.consumables || S.init.consumables || []; needForm(\'\')">🛒 Кончается</button></div>';
     setMain(html);
   }).catch(function (e) { setMain('<div class="err">⚠️ ' + esc(e.message) + '</div>'); });
+}
+// Все будущие брони, хоть через два месяца: только что записанный гость не пропадает из виду, и ему сразу можно отправить текст брони.
+function soonList() { return knownAll().filter(function (b) { return b.checkIn > S.init.today; }); }
+function soonHtml() {
+  var list = soonList();
+  return !list.length ? '' : '<div class="subh">Заедут позже: ' + list.length + '</div>' + list.map(function (b) {
+    var due = b.checkin && b.checkin.due;
+    return '<div class="row hot">' + av(b.apt) + '<div class="grow tap" onclick="openBooking(' + b.id + ')"><div class="t">' + who(b) + '</div><div class="s">' + where(b) + (b.extensionOf ? 'продление с ' : 'заезд ') + dayWord(b.checkIn) + ', ' + b.nights + ' сут.' +
+      (!b.price ? ', <span class="warn">нет цены</span>' : due ? ', <span class="warn">ждём ' + money(due) + '</span>' : '') + '</div></div><button class="btn small sec" onclick="bookedText(' + b.id + ')">Текст</button></div>';
+  }).join('');
+}
+// Текст «Забронировано» для гостя: отправить можно прямо с главной, не открывая карточку.
+function bookedText(id) {
+  haptic();
+  var cached = view(ckey('booking', { id: id })), ready = cached && cached.clientText;
+  openSheet('<div class="skel" style="height:160px"></div>');
+  S.sheetKind = 'text'; S.openId = id;
+  (ready ? Promise.resolve(cached) : fetchBooking(id, true)).then(function (b) {
+    if (S.openId !== id || !sheetOpen() || S.sheetKind !== 'text') return; // окно уже закрыли или открыли другое
+    if (!b.clientText) { openBooking(id); return; } // без цены текста нет: карточка попросит её указать
+    S.booking = b;
+    openSheet('<h3>Текст брони для клиента</h3><div class="s">' + who(b) + ', ' + where(b) + 'кв. ' + esc(b.apt) + ', ' + dm(b.checkIn) + ' → ' + dm(b.checkOut) + '</div><pre class="copy tap" style="margin-top:12px" onclick="copyText(sendText(\'clientText\'))">' + esc(sendText('clientText')) + '</pre>' +
+      (b.phone ? '' : '<div class="empty">Телефона в брони нет: WhatsApp попросит выбрать контакт.</div>') + sendButtons('clientText'));
+  }).catch(function (e) { if (S.openId === id && S.sheetKind === 'text') closeSheet(); fail(e); });
 }
 // ---------- Иконка на экране телефона ----------
 // В меню ⋯ на iPhone Telegram показывает «Добавить на экран» не всем приложениям, поэтому просим его сами:
