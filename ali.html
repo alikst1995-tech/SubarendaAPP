@@ -333,6 +333,9 @@ html.future .swipe-go { position: absolute; top: 0; bottom: 0; left: 100%; width
 .pick { border: 1.5px solid transparent; border-radius: 999px; padding: 10px 11px; background: var(--soft); color: var(--text); font: 700 13px Manrope, sans-serif; }
 .pick.busy { color: var(--hint); text-decoration: line-through; font-weight: 500; }
 .pick.on { background: var(--accent); color: var(--on-accent); }
+.xflat { margin-top: 16px; padding: 2px 14px 14px; border: 1.5px solid var(--line); border-radius: 18px; }
+.xhead { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.xhead a { color: var(--red); font-size: 13px; font-weight: 700; padding: 6px 0 6px 12px; }
 .ptab { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; margin-top: 12px; }
 .ptab span { font-size: 12px; color: var(--hint); text-align: center; }
 .ptab input { padding: 11px 4px; text-align: center; min-width: 0; }
@@ -412,6 +415,8 @@ window.BOOT = {"api":"https://script.google.com/macros/s/AKfycbxVFndwkDlCwVBbH3O
 var tg = null, INIT_DATA = '';
 var qs = new URLSearchParams('');
 var WEB = false; // открыто не из Telegram, а с иконки на экране телефона или в браузере: вход по своему ключу (Login.gs)
+// Договоры через ADS: у клиента, который ими не пользуется, в BOOT стоит ads: false, и всё про ADS спрятано.
+var ADS_ON = !(window.BOOT && BOOT.ads === false);
 function appName() { return window.BOOT && BOOT.app || 'Учёт субаренды'; }
 // Команды самому Telegram (вибрация, кнопка «Назад», запрет случайного закрытия). Вне Telegram ничего не делают.
 function tgSend(name, data) { try { if (window.TelegramWebviewProxy) TelegramWebviewProxy.postEvent(name, JSON.stringify(data || {})); } catch (e) {} }
@@ -1534,7 +1539,8 @@ function kaspiSend(field, b) {
 // «Новая бронь» → «Ссылка для оплаты»: брони ещё нет, поэтому в тексте только депозит. Открывается внутри формы, введённое остаётся.
 function depositAsk() {
   var sum = money(S.booking.askSum).replace(/\u00a0/g, ' ');
-  return 'Чтобы забронировать квартиру, внесите, пожалуйста, депозит ' + sum + '. Вернём его после выезда.\n\n' + kaspiLines(S.booking.askSum, 'депозит', { apt: '' });
+  var n = S.booking.askN;
+  return 'Чтобы забронировать ' + (n > 1 ? n + ' ' + plural(n, 'квартиру', 'квартиры', 'квартир') : 'квартиру') + ', внесите, пожалуйста, депозит ' + sum + '. Вернём его после выезда.\n\n' + kaspiLines(S.booking.askSum, 'депозит', { apt: '' });
 }
 function askToggle() {
   haptic();
@@ -1544,15 +1550,16 @@ function askToggle() {
   askDraw();
 }
 function askDraw() {
-  var sum = Math.round(Number($('fDep').value) || 0);
-  S.booking = { askSum: sum, whatsapp: waLink($('fPhone').value.trim()) };
+  var sum = receiptDep();
+  S.booking = { askSum: sum, askN: 1 + S.extra.length, whatsapp: waLink($('fPhone').value.trim()) };
   $('fAsk').innerHTML = sum > 0 ? '<pre class="copy tap" onclick="copyText(sendText(\'depositAsk\'))">' + esc(depositAsk()) + '</pre>' + sendButtons('depositAsk') : '<div class="note bad">Укажи ниже сумму депозита</div>';
 }
 // Пока Ali в WhatsApp, телефон может выгрузить приложение: начатую бронь держим в памяти телефона.
 var FORM = { apt: 'fApt', checkIn: 'fIn', checkOut: 'fOut', price: 'fPrice', deposit: 'fDep', phone: 'fPhone', guest: 'fGuest', checkInTime: 'fInT', checkOutTime: 'fOutT', source: 'fSrc', comment: 'fCom' };
-function formRead() { var r = { at: Date.now(), receipt: S.receipt, depHand: S.depHand, priceHand: S.priceHand, paid: $('fPaid').checked, depositPaid: $('fDepGot').checked }; Object.keys(FORM).forEach(function (k) { r[k] = $(FORM[k]).value; }); return r; }
+function formRead() { var r = { at: Date.now(), extra: S.extra, receipt: S.receipt, depHand: S.depHand, priceHand: S.priceHand, paid: $('fPaid').checked, depositPaid: $('fDepGot').checked }; Object.keys(FORM).forEach(function (k) { r[k] = $(FORM[k]).value; }); return r; }
 function formFill(r) {
   Object.keys(FORM).forEach(function (k) { if (r[k] !== undefined) $(FORM[k]).value = r[k]; });
+  S.extra = r.extra || []; $('fMore').draw();
   $('fPaid').checked = !!r.paid; $('fDepGot').checked = !!r.depositPaid;
   S.receipt = r.receipt || null; S.depHand = r.depHand === undefined ? null : r.depHand; receiptDraw();
   $('fPrice').oninput();
@@ -1562,7 +1569,8 @@ function formFill(r) {
 // бронь не записать (RECEIPT_FIRST в Config.gs). Когда появятся менеджеры, рукой отмечать им будет нельзя.
 // S.depHand: null — решает скриншот, true/false — отметили или сняли рукой.
 // Читается только то, что написано на картинке: пришли ли деньги в Kaspi, приложение не знает и так не пишет.
-function receiptDep() { return Math.round(Number($('fDep').value) || 0); }
+// Гость берёт несколько квартир — депозит платит одной суммой за все.
+function receiptDep() { return S.extra.reduce(function (s, x) { return s + (Math.round(Number(x.deposit)) || 0); }, Math.round(Number($('fDep').value) || 0)); }
 function receiptProblem(r) {
   if (!r.amount) return 'Не смог прочитать сумму' + (r.err ? ': ' + r.err : '');
   if (!r.done) return 'Не видно, что платёж прошёл. На скриншоте ' + money(r.amount);
@@ -1819,8 +1827,8 @@ function nextStep(b) {
   if (b.depositHeld && b.checkOut <= today && !(b.chain || []).some(function (x) { return x.checkIn >= b.checkOut; })) return { kind: 'deposit', t: 'Вернуть депозит ' + money(b.deposit), s: 'выезд ' + dmw(b.checkOut), b: [
     '<button class="btn" onclick="depositMark(' + b.id + ', true)">Депозит вернул</button>', '<button class="btn sec" onclick="depositMark(' + b.id + ', false)">Удержал</button>'] };
   if (!c || b.checkOut <= today) return null;
-  if (!c.signed && !c.manual && b.checkIn >= today) return { kind: 'contract', t: 'Подписать договор', s: 'Фото удостоверения можно загрузить ниже, данные сами попадут в ADS', b: [
-    b.contractText ? '<button class="btn" onclick="toAds()">Открыть ADS</button>' : '', '<button class="btn sec" onclick="act(\'contract\', {id:' + b.id + ', signed:true}, \'Записал\')">Уже подписан</button>'] };
+  if (!c.signed && !c.manual && b.checkIn >= today) return { kind: 'contract', t: 'Подписать договор', s: ADS_ON ? 'Фото удостоверения можно загрузить ниже, данные сами попадут в ADS' : 'после этого откроются адрес и коды для гостя', b: [
+    ADS_ON && b.contractText ? '<button class="btn" onclick="toAds()">Открыть ADS</button>' : '', '<button class="btn sec" onclick="act(\'contract\', {id:' + b.id + ', signed:true}, \'Записал\')">Уже подписан</button>'] };
   if (c.ready && b.guestText && b.checkIn >= today) return { kind: 'guide', t: 'Отправить инструкцию', s: 'адрес, коды и Wi-Fi, заезд ' + dayWord(b.checkIn) + ' в ' + b.checkInTime, b: [
     '<button class="btn" onclick="sendWhatsApp(\'guestText\')">WhatsApp</button>', '<button class="btn sec" onclick="sendTelegram(\'guestText\')">Telegram</button>'] };
   return null;
@@ -1872,7 +1880,7 @@ function bookingSheet(b) {
     (b.midCleans.length ? ln('spark', 'уборка при проживании: ' + b.midCleans.map(dm).join(', ')) : '') +
     (b.comment ? ln('edit', esc(b.comment)) : '') + (b.kept ? ln('wallet', 'удержано при отмене ' + money(b.kept)) : '') +
     ln('user', esc(b.source) + (b.who ? ' · записал ' + esc(b.who) : '') +
-      (b.chain && b.chain.length ? ' · продления: ' + b.chain.map(function (c) { return '<a onclick="openBooking(' + c.id + ')">#' + c.id + '</a>'; }).join(', ') : '')) +
+      (b.together && b.together.length ? '<br>этот же гость: ' + b.together.map(function (c) { return '<a onclick="openBooking(' + c.id + ')">' + esc(c.apt) + ', #' + c.id + '</a>'; }).join(', ') : '') + (b.chain && b.chain.length ? ' · продления: ' + b.chain.map(function (c) { return '<a onclick="openBooking(' + c.id + ')">#' + c.id + '</a>'; }).join(', ') : '')) +
     '</div>';
   var step = nextStep(b), btn = [], more = [];
   if (step) h = h.replace('<div class="info">', function () { return stepHtml(step) + '<div class="info">'; });
@@ -1934,7 +1942,7 @@ function checkinHtml(b) {
     one(3, c.ready, 'Адрес, коды и Wi-Fi', c.ready ? (c.manual ? 'открыл вручную ' + esc(c.manual.who) + ', ' + esc(c.manual.at) : 'можно отправлять гостю') : 'откроются после договора и оплаты',
       c.ready ? '' : '<button class="btn small sec" onclick="openEntry(' + b.id + ')">Открыть вручную</button>') + '</div>';
   if (b.part) return h;
-  if (!c.signed && b.contractText) h += '<label>Данные для договора в ADS</label><pre class="copy tap" onclick="copyText(S.booking.contractText)">' + esc(b.contractText) + '</pre>' +
+  if (ADS_ON && !c.signed && b.contractText) h += '<label>Данные для договора в ADS</label><pre class="copy tap" onclick="copyText(S.booking.contractText)">' + esc(b.contractText) + '</pre>' +
     idHtml(b) +
     '<div class="btns"><button class="btn" onclick="toAds()">' + I('copy', 18) + 'Скопировать и открыть ADS</button></div>' +
     '<div class="s" style="margin:6px 2px 0">В ADS выберите свой шаблон — форма заполнится сама (<a href="#" onclick="openLink(ADS_HELP);return false">один раз поставить расширение</a>). Когда гость подпишет, нажмите «Подписан» выше.</div>';
@@ -2344,32 +2352,92 @@ function bookingForm(b, apt, checkIn) {
     '<div class="two"><div><label>Заезд</label><input id="fIn" type="date" value="' + ci + '"></div><div><label>Выезд</label><input id="fOut" type="date" value="' + co + '"></div></div>' +
     '<div class="picks" style="margin-top:8px" id="fN">' + [1, 2, 3, 5, 7].map(function (n) { return '<button class="pick" data-n="' + n + '">' + n + ' сут.</button>'; }).join('') + '</div><div id="fBusy"></div>' +
     '<div class="two"><div><label>Время заезда</label><input id="fInT" type="time" value="' + (b ? b.checkInTime : st.checkIn) + '"></div><div><label>Время выезда</label><input id="fOutT" type="time" value="' + (b ? b.checkOutTime : st.checkOut) + '"></div></div>' +
-    '<div class="two"><div><label>Цена за сутки</label><input id="fPrice" type="number" inputmode="numeric" value="' + (b ? b.price || '' : '') + '"></div><div><label>Депозит</label><input id="fDep" type="number" inputmode="numeric" value="' + (b ? b.deposit || 0 : st.deposit) + '"></div></div><div id="fQuote"></div><div id="fPrices"></div>' + (!b && S.init.receiptFirst ? '<div id="fRcBox"><label>Скриншот оплаты депозита</label><input id="fRc" type="file" accept="image/*,application/pdf"><div id="fRcNote"></div></div>' : '') +
+    '<div class="two"><div><label>Цена за сутки</label><input id="fPrice" type="number" inputmode="numeric" value="' + (b ? b.price || '' : '') + '"></div><div><label>Депозит</label><input id="fDep" type="number" inputmode="numeric" value="' + (b ? b.deposit || 0 : st.deposit) + '"></div></div><div id="fQuote"></div><div id="fPrices"></div>' + (b ? '' : '<div id="fMore"></div>') + (!b && S.init.receiptFirst ? '<div id="fRcBox"><label>Скриншот оплаты депозита</label><input id="fRc" type="file" accept="image/*,application/pdf"><div id="fRcNote"></div></div>' : '') +
     '<label>Имя гостя</label><input id="fGuest" autocomplete="off" placeholder="Например, Айгерим" value="' + esc(b ? b.guest || '' : '') + '">' +
     '<label>Телефон гостя</label><input id="fPhone" type="tel" inputmode="tel" placeholder="8 700 123 45 67" value="' + esc(b ? b.phone : '') + '"><div id="fBlack"></div><div id="fKnown"></div>' +
     (b && b.comment === undefined ? '' : '<label>Заметка</label><input id="fCom" autocomplete="off" placeholder="Например, нужна детская кроватка" value="' + esc(b ? b.comment : '') + '">') +
     (b ? '' : '<label>Источник</label><input id="fSrc" value="' + esc(st.source) + '"><label class="check"><input type="checkbox" id="fDepGot"' + (!S.init.receiptFirst && S.init.depositFirst ? ' checked' : '') + '> Депозит получен</label><label class="check"><input type="checkbox" id="fPaid"> Проживание оплачено</label>') +
     '<div class="sum" id="fSum"></div>' +
     '<div class="btns"><button class="btn" id="fSave">' + (b ? 'Сохранить' : 'Записать бронь') + '</button></div>');
-  S.priceHand = false;
+  S.priceHand = false; S.extra = [];
   function sum() {
     var n = Math.round((d($('fOut').value) - d($('fIn').value)) / 864e5);
     if (n > 0) check(n);
+    if (!b) { moreCheck(); $('fSave').textContent = S.extra.length ? 'Записать ' + (S.extra.length + 1) + ' ' + plural(S.extra.length + 1, 'бронь', 'брони', 'броней') : 'Записать бронь'; }
     var p = Number($('fPrice').value) || 0;
-    $('fSum').textContent = n > 0 ? n + ' сут.' + (p ? ' × ' + money(p) + ' = ' + money(n * p) : '') : 'Выезд должен быть позже заезда';
+    if (S.extra.length) {
+      var all = 0, bad = n <= 0;
+      $('fSum').innerHTML = [{ apt: $('fApt').value, checkIn: $('fIn').value, checkOut: $('fOut').value, price: p }].concat(S.extra).map(function (x) {
+        var k = nightsOf(x), one = k * (Number(x.price) || 0); if (!(k > 0)) bad = true; all += one;
+        return '<div>' + esc(x.apt) + ': ' + (k > 0 ? k + ' сут.' + (one ? ' × ' + money(x.price) + ' = ' + money(one) : ', цены нет') : 'выезд должен быть позже заезда') + '</div>';
+      }).join('') + (bad ? '' : '<div style="margin-top:6px">Всего ' + money(all) + (receiptDep() ? ', депозит ' + money(receiptDep()) : '') + '</div>');
+    } else $('fSum').textContent = n > 0 ? n + ' сут.' + (p ? ' × ' + money(p) + ' = ' + money(n * p) : '') : 'Выезд должен быть позже заезда';
   }
   var state = 'wait', asking = '';
+  // Ещё квартиры этому же гостю. Даты как у первой, пока их не поменяли: x.own — свои даты, x.hand — цену поправили рукой.
+  function nightsOf(x) { return Math.round((d(x.checkOut) - d(x.checkIn)) / 864e5); }
+  function busyIn(a, i, o) { return knownAll().filter(function (x) { return x.apt === a && !(b && x.id === b.id) && x.checkIn < o && x.checkOut > i; }); }
+  function taken(but) { return S.extra.filter(function (x) { return x !== but; }).map(function (x) { return x.apt; }).concat(but ? $('fApt').value : []); }
+  function moreDraw() {
+    var free = S.init.apartments.length - 1 - S.extra.length;
+    $('fMore').innerHTML = S.extra.map(function (x, k) {
+      return '<div class="xflat" data-k="' + k + '"><div class="xhead"><b class="xname"></b><a data-del>Убрать</a></div><div class="picks xApts" style="margin-top:8px"></div>' +
+        '<div class="two"><div><label>Заезд</label><input class="xIn" type="date" aria-label="Заезд"></div><div><label>Выезд</label><input class="xOut" type="date" aria-label="Выезд"></div></div><div class="xBusy"></div>' +
+        '<div class="two"><div><label>Цена за сутки</label><input class="xPrice" type="number" inputmode="numeric" aria-label="Цена за сутки"></div><div><label>Депозит</label><input class="xDep" type="number" inputmode="numeric" aria-label="Депозит"></div></div><div class="xQuote"></div></div>';
+    }).join('') + (free > 0 ? '<div class="btns"><button class="btn sec" id="fAdd">' + I('plus', 18) + 'Ещё квартира этому гостю</button></div>' : '');
+    $('fMore').querySelectorAll('.xflat').forEach(function (el) {
+      var x = S.extra[el.dataset.k]; function q(c) { return el.querySelector(c); }
+      q('.xIn').value = x.checkIn; q('.xOut').value = x.checkOut; q('.xPrice').value = x.price; q('.xDep').value = x.deposit;
+      q('[data-del]').onclick = function () { haptic(); S.extra.splice(S.extra.indexOf(x), 1); S.dirty = true; moreDraw(); changed(); };
+      q('.xIn').onchange = q('.xOut').onchange = function () {
+        if (!this.value) { this.value = this === q('.xIn') ? x.checkIn : x.checkOut; return; }
+        x.checkIn = q('.xIn').value; x.checkOut = q('.xOut').value;
+        if (x.checkOut <= x.checkIn && this === q('.xIn')) x.checkOut = q('.xOut').value = iso(addDays(d(x.checkIn), 1));
+        x.own = x.checkIn !== $('fIn').value || x.checkOut !== $('fOut').value;
+        sum(); recheck();
+      };
+      q('.xPrice').oninput = function () { x.price = this.value; x.hand = true; sum(); };
+      q('.xDep').oninput = function () { x.deposit = this.value; changed(); };
+    });
+    if ($('fAdd')) $('fAdd').onclick = function () {
+      haptic();
+      var i = $('fIn').value, o = $('fOut').value, used = taken().concat($('fApt').value), rest = S.init.apartments.filter(function (a) { return used.indexOf(a.apt) < 0; });
+      if (!i || !(o > i)) return toast('Сначала укажи даты');
+      S.extra.push({ apt: (rest.filter(function (a) { return !busyIn(a.apt, i, o).length; })[0] || rest[0]).apt, checkIn: i, checkOut: o, price: '', deposit: st.deposit });
+      S.dirty = true; moreDraw(); changed();
+      [].slice.call($('fMore').querySelectorAll('.xflat')).pop().scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
+  }
+  function changed() { sum(); if ($('fAsk').innerHTML) askDraw(); receiptDraw(); }
+  function moreCheck() {
+    $('fMore').querySelectorAll('.xflat').forEach(function (el) {
+      var x = S.extra[el.dataset.k], used = taken(x); function q(c) { return el.querySelector(c); }
+      if (!x.own && $('fIn').value && $('fOut').value > $('fIn').value) { x.checkIn = q('.xIn').value = $('fIn').value; x.checkOut = q('.xOut').value = $('fOut').value; }
+      q('.xname').textContent = 'Ещё квартира: ' + x.apt;
+      q('.xApts').innerHTML = S.init.apartments.filter(function (a) { return used.indexOf(a.apt) < 0; }).map(function (a) { return '<button class="pick' + (a.apt === x.apt ? ' on' : '') + (busyIn(a.apt, x.checkIn, x.checkOut).length ? ' busy' : '') + '" data-a="' + esc(a.apt) + '">' + esc(a.apt) + '</button>'; }).join('');
+      q('.xApts').querySelectorAll('button').forEach(function (p) { p.onclick = function () { haptic(); x.apt = p.dataset.a; x.hand = false; S.dirty = true; sum(); }; });
+      q('.xBusy').innerHTML = nightsOf(x) > 0 ? busyNote(x.apt, busyIn(x.apt, x.checkIn, x.checkOut)) : '<div class="note bad">' + esc(x.apt) + ': выезд должен быть позже заезда</div>';
+      var t = quote(x.apt, x.checkIn, x.checkOut), now;
+      if (!x.hand) x.price = q('.xPrice').value = t ? t.price : '';
+      now = Number(x.price) || 0;
+      q('.xQuote').innerHTML = (t ? '<div class="s" style="margin:8px 2px 0">По датам: ' + quoteText(t) + (now !== t.price ? '. <a>Поставить ' + fmtK(t.price) + '</a>' : '') + '</div>' : '') + (t && t.min && now && now < t.min ? '<div class="note bad">Ниже твоего минимума для ' + esc(x.apt) + ': ' + money(t.min) + '</div>' : '');
+      if (q('.xQuote a')) q('.xQuote a').onclick = function () { haptic(); x.hand = false; sum(); };
+    });
+  }
+  function busyNote(cur, hit) {
+    return hit.length ? '<div class="note bad">' + esc(cur) + ' занята: ' + hit.map(function (x) { return (x.guest ? esc(x.guest) + ', ' : '') + dm(x.checkIn) + '–' + dm(x.checkOut) + ' (#' + x.id + ')'; }).join('; ') + '</div>' : b ? '' : state === 'ok' ? '<div class="note">' + esc(cur) + ' на эти даты свободна</div>' : '<div class="note wait">' + (state === 'wait' ? 'Проверяю, свободна ли ' + esc(cur) + '…' : 'Нет связи. По прошлым данным ' + esc(cur) + ' свободна, но это могло измениться') + '</div>';
+  }
   // Занятость и цены — по броням, которые уже есть на телефоне. Последнее слово за таблицей: она проверит при записи.
   function check(n) {
     var i = $('fIn').value, o = $('fOut').value, all = knownAll();
-    function busy(a) { return all.filter(function (x) { return x.apt === a && !(b && x.id === b.id) && x.checkIn < o && x.checkOut > i; }); }
+    function busy(a) { return busyIn(a, i, o); }
     if (!b) {
       if (!$('fApt').value) $('fApt').value = (S.init.apartments.filter(function (a) { return !busy(a.apt).length; })[0] || S.init.apartments[0] || {}).apt || '';
-      $('fApts').innerHTML = S.init.apartments.map(function (a) { return '<button class="pick' + (a.apt === $('fApt').value ? ' on' : '') + (busy(a.apt).length ? ' busy' : '') + '" data-a="' + esc(a.apt) + '">' + esc(a.apt) + '</button>'; }).join('');
+      var used = taken(); $('fApts').innerHTML = S.init.apartments.filter(function (a) { return used.indexOf(a.apt) < 0; }).map(function (a) { return '<button class="pick' + (a.apt === $('fApt').value ? ' on' : '') + (busy(a.apt).length ? ' busy' : '') + '" data-a="' + esc(a.apt) + '">' + esc(a.apt) + '</button>'; }).join('');
       $('fApts').querySelectorAll('button').forEach(function (q) { q.onclick = function () { haptic(); $('fApt').value = q.dataset.a; sum(); }; });
     }
     var cur = b ? b.apt : $('fApt').value, hit = busy(cur);
-    $('fBusy').innerHTML = hit.length ? '<div class="note bad">' + esc(cur) + ' занята: ' + hit.map(function (x) { return (x.guest ? esc(x.guest) + ', ' : '') + dm(x.checkIn) + '–' + dm(x.checkOut) + ' (#' + x.id + ')'; }).join('; ') + '</div>' : b ? '' : state === 'ok' ? '<div class="note">' + esc(cur) + ' на эти даты свободна</div>' : '<div class="note wait">' + (state === 'wait' ? 'Проверяю, свободна ли ' + esc(cur) + '…' : 'Нет связи. По прошлым данным ' + esc(cur) + ' свободна, но это могло измениться') + '</div>';
+    $('fBusy').innerHTML = busyNote(cur, hit);
     document.querySelectorAll('#fN button').forEach(function (q) { q.classList.toggle('on', Number(q.dataset.n) === n); });
     // Цена по датам ставится сама, пока её не поправили рукой. В старой брони цену не трогаем, только подсказываем.
     var q = quote(cur, i, o), prices = [];
@@ -2416,8 +2484,9 @@ function bookingForm(b, apt, checkIn) {
   if (!b) {
     S.receipt = null; S.depHand = null;
     if (S.init.receiptFirst) $('fDepGot').onchange = function () { S.depHand = this.checked; receiptDraw(); };
+    $('fMore').draw = moreDraw; moreDraw();
     $('fPaid').onchange = function () { if (this.checked && !S.init.receiptFirst) $('fDepGot').checked = true; };
-    $('fDep').oninput = function () { if ($('fAsk').innerHTML) askDraw(); receiptDraw(); };
+    $('fDep').oninput = changed;
     if ($('fRc')) $('fRc').onchange = receiptRead;
     receiptDraw();
   }
@@ -2430,11 +2499,13 @@ function bookingForm(b, apt, checkIn) {
     if (digits && (digits < 10 || digits > 15)) { toast('Проверьте телефон: в нём ' + digits + ' ' + plural(digits, 'цифра', 'цифры', 'цифр')); $('fPhone').focus(); return; }
     if (args.checkOut <= args.checkIn) { toast('Выезд должен быть позже заезда'); return; }
     if ($('fCom')) args.comment = $('fCom').value.trim();
-    var clash = document.querySelector('#fBusy .bad');
+    var clash = [].map.call(document.querySelectorAll('#fBusy .bad, .xBusy .bad'), function (x) { return x.textContent; }).join('. ');
+    var wrong = S.extra.filter(function (x) { return !(Number(x.price) > 0) || !(x.checkOut > x.checkIn); })[0];
+    if (wrong) { toast(wrong.apt + (wrong.checkOut > wrong.checkIn ? ': укажи цену за сутки' : ': выезд должен быть позже заезда'), 3500); return; }
     if (!b && !receiptOk()) { toast(S.receipt ? 'Проверь скриншот или отметь «Депозит получен»' : 'Загрузи скриншот оплаты или отметь «Депозит получен»', 3500); $('fRcBox').scrollIntoView({ block: 'center' }); return; }
     if (clash && !args.force && this.dataset.force !== '1') {
       var btn = this;
-      confirmAsk(clash.textContent + '. Всё равно записать?').then(function (ok) { if (ok) { btn.dataset.force = '1'; btn.onclick(); btn.dataset.force = ''; } });
+      confirmAsk(clash + '. Всё равно записать?').then(function (ok) { if (ok) { btn.dataset.force = '1'; btn.onclick(); btn.dataset.force = ''; } });
       return;
     }
     var bl = blackOf(args.phone);
@@ -2449,17 +2520,21 @@ function bookingForm(b, apt, checkIn) {
     args.apt = $('fApt').value; args.source = $('fSrc').value; args.paid = $('fPaid').checked; args.depositPaid = $('fDepGot').checked;
     if (S.receipt) args.receipt = S.receipt;
     store.set('draft:' + API, '');
+    var was = formRead(), many = S.extra.length > 0;
+    if (many) {
+      args.items = [args].concat(S.extra).map(function (x) { return { apt: x.apt, checkIn: x.checkIn, checkOut: x.checkOut, price: x.price, deposit: x.deposit }; });
+      ['apt', 'checkIn', 'checkOut', 'price', 'deposit'].forEach(function (k) { delete args[k]; });
+    }
     // Новая бронь: окно закрывается сразу. Если даты заняты — форма откроется снова с тем же текстом.
-    bg('createBooking', args, '', { name: 'бронь ' + args.apt + ', ' + dm(args.checkIn) + '–' + dm(args.checkOut) + (args.guest ? ', ' + args.guest : ''), done: function (nb) {
-      if (!nb) { toast('Бронь записана'); return; }
-      put(ckey('booking', { id: nb.id }), nb, ++TICK);
-      toast('Бронь #' + nb.id + ' записана' + (S.tgDown ? '. Telegram не ответил, в группу карточка не ушла' : ', карточка ушла в группу'), S.tgDown ? 5000 : undefined);
+    bg(many ? 'createBookings' : 'createBooking', args, '', { name: (many ? 'брони ' + args.items.map(function (x) { return x.apt; }).join(', ') : 'бронь ' + was.apt) + ', ' + dm(was.checkIn) + '–' + dm(was.checkOut) + (args.guest ? ', ' + args.guest : ''), done: function (r) {
+      if (!r) { toast(many ? 'Брони записаны' : 'Бронь записана'); return; }
+      var list = [].concat(r), t = ++TICK;
+      list.forEach(function (nb) { put(ckey('booking', { id: nb.id }), nb, t); });
+      toast((many ? 'Записано: ' + list.map(function (nb) { return nb.apt + ' (#' + nb.id + ')'; }).join(', ') : 'Бронь #' + r.id + ' записана') + (S.tgDown ? '. Telegram не ответил, в группу карточк' + (many ? 'и не ушли' : 'а не ушла') : ', карточк' + (many ? 'и ушли' : 'а ушла') + ' в группу'), S.tgDown || many ? 5000 : undefined);
     }, undo: function () {
-      bookingForm(null, args.apt, args.checkIn);
-      $('fOut').value = args.checkOut; $('fPrice').value = args.price; $('fDep').value = args.deposit; $('fPhone').value = args.phone; $('fGuest').value = args.guest;
-      $('fInT').value = args.checkInTime; $('fOutT').value = args.checkOutTime; $('fSrc').value = args.source; $('fPaid').checked = args.paid; $('fDepGot').checked = args.depositPaid; if ($('fCom')) $('fCom').value = args.comment || '';
-      S.receipt = args.receipt || null; S.depHand = args.depositPaid ? true : null; receiptDraw();
-      $('fPrice').oninput(); askBlack(function () { if ($('fPhone')) $('fPhone').oninput(); });
+      AT[ckey('guests', {})] = 0; // отказ значит, что на телефоне старые брони: форма спросит таблицу заново
+      bookingForm(null, was.apt, was.checkIn); formFill(was);
+      askBlack(function () { if ($('fPhone')) $('fPhone').oninput(); });
     } });
   };
 }
@@ -2938,7 +3013,7 @@ function renderMore() {
   setMain(skeleton(3));
   load('cards', {}, function (c) {
     S.cards = c;
-    var h = '<div class="btns" style="margin-top:4px"><button class="btn" onclick="show(\'tasks\')">' + I('tasks', 18) + 'Задачи</button><button class="btn sec" onclick="show(\'calendar\')">' + I('cal', 18) + 'Шахматка</button></div><div class="btns"><button class="btn sec" onclick="show(\'prices\')">' + I('money', 18) + 'Цены по датам</button>' + (S.init.owner ? '<button class="btn sec" onclick="show(\'black\')">' + I('user', 18) + 'Чёрный список</button><button class="btn sec" onclick="show(\'book\')">' + I('send', 18) + 'Онлайн-бронь</button>' : '') + '</div><div class="card"><h2>Квартиры и коды</h2>' + c.apartments.map(function (a, i) {
+    var h = '<div class="btns" style="margin-top:4px"><button class="btn" onclick="show(\'tasks\')">' + I('tasks', 18) + 'Задачи</button><button class="btn sec" onclick="show(\'calendar\')">' + I('cal', 18) + 'Шахматка</button></div><div class="btns"><button class="btn sec" onclick="show(\'prices\')">' + I('money', 18) + 'Цены по датам</button>' + (S.init.owner ? '<button class="btn sec" onclick="show(\'black\')">' + I('user', 18) + 'Чёрный список</button>' + (S.init.bookPage === false ? '' : '<button class="btn sec" onclick="show(\'book\')">' + I('send', 18) + 'Онлайн-бронь</button>') : '') + '</div><div class="card"><h2>Квартиры и коды</h2>' + c.apartments.map(function (a, i) {
       return '<div class="row tap" onclick="cardForm(' + i + ')">' + av(a.apt) + '<div class="grow"><div class="t">' + esc(a.label) + '</div><div class="s">аренда ' + money(a.rent) + ', оплата ' + a.payDay + '-го' + (a.hasCard ? '' : ' · <span class="warn">нет карточки</span>') + '</div>' + linkBtns(i) + '</div><span style="color:var(--hint)">' + I('right', 18) + '</span></div>';
     }).join('') + '<div class="row tap" onclick="cardForm(-1)"><div class="grow"><div class="t">Правила для гостей</div><div class="s">добавляются в каждую инструкцию</div></div><span style="color:var(--hint)">' + I('right', 18) + '</span></div></div>' +
       section('Кто смотрел коды', c.views, function (v) { return '<div class="row"><div class="grow"><div class="t">' + esc(v.who) + '</div><div class="s">квартира ' + esc(v.apt) + '</div></div><span class="s">' + esc(v.at) + '</span></div>'; }, 'Пока никто') + '<div class="card"><h2>Таблица</h2><div class="s">Все данные хранятся в Google Таблице. Квартиры, аренда и дни оплаты меняются там, на листе «Объекты».' + (c.backup ? c.backup.date ? ' Копия делается каждое утро, последняя за ' + dm(c.backup.date) + '.' : ' Первая копия появится завтра утром.' : '') + '</div><div class="btns"><button class="btn sec" onclick="openLink(S.init.sheetUrl)">' + I('table', 18) + 'Открыть таблицу</button>' + (c.backup && c.backup.url ? '<button class="btn sec" onclick="openLink(S.cards.backup.url)">Открыть копию</button>' : '') + '</div></div>' +
